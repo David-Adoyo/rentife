@@ -1,0 +1,31 @@
+✔ Payments in the menu; page shows this month
+✔ Auto-match rate shown (92%)
+✔ Review queue: "8 left"
+✔ Assigned a blank-account payment to BAR-A3 from the queue
+✔ Learning: the next payment from that phone matched BAR-A3 by itself
+✔ Split with the S key: one payment, two units, two receipts
+✔ Not ours with the N key
+✔ Assign the best guess with the 1 key
+✔ Queue counts down ("4 left")
+✔ Feed filter: matched automatically
+✔ Payment detail: where the money went, raw notification, receipt
+✔ Raw notification hides the phone number
+✔ Receipt timing shown
+✔ Receipt PDF
+✔ Public receipt check: valid, no tenant name or phone
+✔ Owner reverses a payment; receipt cancelled
+✔ Public check now says "Cancelled receipt"
+✔ Statement preview: 5 found, 2 already in Rentife
+✔ Imported 3, all matched and receipted, duplicates skipped
+✔ CSV export
+✔ Connection page: sandbox, registered, test payment form
+✔ /app/payments fits a 390px phone
+✔ /app/payments/00252591-9c72-452d-8c67-05a19e2d2dc2 fits a 390px phone
+✔ /app/payments/connect fits a 390px phone
+✔ /app/payments/import fits a 390px phone
+✔ Caretaker: no Payments in the menu
+✔ Caretaker: Payments page sends them home
+✔ Caretaker: receipt PDF not found
+✔ Caretaker: CSV export is empty
+✔ No database connections left open by payments (pool slots freed)
+30/30 passed

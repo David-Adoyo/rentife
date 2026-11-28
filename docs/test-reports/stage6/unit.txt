@@ -1,0 +1,8 @@
+
+> rentife@0.11.0 test
+> tsx tests/register.test.ts && tsx tests/billing.test.ts && tsx tests/matching.test.ts && tsx tests/statement.test.ts
+
+25/25 passed
+billing: 32/32 passed
+matching: 38/38 passed
+statement: 9/9 passed

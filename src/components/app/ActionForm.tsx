@@ -35,7 +35,7 @@ export function ActionForm({
       {state?.error && <p role="alert" className="rounded-xl bg-overdue/10 px-4 py-3 text-sm text-overdue">{state.error}</p>}
       {state?.ok && state.message && (
         <p role="status" className="flex items-start gap-2 rounded-xl bg-paid/10 px-4 py-3 text-sm text-paid">
-          <CheckCircle size={18} weight="fill" className="mt-0.5 shrink-0" /> <span className="break-all">{state.message}</span>
+          <CheckCircle size={18} weight="fill" className="mt-0.5 shrink-0" /> <span className="break-words">{state.message}</span>
         </p>
       )}
       <button type="submit" disabled={pending} className={`${submitClass} disabled:opacity-70`}>

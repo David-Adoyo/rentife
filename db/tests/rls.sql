@@ -323,5 +323,132 @@ begin
   perform pg_temp.ok('Billing: signed-out visitors cannot read charges', failed);
 end $$;
 
+-- ── Stage 6: payments, matching queue, receipts, reversals ──
+do $$
+declare
+  alice uuid := (select id from auth.users where email = 'alice@test.invalid');
+  bob uuid := (select id from auth.users where email = 'bob@test.invalid');
+  mgr uuid := (select id from auth.users where email = 'mgr@test.invalid');
+  care uuid := (select id from auth.users where email = 'care@test.invalid');
+  acc uuid := (select id from auth.users where email = 'acc@test.invalid');
+  org_a uuid; ta uuid; tb2 uuid; p1 uuid; p2 uuid; p3 uuid; p4 uuid; p5 uuid; n int; b bigint; b0 bigint; failed boolean; v text; code text; r record;
+  pj jsonb := '{"amount": 2000000, "msisdn_hash": "hash-0712", "msisdn_last3": "678", "payer_name": "WANJIRU", "bill_ref": "SUN-B4", "paid_at": "2026-12-03T10:00:00+03:00", "channel": "c2b"}';
+begin
+  execute 'reset role';
+  select o.id into org_a from public.organisations o join public.memberships m on m.org_id = o.id where m.user_id = alice and o.name = 'Mwangaza Homes';
+  select t.id into ta from public.tenancies t where t.org_id = org_a;
+  -- a second tenancy in the other property, for splits
+  insert into public.tenancies (org_id, unit_id, tenant_id, start_date, rent_amount, due_day)
+  select org_a, u.id, (select id from public.tenants where org_id = org_a limit 1), current_date, 2200000, 5
+  from public.units u where u.org_id = org_a and u.unit_code <> 'SUN-B4' limit 1 returning id into tb2;
+  perform pg_temp.act(alice);
+  perform public.post_charges(org_a, '2026-12-31', 'manual', jsonb_build_array(
+    jsonb_build_object('tenancy_id', ta, 'charge_type', 'rent', 'period', '2027-01', 'amount', 1500000, 'due_date', '2027-01-05', 'description', 'Rent Jan 2027', 'source', 'billing_run'),
+    jsonb_build_object('tenancy_id', tb2, 'charge_type', 'rent', 'period', '2027-01', 'amount', 2200000, 'due_date', '2027-01-05', 'description', 'Rent Jan 2027', 'source', 'billing_run')));
+  execute 'reset role';
+  select balance into b0 from public.tenancy_balances where tenancy_id = ta;
+
+  -- Ingestion (service) and duplicates
+  p1 := public.ingest_payment(org_a, null, null, pj || '{"provider_ref": "TST0000001"}');
+  perform pg_temp.ok('Payments: a new M-Pesa payment is recorded and queued', p1 is not null
+    and exists (select 1 from pgmq.q_payments_ingest where message ->> 'payment_id' = p1::text));
+  perform pg_temp.ok('Payments: the same M-Pesa reference again is ignored (duplicate callback)',
+    public.ingest_payment(org_a, null, null, pj || '{"provider_ref": "tst0000001"}') is null
+    and (select count(*) from public.payments where org_id = org_a and provider_ref = 'TST0000001') = 1);
+  v := (public.auto_match_payment(p1, ta, 100) -> 0 ->> 'receipt');
+  select balance into b from public.tenancy_balances where tenancy_id = ta;
+  perform pg_temp.ok('Payments: auto-match credits the ledger, issues a receipt and queues the SMS',
+    b = b0 - 2000000 and v ~ '^RCT-2026-[0-9]{6}$'
+    and exists (select 1 from public.message_outbox where receipt_id = (select id from public.receipts where payment_id = p1) and status = 'queued'), v || ' balance ' || b);
+  failed := false; begin perform public.auto_match_payment(p1, ta, 100); exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: a payment can only be applied once', failed);
+  select verify_code into code from public.receipts where payment_id = p1;
+
+  -- Review queue and learning
+  p2 := public.ingest_payment(org_a, null, null, pj || '{"provider_ref": "TST0000002", "bill_ref": "rent", "msisdn_hash": "hash-mum", "amount": 500000}');
+  perform public.queue_payment(p2, jsonb_build_array(jsonb_build_object('tenancy_id', ta, 'unit_code', 'SUN-B4', 'score', 60, 'reasons', jsonb_build_array('Payer name'))));
+  perform pg_temp.ok('Payments: an unclear payment waits in the review queue with suggestions',
+    (select match_status from public.payments where id = p2) = 'suggested' and exists (select 1 from public.unmatched_queue where payment_id = p2 and resolved_at is null));
+
+  perform pg_temp.act(care);
+  select (select count(*) from public.payments where org_id = org_a) + (select count(*) from public.receipts where org_id = org_a)
+       + (select count(*) from public.unmatched_queue where org_id = org_a) + (select count(*) from public.message_outbox where org_id = org_a) into n;
+  perform pg_temp.ok('Payments: caretaker sees no payments, receipts, queue or messages', n = 0, n::text);
+  perform pg_temp.act(bob);
+  select count(*) into n from public.payments where org_id = org_a;
+  perform pg_temp.ok('Payments: other organisation sees none', n = 0);
+  failed := false; begin perform public.assign_payment(p2, jsonb_build_array(jsonb_build_object('tenancy_id', ta, 'amount', 500000))); exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: other organisation cannot assign', failed);
+  perform pg_temp.act(acc);
+  select count(*) into n from public.payments where org_id = org_a;
+  failed := false; begin perform public.assign_payment(p2, jsonb_build_array(jsonb_build_object('tenancy_id', ta, 'amount', 500000))); exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: accountant can see payments but not assign them', n >= 2 and failed, n::text);
+  failed := false; begin perform public.auto_match_payment(p2, ta, 100); exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: signed-in users cannot use the matcher''s functions', failed);
+  failed := false; begin perform public.ingest_payment(org_a, null, null, pj || '{"provider_ref": "FAKE000001"}'); exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: signed-in users cannot inject M-Pesa payments', failed);
+  failed := false; begin insert into public.payments (org_id, provider_ref, amount, paid_at, channel) values (org_a, 'X1234', 1, now(), 'c2b'); exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: no direct inserts into payments', failed);
+  failed := false; begin select count(*) into n from public.raw_mpesa_events; failed := n = 0; exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: raw M-Pesa events are not readable by users', failed);
+
+  perform pg_temp.act(mgr);
+  failed := false; begin perform public.assign_payment(p2, jsonb_build_array(jsonb_build_object('tenancy_id', ta, 'amount', 400000))); exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: assigned parts must add up to the payment', failed);
+  perform public.assign_payment(p2, jsonb_build_array(jsonb_build_object('tenancy_id', ta, 'amount', 500000)), 'Mum pays sometimes');
+  perform pg_temp.ok('Payments: manager assigns from the queue; the phone is learned for next time',
+    (select match_status from public.payments where id = p2) = 'manual'
+    and exists (select 1 from public.payer_links where msisdn_hash = 'hash-mum' and tenancy_id = ta)
+    and (select resolution from public.unmatched_queue where payment_id = p2) = 'assigned');
+  failed := false; begin perform public.reverse_payment(p1, 'Customer reversal'); exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: only the owner can reverse a payment', failed);
+  p3 := null; execute 'reset role';
+  p3 := public.ingest_payment(org_a, null, null, pj || '{"provider_ref": "TST0000003", "bill_ref": "XYZ", "msisdn_hash": "hash-stranger"}');
+  perform public.queue_payment(p3, '[]');
+  perform pg_temp.act(mgr);
+  failed := false; begin perform public.mark_not_ours(p3, ''); exception when others then failed := true; end;
+  perform public.mark_not_ours(p3, 'Wrong Paybill: refund via Safaricom');
+  perform pg_temp.ok('Payments: "not ours" needs a note and leaves the ledger alone', failed and (select match_status from public.payments where id = p3) = 'not_ours'
+    and not exists (select 1 from public.ledger_entries where payment_id = p3));
+
+  -- Split (owner, across two properties)
+  execute 'reset role';
+  p4 := public.ingest_payment(org_a, null, null, pj || '{"provider_ref": "TST0000004", "amount": 3700000, "bill_ref": "B4 and A1"}');
+  perform public.queue_payment(p4, '[]');
+  perform pg_temp.act(alice);
+  perform public.assign_payment(p4, jsonb_build_array(jsonb_build_object('tenancy_id', ta, 'amount', 1500000), jsonb_build_object('tenancy_id', tb2, 'amount', 2200000)));
+  perform pg_temp.ok('Payments: one payment split across two units, a receipt for each',
+    (select match_status from public.payments where id = p4) = 'split' and (select count(*) from public.receipts where payment_id = p4) = 2
+    and (select balance from public.tenancy_balances where tenancy_id = tb2) = 0);
+
+  -- Receipt check page and reversal
+  execute 'reset role'; perform set_config('request.jwt.claims', '{"role":"anon"}', true); execute 'set local role anon';
+  select * into r from public.verify_receipt(lower(code));
+  execute 'reset role';
+  perform pg_temp.ok('Receipts: public check shows number, amount and "valid"', r.valid and r.amount = 2000000 and r.property is not null, r.number);
+  perform pg_temp.act(alice);
+  select balance into b0 from public.tenancy_balances where tenancy_id = ta;
+  perform public.reverse_payment(p1, 'M-Pesa reversal requested by customer');
+  select balance into b from public.tenancy_balances where tenancy_id = ta;
+  perform pg_temp.ok('Payments: reversal adds a debit; balance goes back up by exactly the payment', b = b0 + 2000000, b0 || ' → ' || b);
+  perform pg_temp.ok('Payments: reversal reopens the charges it paid and the reversed credit is never reused',
+    not exists (select 1 from public.charge_balances where outstanding < 0 or outstanding > amount)
+    and (select coalesce(sum(outstanding), 0) from public.charge_balances where tenancy_id = ta)
+        - (select coalesce(sum(l.credit - coalesce((select sum(a.amount) from public.allocations a where a.ledger_entry_id = l.id), 0)), 0)
+           from public.ledger_entries l where l.tenancy_id = ta and l.credit > 0
+             and not exists (select 1 from public.ledger_entries x where x.kind = 'reversal' and x.payment_id = l.payment_id and l.payment_id is not null))
+      = b);
+  execute 'reset role'; perform set_config('request.jwt.claims', '{"role":"anon"}', true); execute 'set local role anon';
+  select * into r from public.verify_receipt(code);
+  failed := false; begin select count(*) into n from public.payments; exception when others then failed := true; end;
+  execute 'reset role';
+  perform pg_temp.ok('Receipts: a reversed payment''s receipt shows as not valid', not r.valid);
+  perform pg_temp.ok('Payments: signed-out visitors cannot read payments', failed);
+  failed := false; begin update public.payments set amount = 1 where id = p1; exception when others then failed := true; end;
+  perform pg_temp.ok('Payments: a payment''s amount can never be changed', failed);
+  failed := false; begin delete from public.receipts where payment_id = p4; exception when others then failed := true; end;
+  perform pg_temp.ok('Receipts: cannot be deleted', failed);
+end $$;
+
 select n, check_name, ok, detail from results order by n;
 rollback;

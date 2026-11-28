@@ -1,0 +1,28 @@
+✔ 100 payments received; 110 callbacks stored as raw events — 100 payments, 110 raw events
+✔ Duplicate callbacks ignored (10 resent, no extra payments)
+✔ ≥ 90% auto-matched (acceptance) — 92/100 = 92%
+✔ No payment auto-matched to the wrong tenant
+✔ Every clear payment matched automatically
+✔ All 8 unclear payments sent to review, none guessed
+✔ A receipt and a queued SMS for every matched payment — 92 receipts, 92 SMS
+✔ Receipt p95 under 30 s from Safaricom's notification — p95 0.2 s, median 0.1 s, max 0.3 s
+✔ Balances reconcile: charges − payments for every tenancy — 0 mismatches
+
+By kind of payment (auto-matched / sent):
+  exact code: 40/40
+  exact code, part payment: 10/10
+  exact code, extra: 12/12
+  name (reversed order) + exact balance: 6/6
+  code with extra words: 10/10
+  tenant's own phone: 8/8
+  typo + exact balance: 6/6
+  common first name only: 0/1
+  wrong Paybill (not ours): 0/1
+  code of a vacant unit: 0/1
+  phone of one tenant, code of another: 0/1
+  unknown phone, blank account: 0/1
+  garbled code, odd amount: 0/1
+  incomplete code: 0/1
+  one payment for two units (split): 0/1
+
+9/9 passed

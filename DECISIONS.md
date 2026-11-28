@@ -105,3 +105,37 @@ rolled-back transaction. Phone (SMS) sign-in waits for the Africa's Talking acco
   balance to the cent four independent ways (22 checks, rolled back).
 - Test note: this container's network proxy rewrites the `Authorization` header to *.vercel.app, so the cron
   route also accepts the same secret in `x-cron-secret` (constant-time compare).
+
+## D-013 · Stage 6 payments: ingestion, matching, receipts
+- Bring your own Daraja app (masterplan §4.3): the owner enters consumer key/secret (and optional passkey) in
+  `/app/payments/connect`; they go straight into Supabase Vault via `save_daraja` and are never returned to the
+  browser. Only the `rentife_payments` role can decrypt them (`app.daraja_credentials`), from server actions that
+  first check the person is the owner.
+- Callback URL per organisation: `/api/hooks/c2b/<integration id>/<secret>/{confirm|validate}`. Only a sha256 of
+  the secret is stored; re-registering issues a new one (the previous stays valid until Safaricom accepts the
+  new URL). Daraja rejects URLs containing "mpesa", hence `hooks/c2b`. Validation always accepts (never reject rent).
+- Ingestion: every callback is stored raw (immutable, even with a wrong secret, flagged `secret_ok = false`);
+  payments are unique per (organisation, M-Pesa TransID), so retries and duplicates are no-ops. The webhook answers
+  Safaricom as soon as the raw event and payment are saved and matches straight after the response (`after()`),
+  reading the pgmq `payments_ingest` queue; a daily cron and "Check again" drain anything left.
+- Matching (`src/core/matching.ts`, 38 tests): exact code/alias 100 (the whole account number is tried before
+  single words, so "ACA A3" can't be confused with another unit's short alias "A3"), learned phone 90, the
+  tenant's own phone 90 (phones are compared as sha256 of 2547XXXXXXXX, the form Safaricom hashes), one-character
+  code typo 70, name similarity up to 60 (order-insensitive, first-name-only tolerant), amount up to 30.
+  Auto-match needs ≥ 90, a margin ≥ 15 and a strong signal or two signals; otherwise up to 3 suggestions go to review.
+- Allocation and receipts happen in one transaction (`app.apply_payment`): ledger credit, oldest-first allocation,
+  receipt `RCT-YYYY-000001` with an 8-character verify code, and the SMS receipt queued in `message_outbox`
+  (sent from Stage 7 when Africa's Talking is connected). Public check page `/r/<code>` shows only number,
+  amount, date, property and validity.
+- Review: assign, split (parts must add up) or "not ours" (needs a note, ledger untouched). Assigning teaches
+  `payer_links` so that phone matches automatically next time. Reversal (owner): a debit plus negative
+  allocations that reopen exactly what the payment paid; receipts are voided; reversed credit is never reused.
+- Statement import: M-PESA business statement or bank CSV/Excel → preview (duplicates marked) → same pipeline.
+  PDF statements are not supported yet.
+- Connections: serverless instances are frozen between requests and a held pooler connection keeps its slot,
+  which exhausted the session pool (EMAXCONNSESSION, pool_size 15) under a burst. Payments code now opens a
+  connection per request and always closes it (`withPaymentsDb`). Follow-up: give the admin connection the same treatment.
+- Acceptance (live, `tests/payments-live.py`): 100 C2B confirmations + 10 duplicates through the real webhook on
+  the "Mwangaza Homes (demo)" organisation → 92 % auto-matched, 0 wrong, 8 sent to review, duplicates ignored,
+  receipt p95 0.2 s, balances reconcile. Not yet done: the real Daraja sandbox round trip (needs sandbox keys)
+  and the 500-per-minute load test (Stage 13).

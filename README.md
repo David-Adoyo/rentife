@@ -53,6 +53,14 @@ New landlords go through `/app/onboarding` (7 steps). Units and tenants can be i
 Tests: `npm test` (engine), `db/tests/rls.sql` (84 checks) and `npx tsx tests/billing-seed.ts` (prints a
 rolled-back SQL script that simulates six months and reconciles balances; run it against the database).
 
+## Payments (Stage 6)
+
+`/app/payments` (live feed, review queue, CSV export), `/app/payments/connect` (Daraja keys, test connection,
+register notifications, sandbox test payment), `/app/payments/import` (statement fallback), `/r/<code>` (public
+receipt check). Safaricom calls `/api/hooks/c2b/<integration>/<secret>/confirm`. Needs `DATABASE_PAYMENTS_URL`
+(the `rentife_payments` role). Tests: `npm test` (matching, statement parsing), `db/tests/rls.sql` (109 checks),
+`python3 tests/payments-live.py seed|send|check` (100 live payments against the demo organisation).
+
 ## Admin
 
 Staff sign in at `/admin` (email, password and an authenticator code) to work the leads: filter by status, search, call or WhatsApp, update status and notes, export CSV. Accounts are created by one-time invite links (see `docs/admin.md`). Requires `DATABASE_ADMIN_URL` and `SESSION_SECRET`.

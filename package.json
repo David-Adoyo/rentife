@@ -1,6 +1,6 @@
 {
   "name": "rentife",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "Rentife \u2014 rent that collects itself. Marketing website.",
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "icons": "python3 scripts/make-icons.py",
-    "test": "tsx tests/register.test.ts && tsx tests/billing.test.ts"
+    "test": "tsx tests/register.test.ts && tsx tests/billing.test.ts && tsx tests/matching.test.ts && tsx tests/statement.test.ts"
   },
   "engines": {
     "node": ">=20"

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 · 28 Nov 2026 — Stage 6
+- Payments: connect your own M-Pesa Paybill or Till (Daraja keys stored encrypted), test the connection and register payment notifications in a few clicks.
+- Every payment is matched automatically when Rentife is sure (unit code, the tenant's phone, a phone it has learned, a typo, the payer's name, the amount), with a receipt issued within a second. 92% matched automatically in testing, none wrongly.
+- Review queue for the rest: best guesses with reasons, assign, split between units, or "not ours"; keyboard shortcuts 1/2/3, S, N, →. Rentife learns the phone for next time.
+- Receipts as PDF with a QR code to a public check page; SMS receipts are ready and start sending once Africa's Talking is connected (Stage 7).
+- Live payment feed with filters, payment detail (what M-Pesa sent, where the money went), CSV export, owner-only reversals, and statement import (M-PESA or bank CSV/Excel) as a fallback.
+
 ## 0.10.0 · 28 Nov 2026 — Stage 5
 - Billing: rent and recurring charges (service charge, garbage, security, parking) are created every night, 5 days before each tenant’s due day. Safe to re-run: nothing is ever charged twice.
 - Part months: tenants who move in or out mid-month pay only for their days (to the nearest shilling). Quarterly rent supported. Rent changes can be scheduled from a future month.
