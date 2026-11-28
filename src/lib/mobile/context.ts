@@ -44,7 +44,7 @@ export async function mobileContext(req: Request): Promise<MobileCtx> {
 
 /** Token auth (no cookies), so any origin may call it: the native app has none, the web preview of the app does. */
 export const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-  "access-control-allow-headers": "x-rentife-token, x-rentife-org, content-type, authorization", "access-control-max-age": "86400" };
+  "access-control-allow-headers": "x-rentife-token, x-rentife-org, x-rentife-device, content-type, authorization", "access-control-max-age": "86400" };
 export const preflight = () => new Response(null, { status: 204, headers: CORS });
 
 /** Wrap a handler: JSON out, plain-English errors, no caching. */

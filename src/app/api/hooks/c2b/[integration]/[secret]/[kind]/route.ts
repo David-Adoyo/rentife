@@ -21,6 +21,8 @@ export const maxDuration = 60;
 const ACCEPT = { ResultCode: 0, ResultDesc: "Accepted" };
 const ok = () => Response.json(ACCEPT);
 const sameHash = (a: string | null, b: string) => !!a && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+/** Optional allow-list of Safaricom's callback IPs ({{SAFARICOM_CALLBACK_IPS}}, comma-separated). Unset = not enforced. */
+const allowedIps = () => (process.env.SAFARICOM_CALLBACK_IPS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 
 export async function POST(req: Request, { params }: { params: Promise<{ integration: string; secret: string; kind: string }> }) {
   const { integration, secret, kind } = await params;
@@ -33,10 +35,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ integra
     const secretOk = !!integ && (sameHash(integ.hook_hash, hash) || sameHash(integ.pending_hook_hash, hash));
     const headers = Object.fromEntries(["user-agent", "x-forwarded-for", "x-real-ip", "content-type"].map((h) => [h, req.headers.get(h)]));
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || null;
+    const ips = allowedIps();
+    const ipOk = !ips.length || (!!ip && ips.includes(ip));
+    // Payload check: when Safaricom names the shortcode, it must be this organisation's Paybill/Till.
+    const sc = payload.BusinessShortCode == null ? null : String(payload.BusinessShortCode).trim();
+    const shortcodeOk = !sc || !integ?.shortcode || sc === String(integ.shortcode);
 
     const [raw] = await sql`select public.record_raw_event(${integ?.org_id ?? null}, ${integ?.id ?? null},
-      ${kind === "confirm" ? "c2b_confirmation" : "c2b_validation"}, ${sql.json(payload as never)}, ${sql.json(headers as never)}, ${ip}, ${secretOk}) as id`;
-    if (kind === "validate" || !secretOk) return false; // never reject rent; unknown callers get nothing more
+      ${kind === "confirm" ? "c2b_confirmation" : "c2b_validation"}, ${sql.json(payload as never)}, ${sql.json(headers as never)}, ${ip}, ${secretOk && ipOk && shortcodeOk}) as id`;
+    if (kind === "validate" || !secretOk || !ipOk || !shortcodeOk) return false; // never reject rent; unknown callers get nothing more
 
     const ref = String(payload.TransID ?? "").trim();
     const amount = Math.round(Number(payload.TransAmount) * 100);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0 · 28 Nov 2026 — Stage 13
+- Safer accounts: a “new sign-in” email when your account is used on a new browser or phone, and automatic sign-out after 12 hours without activity.
+- A public status page (rentife.co.ke/status) and a help centre with 15 guides.
+- Payments keep flowing in bursts: tested at 500 payments a minute with every one receipted within a second.
+- Behind the scenes: security headers on every page, privacy requests handled in the admin console, a backup and restore drill, and automatic checks on every change.
+
 ## 0.17.0 · 28 Nov 2026 — Stage 12
 - Rentife for Android (Expo): landlords see money collected, arrears and the latest payments, review payments Rentife isn’t sure about, send M-Pesa payment requests, and get a notification for every new payment.
 - Caretakers do the meter round without signal: readings and photos are kept on the phone and sent automatically when there’s a connection, even after closing the app. They also update repairs (with an “after” photo) and do inspections room by room.

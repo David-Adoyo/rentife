@@ -6,6 +6,7 @@ import { runSubscriptions } from "@/lib/jobs/subscriptions";
 import { drainQueue } from "@/lib/payments/process";
 import { checkPendingStk } from "@/lib/payments/stk";
 import { sendPushes } from "@/lib/jobs/push";
+import { withJobsDb } from "@/lib/db/short";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -37,6 +38,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ job: str
     result.sent = await sendDue(200);
   }
   else return new Response("Not found", { status: 404 });
+  // Heartbeat for the status page and uptime monitor (skipped for simulated dates used in tests).
+  if (!asOf) await withJobsDb((sql) => sql`select public.job_heartbeat(${job}, ${sql.json(JSON.parse(JSON.stringify(result)) as never)})`).catch(() => {});
   console.info("[jobs]", JSON.stringify(result));
   return Response.json(result);
 }

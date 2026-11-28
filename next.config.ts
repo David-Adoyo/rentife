@@ -8,7 +8,18 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/app/**": ["./node_modules/pdfkit/js/standard-fonts/**", "./node_modules/pdfkit/js/data/**"] },
   experimental: { optimizePackageImports: ["@phosphor-icons/react"] },
   async headers() {
+    // Site-wide security headers (masterplan §13). The CSP is deliberately narrow (framing, plugins, base and form
+    // targets) so it can't break Next.js scripts; script-src hardening needs nonces and is listed in the launch report.
+    const security = [
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.paystack.com" },
+    ];
     return [
+      { source: "/:path*", headers: security },
       {
         source: "/admin/:path*",
         headers: [

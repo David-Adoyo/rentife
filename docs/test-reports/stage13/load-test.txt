@@ -1,0 +1,12 @@
+run LTSWX39: 1500 confirmations at 500/min (one every 120 ms), 100 units
+(node:9822) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+sent 1500 in 180 s; HTTP 200 accepted: 1500; errors: 0
+webhook response time: p50 263 ms, p95 329 ms, p99 451 ms, max 1217 ms
+  19:29:43 stored 1500, auto-matched 1500, receipts 1500, waiting 0
+payments stored: 1500/1500; auto-matched: 1500; receipts: 1500; duplicate payments: 0
+callback received → receipt created: p50 0.1 s, p95 0.1 s, max 0.3 s
+sent by Safaricom (simulated) → receipt created: p50 0.3 s, p95 0.4 s
+budget (masterplan §14): payment callback → receipt p95 < 30 s → MET
+burst of 100 simultaneous confirmations: HTTP {"200":100}; stored 100/100, auto-matched 100
+replay of 50 confirmations (Safaricom retries): HTTP 200; payments still 1500 (no duplicates: yes)

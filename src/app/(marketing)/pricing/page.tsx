@@ -46,7 +46,7 @@ export default function Pricing() {
             return (
             <div key={p.name} className={`relative flex flex-col rounded-[2.5rem] p-8 sm:p-10 ${p.featured ? "bg-plum-800 text-white" : "bg-white shadow-soft"}`}>
               {p.featured && <span className="absolute right-8 top-8 rounded-full bg-pink-500 px-3 py-1 text-xs font-bold text-white">Most popular</span>}
-              <p className={`text-sm font-bold uppercase tracking-[0.12em] ${p.featured ? "text-pink-500" : "text-pink-700"}`}>{p.name}</p>
+              <p className={`text-sm font-bold uppercase tracking-[0.12em] ${p.featured ? "text-pink-300" : "text-pink-700"}`}>{p.name}</p>
               <p className="num mt-4 flex items-baseline gap-1.5">
                 <span className={`text-lg ${p.featured ? "text-white/70" : "text-ink-600"}`}>KSh</span>
                 <span className="text-6xl font-medium tracking-tight">{p.perUnit}</span>

@@ -1,6 +1,8 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { randomUUID } from "node:crypto";
+import { DEVICE_COOKIE, describeAgent, noteSignIn } from "@/lib/security/devices";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { safeNext, siteUrl } from "@/lib/app/safe-next";
@@ -33,7 +35,19 @@ export async function signIn(_: ActionResult, form: FormData): Promise<ActionRes
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message === "Email not confirmed" ? "Confirm your email first: check your inbox for our link." : "That email and password don’t match." };
+  await rememberDevice(supabase, email);
   redirect(`/auth/mfa?next=${encodeURIComponent(safeNext(form.get("next")))}`);
+}
+
+/** Long-lived random device id (cookie) → "new sign-in" email when it hasn't been seen for this person before. */
+async function rememberDevice(supabase: Awaited<ReturnType<typeof supabaseServer>>, email: string) {
+  const jar = await cookies();
+  let id = jar.get(DEVICE_COOKIE)?.value;
+  if (!id || !/^[0-9a-f-]{36}$/.test(id)) {
+    id = randomUUID();
+    jar.set(DEVICE_COOKIE, id, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 400 });
+  }
+  await noteSignIn(supabase, email, id, describeAgent((await headers()).get("user-agent")));
 }
 
 export async function sendMagicLink(_: ActionResult, form: FormData): Promise<ActionResult> {

@@ -149,7 +149,7 @@ export default function Home() {
         <div className="mt-12 grid gap-4 sm:grid-cols-3">
           {plans.map((p) => (
             <Link key={p.id} href="/pricing" className={`group rounded-[2rem] p-7 transition-colors ${p.id === "growth" ? "bg-plum-800 text-white" : "bg-white shadow-soft hover:bg-cream-50"}`}>
-              <p className={`text-sm font-bold uppercase tracking-[0.12em] ${p.id === "growth" ? "text-pink-500" : "text-pink-700"}`}>{p.name}</p>
+              <p className={`text-sm font-bold uppercase tracking-[0.12em] ${p.id === "growth" ? "text-pink-300" : "text-pink-700"}`}>{p.name}</p>
               <p className="num mt-3 flex items-baseline gap-1.5">
                 <span className={`text-base ${p.id === "growth" ? "text-white/70" : "text-ink-600"}`}>KSh</span>
                 <span className="text-5xl font-medium tracking-tight">{p.perUnit}</span>

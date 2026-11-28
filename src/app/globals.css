@@ -11,6 +11,7 @@
   --color-plum-200: #dcc6d8;
   --color-plum-100: #f1e6ef;
   --color-pink-500: #e94098; /* accent: decorative, large text, on dark */
+  --color-pink-300: #f49ac6; /* small pink text on plum (6.3:1) */
   --color-pink-700: #b0236c; /* pink text on light backgrounds (5.7:1) */
   --color-pink-100: #fce6f1;
   --color-cream-100: #f5f1f0; /* page background */

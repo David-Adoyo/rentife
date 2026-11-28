@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SignOut } from "@phosphor-icons/react/dist/ssr";
 import { signOut } from "@/app/admin/actions";
 
-const LINKS = [["/admin", "Leads"], ["/admin/orgs", "Organisations"], ["/admin/settings", "Settings"], ["/admin/webhooks", "Webhooks"]] as const;
+const LINKS = [["/admin", "Leads"], ["/admin/orgs", "Organisations"], ["/admin/settings", "Settings"], ["/admin/webhooks", "Webhooks"], ["/admin/privacy", "Data requests"]] as const;
 export function AdminHeader({ email, active }: { email: string; active: string }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">

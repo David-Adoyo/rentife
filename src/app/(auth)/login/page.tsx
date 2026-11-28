@@ -7,10 +7,12 @@ import { sendMagicLink, signIn } from "../actions";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const next = safeNext((await searchParams).next);
+export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; reason?: string }> }) {
+  const sp = await searchParams;
+  const next = safeNext(sp.next);
   return (
     <AuthShell title="Sign in to Rentife" text={<>New here? <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-pink-700">Create an account</Link></>}>
+      {sp.reason === "idle" && <p role="status" className="mb-5 rounded-xl bg-plum-100 px-4 py-3 text-sm text-plum-800">You were signed out after 12 hours without activity, to keep your account safe. Please sign in again.</p>}
       <ActionForm action={signIn} submit="Sign in" submitClass="btn btn-primary w-full" resetOnSuccess={false}>
         <input type="hidden" name="next" value={next} />
         <Field label="Email" htmlFor="email"><input id="email" name="email" type="email" autoComplete="email" required className={input} /></Field>

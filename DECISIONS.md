@@ -241,3 +241,16 @@ rolled-back transaction. Phone (SMS) sign-in waits for the Africa's Talking acco
   owners and managers who can see it (never caretakers); the webhook sends them within seconds and the 2-minute job
   catches the rest. Demo organisations are recorded as "simulated". A token moves to whoever signed in on that phone last.
 - Caretakers see inspections in their properties with the unit but not the tenant's name (`inspection_board`).
+
+## D-020 · Stage 13 hardening
+- Site-wide security headers (HSTS, nosniff, SAMEORIGIN framing, referrer and permissions policies) and a minimal
+  CSP (frame-ancestors, object-src, base-uri, form-action incl. Paystack checkout). A nonce-based script-src is deferred.
+- Web sessions end after 12 hours without activity (middleware cookie); new browsers/phones trigger a "new sign-in"
+  email (random device id, hashed; no IP stored; not for a person's first device).
+- Data subject requests are handled by staff in the admin console; deletion erases personal fields only when the
+  tenant has no live tenancy and owes nothing, and keeps financial records.
+- Database connections retry only the connect step when the pooler is full (found by the load test); admin
+  connections are per request and closed after the response.
+- Health: jobs write heartbeats; `/status` and `/api/health` show aggregate health only.
+- Webhooks: optional Safaricom IP allow-list (`SAFARICOM_CALLBACK_IPS`) and a shortcode check; the "confirmations
+  without a payment" list with replay is the dead-letter queue.

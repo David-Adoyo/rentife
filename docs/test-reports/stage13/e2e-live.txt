@@ -1,0 +1,12 @@
+✔ New browser: the device is remembered (and a “new sign-in” email is sent when it isn’t the first) — 3 → 4 devices
+✔ Same browser signing in again: no new device
+✔ After 12 hours idle: signed out with a clear message — /login?reason=idle&next=%2Fapp%2Fpayments
+✔ …and the session is really gone (the app asks to sign in)
+✔ Status page shows every component — Everything is working
+✔ Health endpoint: all components reported, nothing private
+✔ Help centre lists the guides — 15 articles
+✔ A help article opens
+✔ Security headers on every page (HSTS, nosniff, frame and referrer policies, CSP)
+✔ Admin data-requests page needs a staff sign-in — 307 → /admin/login
+
+10/10 passed

@@ -24,7 +24,7 @@ export function BeforeAfter() {
         </ul>
       </div>
       <div className="bg-plum-800 p-8 text-white sm:p-10">
-        <p className="text-sm font-semibold uppercase tracking-[0.12em] text-pink-500">After</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.12em] text-pink-300">After</p>
         <ul className="mt-5 space-y-3 text-lg">
           {["Polite reminders go out on schedule", "Every payment matched to the right unit", "Rentife learns that phone for next time", "Numbered receipts sent instantly", "Tax figure ready before the 20th"].map((t) => (
             <li key={t} className="flex gap-3"><CheckCircle size={22} weight="fill" className="mt-0.5 shrink-0 text-pink-500" aria-hidden />{t}</li>

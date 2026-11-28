@@ -96,3 +96,42 @@ export async function replayEvent(_: ConsoleState, f: FormData): Promise<Console
   revalidatePath("/admin/webhooks");
   return { ok: v ? "Replayed: the payment is queued for matching." : "Already recorded (duplicate), nothing to do." };
 }
+
+/* ── Data subject requests (Kenya Data Protection Act; Rentife is the landlord's processor for tenant data) ── */
+export async function logPrivacyRequest(_: ConsoleState, f: FormData): Promise<ConsoleState> {
+  const admin = await requireAdmin();
+  const sql = adminDb();
+  const tenant = str(f, "tenant_id"), kind = str(f, "kind");
+  if (!uuid(tenant) || !["access", "correction", "deletion"].includes(kind)) return { error: "Choose the tenant and the kind of request." };
+  const [t] = await sql`select id, org_id from public.tenants where id = ${tenant}`;
+  if (!t) return { error: "Tenant not found." };
+  const [r] = await sql`insert into public.privacy_requests (org_id, tenant_id, kind, received_via) values (${t.org_id}, ${tenant}, ${kind}, ${str(f, "received_via").slice(0, 200)}) returning id`;
+  await audit(admin.id, "privacy_request_logged", "tenant", tenant, { kind, request: r.id });
+  revalidatePath("/admin/privacy");
+  return { ok: "Logged. The Kenya Data Protection Act expects an answer without delay; agree the reply with the landlord." };
+}
+
+export async function erasePrivacy(_: ConsoleState, f: FormData): Promise<ConsoleState> {
+  const admin = await requireAdmin();
+  const sql = adminDb();
+  const req = str(f, "request_id");
+  if (!uuid(req) || str(f, "confirm") !== "ERASE") return { error: "Type ERASE to confirm." };
+  const [r] = await sql`select tenant_id, kind, status from public.privacy_requests where id = ${req}`;
+  if (!r || r.kind !== "deletion" || r.status !== "open") return { error: "Only open deletion requests can be carried out." };
+  try { await sql`select public.privacy_erase(${r.tenant_id}, ${req})`; }
+  catch (e) { return { error: e instanceof Error ? e.message : "Couldn’t erase." }; }
+  await audit(admin.id, "privacy_tenant_erased", "tenant", r.tenant_id, { request: req });
+  revalidatePath("/admin/privacy");
+  return { ok: "Personal details erased. Rent and payment records are kept, as the law requires." };
+}
+
+export async function closePrivacyRequest(_: ConsoleState, f: FormData): Promise<ConsoleState> {
+  const admin = await requireAdmin();
+  const sql = adminDb();
+  const req = str(f, "request_id"), status = str(f, "status"), outcome = str(f, "outcome").slice(0, 1000);
+  if (!uuid(req) || !["completed", "refused"].includes(status) || outcome.length < 5) return { error: "Say what was done (or why it was refused)." };
+  await sql`update public.privacy_requests set status = ${status}, outcome = ${outcome}, completed_at = now() where id = ${req} and status = 'open'`;
+  await audit(admin.id, `privacy_request_${status}`, "privacy_request", req, { outcome });
+  revalidatePath("/admin/privacy");
+  return { ok: "Closed." };
+}

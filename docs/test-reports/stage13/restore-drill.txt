@@ -1,0 +1,7 @@
+Backup: 66 tables, 11838 rows, 7.1 MB of JSON in 116 s (sha256 73f63234986cab1b…)
+Restore: loaded into schema restore_drill in 185 s
+Verify: 66/66 tables identical (row count and checksum)
+Money: ledger debits/credits live 200330000/275234900 vs restored 200330000/275234900; payments KSh 2,837,583 vs 2,837,583; receipts 1732 vs 1732
+Changed in the live database while the drill ran (expected; not a restore error): job_heartbeats
+Clean-up: restore_drill dropped. Total 403 s. Files kept locally in /tmp/claude-0/-home-user/7c8f3006-48ac-5bc3-a725-f198b362a8a8/scratchpad/backup-20261128-194134 (not committed: they contain personal data).
+RESULT: PASS

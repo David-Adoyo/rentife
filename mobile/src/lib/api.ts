@@ -14,12 +14,25 @@ let orgId: string | null = null;
 export const currentOrg = async () => (orgId ??= await AsyncStorage.getItem(ORG_KEY).catch(() => null));
 export const setOrg = async (id: string) => { orgId = id; await AsyncStorage.setItem(ORG_KEY, id).catch(() => {}); };
 
+/** Random install id (not a hardware id): lets the server email "new sign-in" alerts for a new phone. */
+const DEVICE_KEY = "rentife.device";
+let device: string | null = null;
+async function deviceId() {
+  if (device) return device;
+  device = await AsyncStorage.getItem(DEVICE_KEY).catch(() => null);
+  if (!device) {
+    device = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+    await AsyncStorage.setItem(DEVICE_KEY, device).catch(() => {});
+  }
+  return device;
+}
+
 export async function authHeaders(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new ApiFailure(401, "Please sign in again.", "signin");
   const org = await currentOrg();
-  return { "x-rentife-token": token, ...(org ? { "x-rentife-org": org } : {}) };
+  return { "x-rentife-token": token, "x-rentife-device": await deviceId(), ...(org ? { "x-rentife-org": org } : {}) };
 }
 
 /** Call /api/mobile/<path>. Throws ApiFailure with a plain-English message. */

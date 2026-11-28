@@ -40,7 +40,14 @@ async function paymentRows(c: MobileCtx, status: string, limit: number): Promise
 
 const routes: Record<string, { GET?: H; POST?: H; DELETE?: H }> = {
   me: {
-    GET: async (c): Promise<Me> => ({ user: { id: c.user.id, email: c.user.email ?? null }, org: c.org, orgs: c.orgs, role: c.role, can: c.can }),
+    GET: async (c, req): Promise<Me> => {
+      const device = req.headers.get("x-rentife-device");
+      if (device && /^[A-Za-z0-9-]{16,64}$/.test(device)) {
+        const { noteSignIn } = await import("@/lib/security/devices");
+        await noteSignIn(c.supabase, c.user.email, `app:${device}`, "the Rentife app on Android");
+      }
+      return { user: { id: c.user.id, email: c.user.email ?? null }, org: c.org, orgs: c.orgs, role: c.role, can: c.can };
+    },
   },
 
   home: {

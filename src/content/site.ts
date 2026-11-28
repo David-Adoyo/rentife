@@ -50,6 +50,8 @@ export const footerColumns: NavGroup[] = [
     links: [
       { label: "Pricing", href: "/pricing" },
       { label: "Security", href: "/security" },
+      { label: "Help centre", href: "/help" },
+      { label: "Status", href: "/status" },
     ],
   },
   {

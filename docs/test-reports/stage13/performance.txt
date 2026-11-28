@@ -1,0 +1,11 @@
+Performance budgets (masterplan §14), measured 28 Nov 2026 against https://rentife.vercel.app
+
+Lighthouse 12, mobile profile (simulated slow 4G, 4× CPU):
+  home     {'performance': 99, 'accessibility': 100, 'best-practices': 100, 'seo': 100} FCP 1.2 s | LCP 1.9 s | CLS 0 | JS 144 KB transferred
+  pricing  {'performance': 99, 'accessibility': 97, 'best-practices': 100, 'seo': 100} FCP 1.0 s | LCP 1.0 s | CLS 0 | JS 146 KB transferred
+  portal   {'performance': 99, 'accessibility': 100, 'best-practices': 100, 'seo': 69} FCP 1.3 s | LCP 1.8 s | CLS 0 | JS 139 KB transferred
+  (Pricing was measured before the accessibility fixes; home and portal after them. Portal SEO 69 is intended: tenant pages are noindex.)
+
+Landlord dashboard, Playwright, 393×851 phone, 4G (150 ms RTT, 9/1.5 Mbps) and 4× CPU slowdown:
+  [{"visible":1124,"ttfb":702,"dcl":897,"load":1015},{"visible":1351,"ttfb":959,"dcl":1120,"load":1248},{"visible":1183,"ttfb":809,"dcl":950,"load":1109}]
+  dashboard (median of 3): first byte 809 ms, interactive (DOMContentLoaded) 950 ms, fully loaded 1109 ms, Home visible 1183 ms; budget interactive < 2500 ms → MET

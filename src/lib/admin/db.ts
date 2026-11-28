@@ -1,19 +1,20 @@
 import "server-only";
 import postgres from "postgres";
+import { cache } from "react";
+import { after } from "next/server";
 
 /**
- * Connection for the `rentife_admin_app` role (see db/002_admin.sql).
- * Uses the Supabase pooler in session mode (port 5432): transaction mode (6543) stalls when
- * postgres.js pipelines several queries on one connection.
+ * Connection for the `rentife_admin_app` role (see db/002_admin.sql), through the Supabase pooler in session mode
+ * (port 5432: transaction mode stalls when postgres.js pipelines queries). One short-lived connection per request, closed when the response is done (D-013: a frozen serverless instance
+ * must not keep a pooler slot). React's cache() shares it within a server render or action.
  */
-let sql: postgres.Sql | null = null;
-
-export function adminDb(): postgres.Sql {
+export const adminDb = cache((): postgres.Sql => {
   const url = process.env.DATABASE_ADMIN_URL;
   if (!url) throw new Error("DATABASE_ADMIN_URL is not set");
-  sql ??= postgres(url, { ssl: "require", prepare: false, max: 1, idle_timeout: 10, max_lifetime: 60 * 5, connect_timeout: 10 });
+  const sql = postgres(url, { ssl: "require", prepare: false, max: 1, idle_timeout: 5, max_lifetime: 60, connect_timeout: 10 });
+  try { after(() => sql.end({ timeout: 2 }).catch(() => {})); } catch { /* outside a request (scripts): idle_timeout closes it */ }
   return sql;
-}
+});
 
 export type Admin = {
   id: string;

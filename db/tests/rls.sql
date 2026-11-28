@@ -737,5 +737,45 @@ begin
   execute 'reset role';
 end $$;
 
+-- ── Stage 13: privacy, devices and health ──
+do $$
+declare
+  alice uuid := (select id from auth.users where email = 'alice@test.invalid');
+  bob uuid := (select id from auth.users where email = 'bob@test.invalid');
+  n int; failed boolean; isnew boolean; tid uuid; org_a uuid;
+begin
+  execute 'reset role';
+  perform pg_temp.act(alice);
+  select public.note_device(repeat('a', 64), 'Chrome on Android') into isnew;
+  perform pg_temp.ok('Devices: the first device ever is remembered without an alert', isnew = false);
+  select public.note_device(repeat('a', 64), 'Chrome on Android') into isnew;
+  perform pg_temp.ok('Devices: a known device raises no alert', isnew = false);
+  select public.note_device(repeat('b', 64), 'Firefox on Windows') into isnew;
+  perform pg_temp.ok('Devices: a new device raises a “new sign-in” alert', isnew = true);
+  perform pg_temp.act(bob);
+  select count(*) into n from public.known_devices;
+  perform pg_temp.ok('Devices: nobody sees another person’s devices', n = 0);
+  failed := false; begin perform public.privacy_export((select id from public.tenants limit 1)); exception when others then failed := true; end;
+  perform pg_temp.ok('Privacy: landlords cannot call the staff export', failed);
+  failed := false; begin perform public.privacy_erase((select id from public.tenants limit 1), null); exception when others then failed := true; end;
+  perform pg_temp.ok('Privacy: landlords cannot call the staff erase', failed);
+  failed := false; begin select count(*) into n from public.privacy_requests; exception when others then failed := true; end;
+  perform pg_temp.ok('Privacy: landlords cannot read the request log', failed);
+  failed := false; begin perform public.platform_health(); exception when others then failed := true; end;
+  perform pg_temp.ok('Health: only the jobs service reads platform health', failed);
+  failed := false; begin perform public.job_heartbeat('tick', '{}'); exception when others then failed := true; end;
+  perform pg_temp.ok('Health: landlords cannot fake a job heartbeat', failed);
+  execute 'reset role';
+  -- Staff erase (run here as the service): refused while the tenant has a live tenancy; works after move-out and zero balance.
+  select o.id into org_a from public.organisations o join public.memberships m on m.org_id = o.id where m.user_id = alice and o.name = 'Mwangaza Homes';
+  select t.tenant_id into tid from public.tenancies t where t.org_id = org_a and t.status = 'active' limit 1;
+  failed := false; begin perform public.privacy_erase(tid, null); exception when others then failed := true; end;
+  perform pg_temp.ok('Privacy: erase refused while the tenant still lives there', failed);
+  insert into public.tenants (org_id, full_name, phones, email) values (org_a, 'Former Tenant', array['+254711000999'], 'former@test.invalid') returning id into tid;
+  perform public.privacy_erase(tid, null);
+  perform pg_temp.ok('Privacy: erase removes name, phones and email of a former tenant', (select full_name = 'Erased tenant' and phones = '{}' and email is null and archived_at is not null from public.tenants where id = tid));
+  perform pg_temp.ok('Privacy: export returns the tenant’s data', (public.privacy_export(tid) -> 'tenant' ->> 'full_name') = 'Erased tenant');
+end $$;
+
 select n, check_name, ok, detail from results order by n;
 rollback;

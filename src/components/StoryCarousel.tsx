@@ -49,13 +49,13 @@ export function StoryCarousel({ stories }: { stories: Story[] }) {
               key={s.title}
               href={s.href}
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${n}: ${s.title}`}
               aria-hidden={i !== index}
               tabIndex={i === index ? 0 : -1}
               className={`group relative block w-[min(86vw,940px)] shrink-0 transition-[opacity,transform] duration-700 ${
                 i === index ? "opacity-100" : "scale-[0.92] opacity-60"
               }`}
             >
+              <span className="sr-only">{`Story ${i + 1} of ${n}: `}</span>
               <Scene
                 kind={s.scene}
                 tone={s.tone}
@@ -91,7 +91,7 @@ export function StoryCarousel({ stories }: { stories: Story[] }) {
               aria-selected={i === index}
               aria-label={s.title}
               onClick={() => go(i)}
-              className="flex h-11 items-center"
+              className="flex h-11 min-w-6 items-center justify-center"
             >
               <span className={`block h-1.5 rounded-full transition-all ${i === index ? "w-8 bg-pink-500" : "w-1.5 bg-ink-900"}`} />
             </button>
