@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { withPaymentsDb } from "@/lib/payments/db";
 import { drainQueue } from "@/lib/payments/process";
+import { sendDue } from "@/lib/messaging/sender";
 import { msisdnFromMpesa } from "@/lib/payments/phone";
 import { transTime } from "@/lib/payments/daraja";
 
@@ -47,7 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ integra
     return true;
   });
   if (!stored) return ok();
-  after(async () => { await drainQueue(50); });
+  after(async () => { await drainQueue(50); await sendDue(20).catch(() => {}); }); // match, then send the SMS receipt at once
   return ok();
 }
 

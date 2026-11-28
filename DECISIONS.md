@@ -139,3 +139,22 @@ rolled-back transaction. Phone (SMS) sign-in waits for the Africa's Talking acco
   the "Mwangaza Homes (demo)" organisation → 92 % auto-matched, 0 wrong, 8 sent to review, duplicates ignored,
   receipt p95 0.2 s, balances reconcile. Not yet done: the real Daraja sandbox round trip (needs sandbox keys)
   and the 500-per-minute load test (Stage 13).
+
+## D-014 · Stage 7 reminders and messaging
+- Engine (`src/core/reminders.ts`, 27 tests incl. a simulated month for 5 tenants): offsets from each rent charge's
+  due date; T−3/T0/T+3/T+7 to the tenant, T+7 also alerts the landlord, T+14/T+30 landlord-only. Only today's
+  reminders are produced (a missed day is skipped, never sent late). Stops when the charge or balance is paid,
+  and while a payment plan is active — checked when queuing and again just before sending.
+- Timing: 09:00 Nairobi; never in quiet hours (organisation setting, default 21:00–07:00), never Sunday before
+  12:00, never on a public holiday (`public_holidays`, national list; Eid and one-off gazetted days added when
+  announced). Receipts, sign-in codes and portal links are tenant-triggered and go out at any hour.
+- Outbox: every message is a `message_outbox` row with a dedupe key, so every job is safe to re-run. The sender
+  (`rentife_jobs` role) claims due rows (skip-locked), renders the §12 template in the tenant's language, then
+  WhatsApp (if consented and configured) → SMS fallback. Without provider keys a message is logged honestly as
+  "SMS not connected"; demo organisations (`is_demo`) log "simulated" and never send.
+- Scheduling: Vercel Hobby allows daily crons only, so Supabase pg_cron calls `/api/jobs/tick` every 2 minutes
+  (send, match payments) and `/api/jobs/daily` at 06:00 UTC (reminders, plans) via pg_net; the shared secret
+  lives in Vault (`rentife_cron_secret`) and in Vercel as `JOBS_SECRET`.
+- Portal links in messages are 32-character HMAC tokens (`/p/<token>`) so a reminder fits in one SMS.
+- Notices are checked against a block-list of threatening words (masterplan §13). "Send reminder now" is limited to
+  one per tenant per 24 hours (counting only reminders that actually went out).

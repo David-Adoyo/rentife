@@ -24,6 +24,40 @@ export const TEMPLATES = {
     en: "Hi {first_name}, rent for {unit} (KSh {balance}) is 7 days overdue. Please pay today via {link} or call {manager_name} on {manager_phone} to agree a plan.",
     sw: "Habari {first_name}, kodi ya {unit} (KSh {balance}) imechelewa kwa siku 7. Tafadhali lipa leo kupitia {link} au piga simu kwa {manager_name} {manager_phone} tukubaliane mpango.",
   },
+  receipt: {
+    en: "Received KSh {amount} for {unit}. Receipt {receipt_no}. Balance: KSh {balance}. Thank you! {link}",
+    sw: "Tumepokea KSh {amount} ya {unit}. Risiti {receipt_no}. Salio: KSh {balance}. Asante! {link}",
+  },
+  overpayment: {
+    en: "Received KSh {amount} for {unit}. KSh {credit} has been kept as credit for your next rent. Receipt {receipt_no}.",
+    sw: "Tumepokea KSh {amount} ya {unit}. KSh {credit} imehifadhiwa kama salio la kodi ijayo. Risiti {receipt_no}.",
+  },
+  plan_created: {
+    en: "{property}: your payment plan for {unit}: {instalments}. Accept here: {link}",
+    sw: "{property}: mpango wako wa malipo wa {unit}: {instalments}. Kubali hapa: {link}",
+  },
+  notice_broadcast: {
+    en: "{property} notice: {message}",
+    sw: "Tangazo la {property}: {message}",
+  },
+  landlord_t_plus_7_alert: {
+    en: "{count} tenants are 7+ days overdue (KSh {total}). Review: {link}",
+    sw: "{count} tenants are 7+ days overdue (KSh {total}). Review: {link}",
+  },
+  // Landlord-only summaries at T+14 and T+30 (§7.5). Not in the §12 catalogue: same wording as the T+7 alert.
+  landlord_overdue_summary: {
+    en: "{count} tenants are {days}+ days overdue (KSh {total}). Review: {link}",
+    sw: "{count} tenants are {days}+ days overdue (KSh {total}). Review: {link}",
+  },
+  // Tenant portal sign-in (Stage 8). New copy: needs the same native Kiswahili review.
+  portal_link: {
+    en: "{property}: your rent account for {unit} (balance, receipts, statement): {link}",
+    sw: "{property}: akaunti yako ya kodi ya {unit} (salio, risiti, taarifa): {link}",
+  },
+  otp: {
+    en: "Your Rentife code is {code}. It expires in 10 minutes. Don't share it.",
+    sw: "Nambari yako ya Rentife ni {code}. Itaisha baada ya dakika 10. Usiishiriki.",
+  },
 } as const;
 
 export type TemplateKey = keyof typeof TEMPLATES;

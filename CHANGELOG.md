@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 · 28 Nov 2026 — Stage 7
+- Automatic rent reminders 3 days before, on the day, and 3 and 7 days late (you choose), plus alerts and 14/30-day summaries to you. They stop the moment a tenant pays.
+- Quiet hours, no messages on Sunday mornings or public holidays; English or Kiswahili per tenant; WhatsApp with SMS fallback.
+- Notices to a building or all tenants (respectful-language check), payment plans that pause reminders, "Send reminder now" (once a day), and a log of every message with its delivery status and cost.
+- SMS receipts go out straight after a payment is matched. Sending switches on when Rentife's Africa's Talking and WhatsApp accounts are connected.
+
 ## 0.11.0 · 28 Nov 2026 — Stage 6
 - Payments: connect your own M-Pesa Paybill or Till (Daraja keys stored encrypted), test the connection and register payment notifications in a few clicks.
 - Every payment is matched automatically when Rentife is sure (unit code, the tenant's phone, a phone it has learned, a typo, the payer's name, the amount), with a receipt issued within a second. 92% matched automatically in testing, none wrongly.

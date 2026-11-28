@@ -1,0 +1,27 @@
+import { timingSafeEqual } from "node:crypto";
+import { sendDue } from "@/lib/messaging/sender";
+import { runReminders } from "@/lib/jobs/reminders";
+import { drainQueue } from "@/lib/payments/process";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const safeEqual = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
+
+/**
+ * Scheduled jobs, called by Supabase pg_cron through pg_net (Vercel Hobby only runs daily crons):
+ *   tick  — every 2 minutes: send due messages, match any waiting payments
+ *   daily — 09:00 Nairobi: queue today's reminders, plan checks, landlord alerts
+ */
+export async function GET(req: Request, { params }: { params: Promise<{ job: string }> }) {
+  const secret = process.env.JOBS_SECRET;
+  if (!secret || !safeEqual(req.headers.get("x-cron-secret") ?? "", secret)) return new Response("Unauthorised", { status: 401 });
+  const { job } = await params;
+  const asOf = new URL(req.url).searchParams.get("as_of") ?? undefined;
+  const result: Record<string, unknown> = { job };
+  if (job === "daily") { result.reminders = await runReminders(asOf); result.sent = await sendDue(300); }
+  else if (job === "tick") { result.payments = await drainQueue(100).catch((e) => String(e)); result.sent = await sendDue(200); }
+  else return new Response("Not found", { status: 404 });
+  console.info("[jobs]", JSON.stringify(result));
+  return Response.json(result);
+}

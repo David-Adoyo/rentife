@@ -1,0 +1,16 @@
+✔ Messages in the menu; demo banner says messages are simulated
+✔ Schedule shows each step with its message
+✔ English and Kiswahili shown side by side
+✔ Sent log shows simulated receipts and waiting reminders
+✔ Schedule saved (T0, T+3, T+7, T+14; quiet from 20:30)
+✔ Threatening wording refused
+✔ Notice to Sunrise Court tenants only, sent (simulated)
+✔ Notice text starts with the property name
+✔ Send reminder now
+✔ A second reminder within 24 hours is refused
+✔ Manual reminder rendered with amount, Paybill and portal link
+✔ Payment plan proposed and sent
+✔ Plan active; plan message lists the instalments
+✔ Reminders queued before the plan started are dropped when due (plan active)
+✔ Messages page fits a 390px phone
+15/15 passed

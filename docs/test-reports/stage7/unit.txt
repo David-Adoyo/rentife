@@ -1,0 +1,5 @@
+25/25 passed
+billing: 32/32 passed
+matching: 38/38 passed
+statement: 9/9 passed
+reminders: 27/27 passed

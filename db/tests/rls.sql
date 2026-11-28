@@ -450,5 +450,46 @@ begin
   perform pg_temp.ok('Receipts: cannot be deleted', failed);
 end $$;
 
+-- ── Stage 7: messaging ──
+do $$
+declare
+  alice uuid := (select id from auth.users where email = 'alice@test.invalid');
+  bob uuid := (select id from auth.users where email = 'bob@test.invalid');
+  care uuid := (select id from auth.users where email = 'care@test.invalid');
+  acc uuid := (select id from auth.users where email = 'acc@test.invalid');
+  org_a uuid; ta uuid; n int; failed boolean; v uuid;
+begin
+  execute 'reset role';
+  select o.id into org_a from public.organisations o join public.memberships m on m.org_id = o.id where m.user_id = alice and o.name = 'Mwangaza Homes';
+  select t.id into ta from public.tenancies t join public.units u on u.id = t.unit_id where t.org_id = org_a and u.unit_code = 'SUN-B4';
+  perform pg_temp.act(alice);
+  n := public.create_notice(org_a, null, null, 'Water', 'No water on Tuesday', '', null);
+  perform pg_temp.ok('Messages: owner sends a notice to current tenants', n >= 1, n::text);
+  v := public.create_payment_plan(ta, '[{"due_date": "2099-01-10", "amount": 100000}, {"due_date": "2099-02-10", "amount": 100000}]', '');
+  perform pg_temp.ok('Messages: owner proposes a payment plan; the tenant is messaged', exists (select 1 from public.message_outbox where plan_id = v and kind = 'plan'));
+  failed := false; begin perform public.create_payment_plan(ta, '[{"due_date": "2099-01-10", "amount": 1}, {"due_date": "2099-02-10", "amount": 1}]', ''); exception when others then failed := true; end;
+  perform pg_temp.ok('Messages: only one open plan per tenancy', failed);
+  perform pg_temp.act(care);
+  select (select count(*) from public.message_outbox where org_id = org_a) + (select count(*) from public.notices where org_id = org_a) + (select count(*) from public.payment_plans where org_id = org_a) into n;
+  perform pg_temp.ok('Messages: caretaker sees no messages, notices or plans', n = 0, n::text);
+  failed := false; begin perform public.create_notice(org_a, null, null, 'X', 'Hello there', '', null); exception when others then failed := true; end;
+  perform pg_temp.ok('Messages: caretaker cannot send notices', failed);
+  perform pg_temp.act(acc);
+  failed := false; begin perform public.send_reminder_now(ta); exception when others then failed := true; end;
+  perform pg_temp.ok('Messages: accountant cannot send reminders', failed);
+  perform pg_temp.act(bob);
+  select count(*) into n from public.message_outbox where org_id = org_a;
+  failed := false; begin perform public.create_notice(org_a, null, null, 'X', 'Hello there', '', null); exception when others then failed := true; end;
+  perform pg_temp.ok('Messages: other organisation sees and sends nothing', n = 0 and failed);
+  failed := false; begin perform public.queue_messages('[{"org_id": "00000000-0000-0000-0000-000000000000", "kind": "other", "template": "otp", "dedupe_key": "x"}]'); exception when others then failed := true; end;
+  perform pg_temp.ok('Messages: signed-in users cannot queue raw messages', failed);
+  failed := false; begin perform public.claim_outbox(10); exception when others then failed := true; end;
+  perform pg_temp.ok('Messages: signed-in users cannot claim the outbox', failed);
+  execute 'reset role';
+  n := public.queue_messages(jsonb_build_array(jsonb_build_object('org_id', org_a, 'tenancy_id', ta, 'kind', 'reminder', 'template', 'reminder_t0', 'dedupe_key', 'rem:test:0'),
+                                               jsonb_build_object('org_id', org_a, 'tenancy_id', ta, 'kind', 'reminder', 'template', 'reminder_t0', 'dedupe_key', 'rem:test:0')));
+  perform pg_temp.ok('Messages: the same reminder is only ever queued once', n = 1, n::text);
+end $$;
+
 select n, check_name, ok, detail from results order by n;
 rollback;

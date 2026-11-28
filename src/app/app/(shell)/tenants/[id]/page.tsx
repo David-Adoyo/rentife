@@ -8,6 +8,7 @@ import { dateKE, ksh } from "@/lib/money";
 import { addMonths, label, periodOf, todayKE } from "@/core/billing";
 import { loadStatementLines } from "@/lib/billing/docs";
 import { addCharge, addRentReview, makeAdjustment } from "../../../billing-actions";
+import { createPlan, sendReminderNow, setPlan } from "../../../message-actions";
 
 export const metadata: Metadata = { title: "Tenant" };
 
@@ -67,6 +68,10 @@ async function TenancyMoney({ t, tenantId, canEdit, isOwner }: { t: Tenancy; ten
     supabase.from("charge_types").select("code, name").eq("org_id", org.id).eq("active", true).order("priority"),
     supabase.from("rent_reviews").select("id, effective_from, new_rent").eq("tenancy_id", t.id).order("effective_from"),
     loadStatementLines(supabase, t.id),
+  ]);
+  const [{ data: plan }, { data: msgs }] = await Promise.all([
+    supabase.from("payment_plans").select("id, status, total, created_at, plan_instalments(n, due_date, amount)").eq("tenancy_id", t.id).in("status", ["proposed", "active", "missed"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("message_outbox").select("id, kind, status, channel, body, created_at, sent_at").eq("tenancy_id", t.id).order("created_at", { ascending: false }).limit(8),
   ]);
   const balance = bal?.balance ?? 0;
   const today = todayKE();
@@ -220,6 +225,49 @@ async function TenancyMoney({ t, tenantId, canEdit, isOwner }: { t: Tenancy; ten
                 </ActionForm>
               </div>
             </Card>
+
+            {t.status !== "ended" && (
+              <Card>
+                <h2 className="text-lg font-medium">Reminders and payment plan</h2>
+                {balance > 0 ? (
+                  <div className="mt-3">
+                    <ActionForm action={sendReminderNow} submit="Send reminder now" submitClass="btn btn-outline h-10 min-h-10" className="space-y-2">
+                      <input type="hidden" name="tenancy_id" value={t.id} />
+                      <p className="text-sm text-ink-600">A polite reminder of the {ksh(balance)} owed. At most once a day.</p>
+                    </ActionForm>
+                  </div>
+                ) : <p className="mt-2 text-sm text-ink-600">Nothing owed, so no reminders go out.</p>}
+                {plan ? (
+                  <div className="mt-4 rounded-xl bg-cream-100 p-3 text-sm">
+                    <p className="font-medium">Payment plan: {ksh(plan.total)} · {plan.status === "proposed" ? "waiting for the tenant to accept" : plan.status === "active" ? "active (standard reminders paused)" : "an instalment was missed"}</p>
+                    <ul className="mt-1 text-ink-600">{((plan.plan_instalments ?? []) as { n: number; due_date: string; amount: number }[]).sort((a, b) => a.n - b.n).map((i) => <li key={i.n} className="num">{dateKE(i.due_date)}: {ksh(i.amount)}</li>)}</ul>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {plan.status === "proposed" && <ActionForm action={setPlan} submit="Tenant agreed: activate" submitClass="btn btn-outline h-9 min-h-9"><input type="hidden" name="plan_id" value={plan.id} /><input type="hidden" name="status" value="active" /></ActionForm>}
+                      <ActionForm action={setPlan} submit="Cancel plan" submitClass="btn btn-outline h-9 min-h-9"><input type="hidden" name="plan_id" value={plan.id} /><input type="hidden" name="status" value="cancelled" /></ActionForm>
+                    </div>
+                  </div>
+                ) : balance > 0 && (
+                  <details className="mt-4">
+                    <summary className="cursor-pointer text-sm font-medium text-plum-800">Offer a payment plan</summary>
+                    <ActionForm action={createPlan} submit="Send plan to tenant" className="mt-3 space-y-2">
+                      <input type="hidden" name="tenancy_id" value={t.id} />
+                      {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className="grid grid-cols-2 gap-2">
+                          <input name={`date_${i}`} type="date" aria-label={`Instalment ${i + 1} date`} required={i < 2} className={input} />
+                          <input name={`amount_${i}`} inputMode="numeric" aria-label={`Instalment ${i + 1} amount in KSh`} placeholder="KSh" required={i < 2} className={input} />
+                        </div>
+                      ))}
+                    </ActionForm>
+                  </details>
+                )}
+                {!!msgs?.length && (
+                  <div className="mt-4 border-t border-line pt-3">
+                    <p className="text-sm font-medium">Recent messages</p>
+                    <ul className="mt-1 space-y-1 text-xs text-ink-600">{msgs.map((m) => <li key={m.id}><span className="num">{dateKE(m.sent_at ?? m.created_at)}</span> · {m.kind.replace("_", " ")} · {m.status.replace("_", " ")}</li>)}</ul>
+                  </div>
+                )}
+              </Card>
+            )}
 
             {t.status !== "ended" && (
               <Card>

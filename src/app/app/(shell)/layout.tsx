@@ -13,6 +13,7 @@ export default async function Shell({ children }: { children: React.ReactNode })
     ...(ctx.can.seeTenants ? [{ href: "/app/tenants", label: "Tenants", icon: "tenants" as const }] : []),
     ...(ctx.can.seeMoney ? [{ href: "/app/payments", label: "Payments", icon: "payments" as const }] : []),
     ...(ctx.can.seeMoney ? [{ href: "/app/billing", label: "Billing", icon: "billing" as const }] : []),
+    ...(ctx.can.edit ? [{ href: "/app/messages", label: "Messages", icon: "messages" as const }] : []),
     { href: "/app/team", label: "Team", icon: "team" as const },
     ...(ctx.can.seeAudit ? [{ href: "/app/activity", label: "Activity", icon: "activity" as const }] : []),
   ];
