@@ -97,17 +97,19 @@ async function sendOne(sql: Sql, m: Row, holidays: Set<string>): Promise<Outcome
   }
   const key = (m.template in TEMPLATES ? m.template : "notice_broadcast") as TemplateKey;
   const body = render(key, lang, vars);
+  // Sign-in codes are never stored readable (landlords can see the message log).
+  const logged = m.kind === "otp" ? body.replace(/\b\d{6}\b/, "••••••") : body;
   const last3 = phone.replace(/\D/g, "").slice(-3);
 
-  if (org.is_demo) return { status: "simulated", channel: "sms", body, lang, last3 };
+  if (org.is_demo) return { status: "simulated", channel: "sms", body: logged, lang, last3 };
   if (m.audience === "tenant" && waOk && !TRANSACTIONAL.has(m.kind)) {
     const names = [...TEMPLATES[key][lang].matchAll(/\{(\w+)\}/g)].map((x) => x[1]); // template placeholder order
     const wa = await sendWhatsApp(phone, key, lang, names.map((n) => vars[n] ?? ""));
-    if (wa.ok) return { status: "sent", channel: "whatsapp", body, lang, last3, providerRef: wa.id };
-    if (!smsOk) return { status: wa.status === "not_configured" ? "no_provider" : "failed", channel: "whatsapp", body, lang, last3, error: wa.error };
+    if (wa.ok) return { status: "sent", channel: "whatsapp", body: logged, lang, last3, providerRef: wa.id };
+    if (!smsOk) return { status: wa.status === "not_configured" ? "no_provider" : "failed", channel: "whatsapp", body: logged, lang, last3, error: wa.error };
   }
   const sms = await sendSms(phone, body);
-  if (sms.status === "not_configured") return { status: "no_provider", channel: "sms", body, lang, last3 };
-  if (!sms.ok && m.attempts < 3) return { status: "queued", channel: "sms", body, lang, last3, error: sms.error, retryAt: new Date(Date.now() + m.attempts * 5 * 60e3).toISOString() };
-  return { status: sms.ok ? "sent" : "failed", channel: "sms", body, lang, last3, providerRef: sms.id, cost: sms.costCents, error: sms.error };
+  if (sms.status === "not_configured") return { status: "no_provider", channel: "sms", body: logged, lang, last3 };
+  if (!sms.ok && m.attempts < 3) return { status: "queued", channel: "sms", body: logged, lang, last3, error: sms.error, retryAt: new Date(Date.now() + m.attempts * 5 * 60e3).toISOString() };
+  return { status: sms.ok ? "sent" : "failed", channel: "sms", body: logged, lang, last3, providerRef: sms.id, cost: sms.costCents, error: sms.error };
 }

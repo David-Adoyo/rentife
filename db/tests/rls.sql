@@ -491,5 +491,43 @@ begin
   perform pg_temp.ok('Messages: the same reminder is only ever queued once', n = 1, n::text);
 end $$;
 
+-- ── Stage 8: tenant portal and STK ──
+do $$
+declare
+  alice uuid := (select id from auth.users where email = 'alice@test.invalid');
+  care uuid := (select id from auth.users where email = 'care@test.invalid');
+  org_a uuid; ta uuid; tenant uuid; n int; failed boolean; v uuid;
+begin
+  execute 'reset role';
+  select o.id into org_a from public.organisations o join public.memberships m on m.org_id = o.id where m.user_id = alice and o.name = 'Mwangaza Homes';
+  select t.id, t.tenant_id into ta, tenant from public.tenancies t join public.units u on u.id = t.unit_id where t.org_id = org_a and u.unit_code = 'SUN-B4';
+  -- as the portal service (database owner acting as itself): works
+  n := public.portal_report_problem(tenant, ta, 'Leaking tap', '', '{}');
+  perform pg_temp.ok('Portal: a tenant''s problem report becomes ticket #1', n = 1);
+  failed := false; begin perform public.portal_report_problem(gen_random_uuid(), ta, 'Not mine', '', '{}'); exception when others then failed := true; end;
+  perform pg_temp.ok('Portal: a tenant can only act on their own tenancy', failed);
+  perform pg_temp.ok('Portal: sign-in codes limited to 3 per phone per hour',
+    public.portal_otp_issue('ph', 'c1', tenant) and public.portal_otp_issue('ph', 'c2', tenant) and public.portal_otp_issue('ph', 'c3', tenant) and not public.portal_otp_issue('ph', 'c4', tenant));
+  perform pg_temp.ok('Portal: wrong code fails, right code works once',
+    public.portal_otp_verify('ph', 'nope') is null and public.portal_otp_verify('ph', 'c3') = tenant and public.portal_otp_verify('ph', 'c3') is null);
+  -- signed-in users can't use any of it
+  perform pg_temp.act(alice);
+  failed := false; begin perform public.portal_update_details(tenant, 'sw', true, true, null); exception when others then failed := true; end;
+  perform pg_temp.ok('Portal: landlords cannot call the tenant portal functions', failed);
+  failed := false; begin perform public.stk_result('x', 0, 'ok', 'ABC123', 100, now(), null, null, null); exception when others then failed := true; end;
+  perform pg_temp.ok('Portal: users cannot fake an M-Pesa prompt result', failed);
+  select count(*) into n from public.tickets where org_id = org_a;
+  perform pg_temp.ok('Portal: owner sees the tenant''s ticket', n = 1);
+  perform pg_temp.act(care);
+  select count(*) into n from public.tickets where org_id = org_a;
+  perform pg_temp.ok('Portal: caretaker sees tickets for their property (they fix things)', n = 1);
+  select count(*) into n from public.stk_requests where org_id = org_a;
+  perform pg_temp.ok('Portal: caretaker sees no payment prompts', n = 0);
+  execute 'reset role'; perform set_config('request.jwt.claims', '{"role":"anon"}', true); execute 'set local role anon';
+  failed := false; begin perform public.portal_otp_verify('ph', 'c3'); exception when others then failed := true; end;
+  execute 'reset role';
+  perform pg_temp.ok('Portal: signed-out visitors cannot call portal functions directly', failed);
+end $$;
+
 select n, check_name, ok, detail from results order by n;
 rollback;

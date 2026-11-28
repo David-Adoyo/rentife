@@ -8,7 +8,8 @@ import { dateKE, ksh } from "@/lib/money";
 import { addMonths, label, periodOf, todayKE } from "@/core/billing";
 import { loadStatementLines } from "@/lib/billing/docs";
 import { addCharge, addRentReview, makeAdjustment } from "../../../billing-actions";
-import { createPlan, sendReminderNow, setPlan } from "../../../message-actions";
+import { createPlan, sendPortalLinks, sendReminderNow, setPlan } from "../../../message-actions";
+import { requestPayment } from "../../../payment-actions";
 
 export const metadata: Metadata = { title: "Tenant" };
 
@@ -229,6 +230,21 @@ async function TenancyMoney({ t, tenantId, canEdit, isOwner }: { t: Tenancy; ten
             {t.status !== "ended" && (
               <Card>
                 <h2 className="text-lg font-medium">Reminders and payment plan</h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <ActionForm action={sendPortalLinks} submit="Send portal link" submitClass="btn btn-outline h-10 min-h-10" className="space-y-2">
+                    <input type="hidden" name="tenant_id" value={tenantId} />
+                  </ActionForm>
+                </div>
+                {balance > 0 && (
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-medium text-plum-800">Request payment (M-Pesa prompt)</summary>
+                    <ActionForm action={requestPayment} submit="Send prompt" className="mt-2 space-y-2" resetOnSuccess={false}>
+                      <input type="hidden" name="tenancy_id" value={t.id} />
+                      <Field label="Amount (KSh)" htmlFor="req_amount"><input id="req_amount" name="amount" inputMode="numeric" defaultValue={String(balance / 100)} className={input} /></Field>
+                      <p className="text-xs text-ink-600">Needs your Daraja passkey saved on the M-Pesa connection page.</p>
+                    </ActionForm>
+                  </details>
+                )}
                 {balance > 0 ? (
                   <div className="mt-3">
                     <ActionForm action={sendReminderNow} submit="Send reminder now" submitClass="btn btn-outline h-10 min-h-10" className="space-y-2">

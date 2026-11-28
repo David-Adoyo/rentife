@@ -208,3 +208,17 @@ export async function importStatement(_: ImportPreview, f: FormData): Promise<Im
   revalidatePath("/app", "layout");
   return { ok: true, message: `Imported ${added} payment${added === 1 ? "" : "s"}${dupes ? `; ${dupes} already in Rentife were skipped` : ""}. Matched ones are receipted; the rest are in the review queue.` };
 }
+
+/** "Request payment": an M-Pesa prompt on the tenant's phone (owner/manager). */
+export async function requestPayment(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { supabase, org, can } = await appContext();
+  if (!can.edit) return { error: "Only owners and managers can request payments." };
+  const { data: t } = await supabase.from("tenancies").select("id, units(unit_code), tenants(phones)").eq("id", str(f, "tenancy_id")).eq("org_id", org.id).maybeSingle();
+  if (!t) return { error: "Tenancy not found." };
+  let cents: number;
+  try { cents = toCents(str(f, "amount")); } catch { return { error: "Enter the amount in shillings." }; }
+  const { requestStk } = await import("@/lib/payments/stk");
+  const r = await requestStk({ orgId: org.id, tenancyId: t.id, unitCode: (t.units as unknown as { unit_code: string }).unit_code,
+    phone: str(f, "phone") || ((t.tenants as unknown as { phones: string[] }).phones?.[0] ?? ""), amountCents: cents, by: "landlord" });
+  return r.ok ? { ok: true, message: r.message.replace("Check your phone", "Prompt sent to the tenant’s phone") } : { error: r.message };
+}

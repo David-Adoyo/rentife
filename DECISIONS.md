@@ -158,3 +158,21 @@ rolled-back transaction. Phone (SMS) sign-in waits for the Africa's Talking acco
 - Portal links in messages are 32-character HMAC tokens (`/p/<token>`) so a reminder fits in one SMS.
 - Notices are checked against a block-list of threatening words (masterplan §13). "Send reminder now" is limited to
   one per tenant per 24 hours (counting only reminders that actually went out).
+
+## D-015 · Stage 8 tenant portal, STK Push and Ratiba
+- Tenants have no account. Entry is a personal link `/p/<token>` (32-char HMAC of the tenant id and their link version)
+  or an SMS code (6 digits, hashed, 10 minutes, 5 tries, 3 per phone per hour; the newest code replaces older ones).
+  Either sets a signed 30-day cookie that is re-checked against the link version on every request, so bumping
+  `tenants.portal_link_version` revokes links and sessions at once. Codes are masked in the landlord's message log.
+- The portal server acts for exactly one tenant through SECURITY DEFINER functions (`portal_*`) that check the
+  tenancy belongs to that tenant; they are callable only by the service roles, never from a browser.
+- Server-rendered, forms work without JavaScript (balance and pay instructions always visible). 136 KB of
+  compressed JavaScript at 360 px over simulated 3G; balance shown in about a second.
+- STK Push uses the organisation's own Daraja app and passkey. Results arrive at `/api/hooks/stk/<integration>/<key>`
+  (key derived from `JOBS_SECRET`, nothing extra stored); success records the payment (deduplicated with the C2B
+  confirmation by M-Pesa receipt number) and applies it to the tenancy that was asked. Prompts with no answer
+  after 90 seconds are queried every 2 minutes.
+- Ratiba (standing orders) needs Safaricom to enable the API on the Daraja app; it stays off until `RATIBA_ENABLED=1`.
+  Until then the portal explains how to set up Ratiba in the M-PESA app with the Paybill and account.
+- Rent history letter: on-time means the rent charge was fully paid on or before its due date (cash basis, from
+  allocations); each letter gets a code checked at `/v/<code>`.

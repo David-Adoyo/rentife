@@ -1,0 +1,28 @@
+✔ Landlord sends the portal link: welcome SMS with unit code, Paybill and link
+✔ Welcome SMS fits in 160 characters
+✔ Link signs the tenant in; balance visible over simulated 3G
+✔ Portal JavaScript within the 150 KB budget (compressed bytes transferred)
+✔ Fits a 360px phone
+✔ Paybill and account shown (works without JavaScript)
+✔ Balance and pay instructions work with JavaScript off
+✔ Statement PDF
+✔ Receipt PDF
+✔ Another tenant's receipt is not available
+✔ Rent history letter PDF issued with a check code
+✔ Letter check page: genuine
+✔ Report a problem with a photo → ticket created
+✘ Switch to Kiswahili; WhatsApp consent saved
+✔ Give notice to vacate: tenancy on notice, landlord alerted
+✔ Unit status becomes "notice"
+✔ Code sent by SMS; the code is masked in the landlord’s message log
+✔ Wrong code refused
+✔ (test set-up) PORTAL_SECRET available to compute a known code
+✔ Right code signs the tenant in
+✔ STK success: payment recorded, applied to that tenant, receipted
+✔ STK cancelled by the tenant: marked cancelled, no payment
+✔ The C2B confirmation for the same M-Pesa receipt is ignored (no double count)
+✔ A forged STK callback (wrong key) changes nothing
+✔ Sign out
+✔ Revoked link no longer works
+✔ Existing session ends when the link is revoked
+26/27 passed

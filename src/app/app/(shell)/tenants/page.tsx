@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/app/ActionForm";
 import { Card, Empty, Field, PageHeader, StatusPill, input } from "@/components/app/ui";
 import { dateKE, ksh } from "@/lib/money";
 import { createTenant, endTenancy, startTenancy } from "../../actions";
+import { sendPortalLinks } from "../../message-actions";
 
 export const metadata: Metadata = { title: "Tenants" };
 
@@ -30,6 +31,9 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-8">
       <PageHeader eyebrow={org.name} title="Tenants">
+        {can.edit && (
+          <ActionForm action={sendPortalLinks} submit="Send portal links to all" submitClass="btn btn-outline h-11" className="flex flex-col items-end gap-1">{null}</ActionForm>
+        )}
         <form role="search" className="flex gap-2">
           <label htmlFor="q" className="sr-only">Search tenants</label>
           <input id="q" name="q" defaultValue={q} placeholder="Search by name" className={`${input} mt-0 w-56`} />

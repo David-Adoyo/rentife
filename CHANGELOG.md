@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 · 28 Nov 2026 — Stage 8
+- Tenant portal at rentife.co.ke/p: open from the SMS link or sign in with a phone code. Balance, Pay now (M-Pesa prompt), receipts, statement, rent history letter with a check code, report a problem with a photo, notices, language and WhatsApp choice, give notice to vacate, accept a payment plan, set up auto-pay. English and Kiswahili; works on small phones, slow networks and without JavaScript.
+- Landlords can send every tenant their portal link (with unit code and how to pay) and request a payment by M-Pesa prompt from the tenant page.
+
 ## 0.12.0 · 28 Nov 2026 — Stage 7
 - Automatic rent reminders 3 days before, on the day, and 3 and 7 days late (you choose), plus alerts and 14/30-day summaries to you. They stop the moment a tenant pays.
 - Quiet hours, no messages on Sunday mornings or public holidays; English or Kiswahili per tenant; WhatsApp with SMS fallback.

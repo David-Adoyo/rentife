@@ -81,3 +81,13 @@ export async function setPlan(_: ActionResult, f: FormData): Promise<ActionResul
   revalidatePath("/app", "layout");
   return { ok: true, message: str(f, "status") === "active" ? "Plan active: standard reminders are paused." : "Plan cancelled: standard reminders resume." };
 }
+
+export async function sendPortalLinks(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { supabase, org, can } = await appContext();
+  if (!can.edit) return { error: "Only owners and managers can send portal links." };
+  const { data, error } = await supabase.rpc("send_portal_links", { p_org: org.id, p_tenant: str(f, "tenant_id") || null });
+  if (error) return { error: plain(error.message) };
+  await sendSoon();
+  revalidatePath("/app", "layout");
+  return { ok: true, message: data ? `Sent to ${data} tenant${data === 1 ? "" : "s"}: their unit code, how to pay and their personal link.` : "Already sent today." };
+}

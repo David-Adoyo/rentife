@@ -1,0 +1,4 @@
+✔ Saved preference (Kiswahili) used on a new phone with no language cookie
+✔ WhatsApp choice shown as saved
+✔ EN toggle switches the portal to English
+3/3 passed
