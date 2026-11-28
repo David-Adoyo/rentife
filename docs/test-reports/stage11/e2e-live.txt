@@ -1,0 +1,20 @@
+✔ Sign-up: the demo organisation starts free — {"status":"free","t":null}
+✔ Plan page: free until the first matched payment
+✔ First auto-matched payment → 30-day free trial — {"status":"trial","t":"2026-12-28"}
+✔ Plan page shows the trial end date and the plan for the occupied units
+✔ Trial ends (28 Dec) → active; first invoice at the plan price — {"j1":{"checked":2,"invoices":1,"changes":1,"reminders":0},"inv":{"number":"RF-2026-00004","units":58,"amount":348000,"d":"2027-01-04","plan":"growth"},"units":58,"price":3480}
+✔ Invoice listed; payment instructions honest about what isn’t set up yet
+✔ Unpaid after the due date → past due, landlord reminded — {"checked":2,"invoices":1,"changes":1,"reminders":1}
+✔ Past-due banner in the app
+✔ 14 days after the due date → read-only — {"checked":2,"invoices":0,"changes":1,"reminders":1}
+✔ Read-only banner explains tenant payments keep working
+✔ Read-only: the landlord can’t add a tenant (clear message)
+✔ Read-only: a tenant payment is still recorded, matched and receipted — {"match_status":"auto_matched","r":1}
+✔ Read-only: the tenant portal still works
+✔ Paying everything owed (December and January) restores the account at once
+✔ Restored: the landlord can add a tenant again
+✔ Invoice shows as paid
+✔ Admin console: signed-out visitors are sent to the admin sign-in — 307 → /admin/login
+✔ Paystack webhook refuses everything until a key is configured
+
+18/18 passed

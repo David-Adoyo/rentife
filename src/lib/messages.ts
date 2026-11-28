@@ -56,6 +56,19 @@ export const TEMPLATES = {
     en: "Your rental income tax figure for {period} is KSh {tax}. Due {due_date}. Details: {link} (not tax advice)",
     sw: "Your rental income tax figure for {period} is KSh {tax}. Due {due_date}. Details: {link} (not tax advice)",
   },
+  // Rentife's own subscription reminders to the landlord (new copy, English only until the Kiswahili review).
+  sub_due: {
+    en: "Rentife: invoice {number} for KSh {amount} is due today. Pay at {link}. Thank you.",
+    sw: "Rentife: invoice {number} for KSh {amount} is due today. Pay at {link}. Thank you.",
+  },
+  sub_overdue: {
+    en: "Rentife: invoice {number} for KSh {amount} is overdue. Your account becomes read-only on {date} if unpaid. Tenant payments are never affected. {link}",
+    sw: "Rentife: invoice {number} for KSh {amount} is overdue. Your account becomes read-only on {date} if unpaid. Tenant payments are never affected. {link}",
+  },
+  sub_read_only: {
+    en: "Rentife: your account is read-only until invoice {number} (KSh {amount}) is paid. Tenant payments and receipts continue. {link}",
+    sw: "Rentife: your account is read-only until invoice {number} (KSh {amount}) is paid. Tenant payments and receipts continue. {link}",
+  },
   // Landlord-only summaries at T+14 and T+30 (§7.5). Not in the §12 catalogue: same wording as the T+7 alert.
   landlord_overdue_summary: {
     en: "{count} tenants are {days}+ days overdue (KSh {total}). Review: {link}",

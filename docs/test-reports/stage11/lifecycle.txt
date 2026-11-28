@@ -1,0 +1,13 @@
+2026-12-03 first payment matched → trial until 2027-01-02
+2027-01-02 invoice for 2027-01, due 2027-01-09
+2027-01-02 trial → active
+2027-01-05 landlord pays the first invoice
+2027-02-01 invoice for 2027-02, due 2027-02-08
+2027-02-08 reminder: due
+2027-02-09 active → past_due
+2027-02-09 reminder: overdue
+2027-02-22 past_due → read_only
+2027-02-22 reminder: read_only
+2027-03-01 invoice for 2027-03, due 2027-03-08
+2027-03-20 landlord pays everything owed
+2027-03-20 read_only → active

@@ -46,6 +46,12 @@ export default async function AdminLeads({ searchParams }: { searchParams: Promi
             <Image src="/brand/rentife-wordmark.png" alt="Rentife" width={409} height={101} className="hidden h-5 w-auto sm:block" />
             <span className="rounded-full bg-plum-800 px-2.5 py-0.5 text-xs font-semibold text-white">Admin</span>
           </Link>
+          <nav aria-label="Admin" className="hidden gap-1 text-sm sm:flex">
+            <span className="rounded-full bg-plum-800 px-3 py-1.5 text-white">Leads</span>
+            <Link href="/admin/orgs" className="rounded-full px-3 py-1.5 hover:bg-cream-100">Organisations</Link>
+            <Link href="/admin/settings" className="rounded-full px-3 py-1.5 hover:bg-cream-100">Settings</Link>
+            <Link href="/admin/webhooks" className="rounded-full px-3 py-1.5 hover:bg-cream-100">Webhooks</Link>
+          </nav>
           <div className="flex items-center gap-2 text-sm">
             <span className="hidden text-ink-600 md:inline">{admin.email}</span>
             <form action={signOutEverywhere}>

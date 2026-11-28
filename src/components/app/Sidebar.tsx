@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Buildings, ClockCounterClockwise, House, SignOut, UsersThree, IdentificationCard, Receipt, Coins, ChatsCircle, Wrench, Drop, Megaphone, HandCoins, ChartBar, Bank } from "@phosphor-icons/react";
+import { Buildings, ClockCounterClockwise, House, SignOut, UsersThree, IdentificationCard, Receipt, Coins, ChatsCircle, Wrench, Drop, Megaphone, HandCoins, ChartBar, Bank, CreditCard } from "@phosphor-icons/react";
 
-type Item = { href: string; label: string; icon: "home" | "properties" | "tenants" | "payments" | "billing" | "messages" | "maintenance" | "utilities" | "listings" | "owners" | "reports" | "tax" | "team" | "activity" };
-const icons = { home: House, properties: Buildings, tenants: IdentificationCard, billing: Receipt, payments: Coins, messages: ChatsCircle, maintenance: Wrench, utilities: Drop, listings: Megaphone, owners: HandCoins, reports: ChartBar, tax: Bank, team: UsersThree, activity: ClockCounterClockwise };
+type Item = { href: string; label: string; icon: "home" | "properties" | "tenants" | "payments" | "billing" | "messages" | "maintenance" | "utilities" | "listings" | "owners" | "reports" | "tax" | "plan" | "team" | "activity" };
+const icons = { home: House, properties: Buildings, tenants: IdentificationCard, billing: Receipt, payments: Coins, messages: ChatsCircle, maintenance: Wrench, utilities: Drop, listings: Megaphone, owners: HandCoins, reports: ChartBar, tax: Bank, plan: CreditCard, team: UsersThree, activity: ClockCounterClockwise };
 
 export function Sidebar({
   items, orgs, currentOrg, userLabel, roleLabel, switchOrg, signOut,

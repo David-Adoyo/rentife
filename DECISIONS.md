@@ -213,3 +213,17 @@ rolled-back transaction. Phone (SMS) sign-in waits for the Africa's Talking acco
 - Reports: collection rate, arrears ageing, occupancy, income by property, punctuality, utilities, maintenance; CSV
   export and print-to-PDF. All read with the viewer's permissions.
 - Owner portal is read-only apart from expense decisions; amounts stay in KES (FX display not built).
+
+## D-018 · Stage 11 subscriptions, read-only mode and admin console
+- Lifecycle (`src/core/subscription.ts`, tested): free until the first automatically matched payment, then a trial
+  (`trial_days`, 30); afterwards an invoice each month on the 1st (catching up if missed) for the occupied units at the
+  plan price, due after `invoice_due_days` (7); unpaid after the due date → past due; `grace_days` (14) after the due
+  date → read-only. Paying every open invoice restores the account at once. Settings live in `platform_settings`.
+- Read-only blocks signed-in landlords and staff from changing data (database trigger, clear message). It never stops
+  M-Pesa ingestion, matching, receipts, the tenant portal or Rentife's own jobs.
+- Dunning: landlord emails/SMS when an invoice is due, overdue and when the account becomes read-only.
+- Paying Rentife: card via Paystack (webhook verified with HMAC-SHA512; refuses everything until a key is set), or
+  M-Pesa to `{{RENTIFE_PAYBILL}}` once it exists, or marked paid by staff in the admin console.
+- Admin console (staff only): organisations and their plans, extend trial/change status/mark paid, platform settings,
+  tax configuration, feature flags, announcements and webhook replay. Viewing a landlord's data needs the owner's
+  time-limited consent (`support_access_until`) and is logged.

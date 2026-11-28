@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { sendDue } from "@/lib/messaging/sender";
 import { runReminders } from "@/lib/jobs/reminders";
 import { runOwnerStatements, runTaxReminders } from "@/lib/jobs/owners-tax";
+import { runSubscriptions } from "@/lib/jobs/subscriptions";
 import { drainQueue } from "@/lib/payments/process";
 import { checkPendingStk } from "@/lib/payments/stk";
 
@@ -25,6 +26,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ job: str
     result.reminders = await runReminders(asOf);
     result.statements = await runOwnerStatements(asOf).catch((e) => String(e));
     result.tax = await runTaxReminders(asOf).catch((e) => String(e));
+    result.subscriptions = await runSubscriptions(asOf).catch((e) => String(e));
     result.sent = await sendDue(300);
   }
   else if (job === "tick") {

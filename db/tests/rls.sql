@@ -643,6 +643,49 @@ begin
   perform pg_temp.ok('Owners: other organisation sees nothing and cannot file', n = 0 and failed);
   failed := false; begin insert into public.tax_config (effective_from, rate_bp, due_day, band_min, band_max, non_resident_rate_bp) values (current_date, 1, 1, 1, 2, 1); exception when others then failed := true; end;
   perform pg_temp.ok('Tax: landlords cannot change the tax configuration', failed);
+  execute 'reset role';
+end $$;
+
+-- ── Stage 11: subscriptions and read-only mode ──
+do $$
+declare
+  alice uuid := (select id from auth.users where email = 'alice@test.invalid');
+  care uuid := (select id from auth.users where email = 'care@test.invalid');
+  org_a uuid; ta uuid; p uuid; n int; failed boolean; msg text;
+begin
+  execute 'reset role';
+  select o.id into org_a from public.organisations o join public.memberships m on m.org_id = o.id where m.user_id = alice and o.name = 'Mwangaza Homes';
+  perform pg_temp.ok('Plans: a new organisation starts free', (select status from public.subscriptions where org_id = org_a) in ('free', 'trial'));
+  update public.subscriptions set status = 'free', trial_ends_on = null where org_id = org_a;
+  select t.id into ta from public.tenancies t join public.units u on u.id = t.unit_id where t.org_id = org_a and u.unit_code = 'SUN-B4';
+  p := public.ingest_payment(org_a, null, null, '{"provider_ref": "SUBTEST001", "amount": 100, "paid_at": "2026-12-01T10:00:00+03:00", "channel": "c2b", "bill_ref": "SUN-B4"}');
+  perform public.auto_match_payment(p, ta, 100);
+  perform pg_temp.ok('Plans: the first auto-matched payment starts the trial', (select status from public.subscriptions where org_id = org_a) = 'trial'
+    and (select trial_ends_on from public.subscriptions where org_id = org_a) = (now() at time zone 'Africa/Nairobi')::date + 30);
+  perform public.subscription_apply(org_a, 'read_only', jsonb_build_object('period', '2026-12', 'plan', 'starter', 'units', 2, 'unit_price', 8000, 'amount', 80000, 'issued_on', '2026-12-01', 'due_date', '2026-12-08'));
+  perform pg_temp.act(alice);
+  failed := false; begin insert into public.tenants (org_id, full_name) values (org_a, 'Blocked Tenant'); exception when others then failed := true; get stacked diagnostics msg = message_text; end;
+  perform pg_temp.ok('Plans: read-only blocks landlords from changing data', failed and msg like '%read-only%', msg);
+  failed := false; begin perform public.create_notice(org_a, null, null, 'Hi', 'Hello all', '', null); exception when others then failed := true; end;
+  perform pg_temp.ok('Plans: read-only blocks notices too', failed);
+  select count(*) into n from public.rentife_invoices where org_id = org_a;
+  perform pg_temp.ok('Plans: the owner sees Rentife invoices', n = 1);
+  failed := false; begin update public.subscriptions set status = 'active' where org_id = org_a; get diagnostics n = row_count; failed := n = 0; exception when others then failed := true; end;
+  perform pg_temp.ok('Plans: landlords cannot change their own subscription', failed);
+  execute 'reset role';
+  p := public.ingest_payment(org_a, null, null, '{"provider_ref": "SUBTEST002", "amount": 100, "paid_at": "2026-12-02T10:00:00+03:00", "channel": "c2b", "bill_ref": "SUN-B4"}');
+  perform public.auto_match_payment(p, ta, 100);
+  perform pg_temp.ok('Plans: while read-only, tenant payments are still recorded, matched and receipted', exists (select 1 from public.receipts where payment_id = p));
+  perform pg_temp.act(care);
+  select count(*) into n from public.rentife_invoices where org_id = org_a;
+  perform pg_temp.ok('Plans: caretaker sees no Rentife invoices', n = 0);
+  execute 'reset role';
+  perform public.rentife_invoice_paid((select id from public.rentife_invoices where org_id = org_a), 'manual', 'TEST-REF');
+  perform pg_temp.ok('Plans: paying the invoice restores the account at once', (select status from public.subscriptions where org_id = org_a) = 'active');
+  perform pg_temp.act(alice);
+  insert into public.tenants (org_id, full_name) values (org_a, 'Allowed Again');
+  perform pg_temp.ok('Plans: after restoring, landlords can change data again', exists (select 1 from public.tenants where full_name = 'Allowed Again'));
+  execute 'reset role';
 end $$;
 
 select n, check_name, ok, detail from results order by n;

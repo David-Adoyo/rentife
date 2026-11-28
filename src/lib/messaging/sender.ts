@@ -97,6 +97,8 @@ async function sendOne(sql: Sql, m: Row, holidays: Set<string>): Promise<Outcome
   } else if (m.template === "plan_created") {
     const ins = await sql`select due_date::text d, amount from public.plan_instalments where plan_id = ${m.plan_id} order by n`;
     vars.instalments = ins.map((i) => `KSh ${money(Number(i.amount))} on ${shortDate(i.d)}`).join(", ");
+  } else if (m.template.startsWith("sub_")) {
+    Object.assign(vars, { number: String(v.number), amount: money(Number(v.amount)), date: shortDate(String(v.date ?? "")), link: `${host()}/app/subscription` });
   } else if (m.template === "tax_due") {
     Object.assign(vars, { period: String(v.period), tax: money(Number(v.tax)), due_date: shortDate(String(v.due_date)), link: `${host()}/app/tax` });
   } else if (m.audience === "landlord") {

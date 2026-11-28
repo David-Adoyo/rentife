@@ -1,0 +1,165 @@
+✔ Unit code generated from prefix + label — SUN-B4
+✔ Bare label "B4" kept as an alias for the first unit
+✔ Duplicate alias "B4" not given to a second unit (no ambiguous matches)
+✔ Active tenancy marks the unit occupied — occupied
+✔ Other org: organisation hidden
+✔ Other org: properties hidden
+✔ Other org: units hidden
+✔ Other org: unit board hidden
+✔ Other org: tenants hidden
+✔ Other org: tenancies hidden
+✔ Other org: audit log hidden
+✔ Other org: team hidden
+✔ Other org: cannot add a unit to someone else's property
+✔ Other org: cannot link own unit to another org's tenant
+✔ Other org: cannot edit another org's tenant
+✔ Other org: cannot call helper functions on another org
+✔ Owner without two-factor (aal1) sees nothing
+✔ Owner with two-factor (aal2) sees all properties — 2
+✔ Manager without two-factor sees nothing
+✔ Scoped manager sees only their property — 1
+✔ Scoped manager can edit a unit in scope
+✔ Scoped manager cannot edit a unit out of scope
+✔ Scoped manager cannot create properties
+✔ Scoped manager sees tenants of their property
+✔ Manager cannot read the audit log
+✔ Manager cannot add team members
+✔ Caretaker sees units of their property on the board — 1
+✔ Caretaker cannot see rent amounts
+✔ Caretaker cannot read the units table directly
+✔ Caretaker cannot see tenant details
+✔ Caretaker cannot see tenancies
+✔ Caretaker cannot change units
+✔ Accountant sees all units — 2
+✔ Accountant sees tenants
+✔ Accountant sees rent amounts
+✔ Accountant cannot edit tenants
+✔ Accountant cannot edit units
+✔ Passive owner sees only their own property — 1
+✔ Passive owner cannot see other owners' properties
+✔ Passive owner sees no tenancies outside their units
+✔ Passive owner cannot edit (read-only)
+✔ Only one live tenancy per unit
+✔ Phone numbers must be in +254 format
+✔ The last owner cannot be removed
+✔ Every change is written to the audit log — 15 entries
+✔ Audit log records who made a change
+✔ Audit log cannot be edited, even by the database owner
+✔ Invitation cannot be used by a different email address
+✔ Invited person joins with their role — 2
+✔ Invitation link works only once
+✔ Register import adds units and tenants in one go — {"units": 3, "tenants": 1}
+✔ Import honours an edited unit code
+✔ A bad row cancels the whole import (nothing half-done)
+✔ Import refuses a unit code already in use
+✔ Other org: cannot import into someone else's property
+✔ Other org: payment settings hidden
+✔ Other org: cannot change onboarding progress
+✔ Caretaker cannot import units
+✔ Caretaker can read the Paybill (for the building notice)
+✔ Manager cannot change how tenants pay
+✔ Manager can set the reminder tone
+✔ Signed-out visitors cannot read any table
+✔ Billing: new organisation gets the standard charge types — 11
+✔ Billing: owner posts a rent charge with ledger entry and invoice — {"charges": 1, "invoices": 1, "credits_applied": 0}
+✔ Billing: posting the same charge again creates nothing (idempotent) — {"charges": 0, "invoices": 0, "credits_applied": 0}
+✔ Billing: charges can only be created through the billing functions
+✔ Billing: nobody can write a ledger entry directly
+✔ Billing: ledger entries cannot be edited
+✔ Billing: charges cannot be deleted
+✔ Billing: manager can waive part of a charge; balance drops by exactly that — 1300000
+✔ Billing: only the owner can write off a debt — Only the owner can write off a debt
+✔ Billing: cannot waive more than is owed
+✔ Billing: every adjustment needs a reason
+✔ Billing: a credit note pays off open charges and the rest is carried as credit — -700000 paid
+✔ Billing: accountant can read the statement — 3
+✔ Billing: accountant cannot post charges
+✔ Billing: accountant cannot make credit notes
+✔ Billing: caretaker sees no charges, invoices, balances or statements — 0
+✔ Billing: property owner cannot see money for a property that isn't theirs
+✔ Billing: other organisation sees none of it
+✔ Billing: other organisation cannot post charges
+✔ Billing: other organisation cannot make adjustments
+✔ Billing: other organisation cannot add recurring charges
+✔ Billing: signed-out visitors cannot read charges
+✔ Payments: a new M-Pesa payment is recorded and queued
+✔ Payments: the same M-Pesa reference again is ignored (duplicate callback)
+✔ Payments: auto-match credits the ledger, issues a receipt and queues the SMS — RCT-2026-000001 balance -1200000
+✔ Payments: a payment can only be applied once
+✔ Payments: an unclear payment waits in the review queue with suggestions
+✔ Payments: caretaker sees no payments, receipts, queue or messages — 0
+✔ Payments: other organisation sees none
+✔ Payments: other organisation cannot assign
+✔ Payments: accountant can see payments but not assign them — 2
+✔ Payments: signed-in users cannot use the matcher's functions
+✔ Payments: signed-in users cannot inject M-Pesa payments
+✔ Payments: no direct inserts into payments
+✔ Payments: raw M-Pesa events are not readable by users
+✔ Payments: assigned parts must add up to the payment
+✔ Payments: manager assigns from the queue; the phone is learned for next time
+✔ Payments: only the owner can reverse a payment
+✔ Payments: "not ours" needs a note and leaves the ledger alone
+✔ Payments: one payment split across two units, a receipt for each
+✔ Receipts: public check shows number, amount and "valid" — RCT-2026-000001
+✔ Payments: reversal adds a debit; balance goes back up by exactly the payment — -3200000 → -1200000
+✔ Payments: reversal reopens the charges it paid and the reversed credit is never reused
+✔ Receipts: a reversed payment's receipt shows as not valid
+✔ Payments: signed-out visitors cannot read payments
+✔ Payments: a payment's amount can never be changed
+✔ Receipts: cannot be deleted
+✔ Messages: owner sends a notice to current tenants — 3
+✔ Messages: owner proposes a payment plan; the tenant is messaged
+✔ Messages: only one open plan per tenancy
+✔ Messages: caretaker sees no messages, notices or plans — 0
+✔ Messages: caretaker cannot send notices
+✔ Messages: accountant cannot send reminders
+✔ Messages: other organisation sees and sends nothing
+✔ Messages: signed-in users cannot queue raw messages
+✔ Messages: signed-in users cannot claim the outbox
+✔ Messages: the same reminder is only ever queued once — 1
+✔ Portal: a tenant's problem report becomes ticket #1
+✔ Portal: a tenant can only act on their own tenancy
+✔ Portal: sign-in codes limited to 3 per phone per hour
+✔ Portal: wrong code fails, right code works once
+✔ Portal: landlords cannot call the tenant portal functions
+✔ Portal: users cannot fake an M-Pesa prompt result
+✔ Portal: owner sees the tenant's ticket
+✔ Portal: caretaker sees tickets for their property (they fix things)
+✔ Portal: caretaker sees no payment prompts
+✔ Portal: signed-out visitors cannot call portal functions directly
+✔ Ops: caretaker records meter readings; consumption worked out — {"id": "211f9583-2e4b-441c-8bfe-7f9dbd4a52ae", "flag": null, "previous": 100.00, "consumption": 12.00}
+✔ Ops: caretaker cannot confirm or bill a reading
+✔ Ops: owner confirms → water charge 12 × 150 + 200 = KSh 2,000 — {"billed": 200000, "charges": 1}
+✔ Ops: a reading can only be billed once
+✔ Ops: a reading lower than last month is flagged — {"id": "20e31346-caa6-415c-abf4-7ae2f41ecf16", "flag": "Lower than last month's reading (112.00)", "previous": 112.00, "consumption": -12.00}
+✔ Ops: caretaker can log a ticket but not record its cost
+✔ Ops: a ticket cannot be closed without an after photo — Add an "after" photo before closing the ticket
+✔ Ops: with the after photo it closes, and the tenant is messaged
+✔ Ops: caretaker sees no deposit entries
+✔ Ops: deposit refunds can never exceed what is held
+✔ Ops: deductions need a reason
+✔ Ops: deposit entries cannot be edited
+✔ Ops: accountant cannot record readings
+✔ Ops: other organisation sees none of it and can't record readings
+✔ Ops: public listing pages show published listings only — 1
+✔ Owners: an expense over the threshold on an owner's property waits for approval
+✔ Owners: a manager cannot approve on the owner's behalf
+✔ Owners: the property owner approves (declining needs a reason)
+✔ Owners: recording a repair cost creates the expense
+✔ Owners: a remitted statement is final
+✔ Owners: the owner sees their own statement
+✔ Owners: caretaker sees no statements, expenses, filings or cash — 0
+✔ Owners: other organisation sees nothing and cannot file
+✔ Tax: landlords cannot change the tax configuration
+✔ Plans: a new organisation starts free
+✔ Plans: the first auto-matched payment starts the trial
+✔ Plans: read-only blocks landlords from changing data — Your Rentife account is read-only until the subscription is paid. Payments and receipts keep working.
+✔ Plans: read-only blocks notices too
+✔ Plans: the owner sees Rentife invoices
+✔ Plans: landlords cannot change their own subscription
+✔ Plans: while read-only, tenant payments are still recorded, matched and receipted
+✔ Plans: caretaker sees no Rentife invoices
+✔ Plans: paying the invoice restores the account at once
+✔ Plans: after restoring, landlords can change data again
+
+163/163 passed

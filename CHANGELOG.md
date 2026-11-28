@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 · 28 Nov 2026 — Stage 11
+- Plans: free until your first automatically matched payment, then a 30-day free trial; afterwards a monthly invoice for your occupied units. The Plan page shows your trial, invoices and how to pay.
+- Reminders when an invoice is due or overdue; 14 days after the due date the account becomes read-only until paid. Tenant payments, receipts and the tenant portal keep working throughout, and paying restores the account at once.
+- Card payments by Paystack (switch on with a key), and M-Pesa to Rentife's Paybill once it is set up.
+- Admin console for Rentife staff: organisations and plans, settings, tax configuration, feature flags, announcements and webhook replay. Support can view an account only with the owner's time-limited consent.
+
 ## 0.15.0 · 28 Nov 2026 — Stage 10
 - Owners and agents: commission per owner, expenses with owner approval above a threshold (repair costs added automatically), monthly owner statements as PDF, emailed to owners, with remittance references.
 - Owner portal for property owners (including diaspora owners): collection ring, arrears, repairs, statements, approve or decline expenses.
