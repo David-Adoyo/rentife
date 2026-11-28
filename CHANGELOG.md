@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 · 28 Nov 2026 — Stage 9
+- Water and electricity: tariffs, meter rounds on the caretaker's phone (works without signal), photo reading, spike checks, and one-click billing. Tenants get an SMS and see the meter photo in their portal.
+- Maintenance board: tickets from tenants, caretakers and staff; assign to team or vendors; costs; an "after" photo to close; tenants confirm or reopen.
+- Move-in and move-out inspections with photos, compared side by side; deposit ledger with deductions linked to inspection items.
+- Public listing pages for vacant units with WhatsApp sharing. Caretaker home shows today's repairs, meters and inspections.
+
 ## 0.13.0 · 28 Nov 2026 — Stage 8
 - Tenant portal at rentife.co.ke/p: open from the SMS link or sign in with a phone code. Balance, Pay now (M-Pesa prompt), receipts, statement, rent history letter with a check code, report a problem with a photo, notices, language and WhatsApp choice, give notice to vacate, accept a payment plan, set up auto-pay. English and Kiswahili; works on small phones, slow networks and without JavaScript.
 - Landlords can send every tenant their portal link (with unit code and how to pay) and request a payment by M-Pesa prompt from the tenant page.

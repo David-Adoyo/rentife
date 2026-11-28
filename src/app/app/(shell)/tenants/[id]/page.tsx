@@ -10,6 +10,8 @@ import { loadStatementLines } from "@/lib/billing/docs";
 import { addCharge, addRentReview, makeAdjustment } from "../../../billing-actions";
 import { createPlan, sendPortalLinks, sendReminderNow, setPlan } from "../../../message-actions";
 import { requestPayment } from "../../../payment-actions";
+import { depositEntry, startInspection } from "../../../ops-actions";
+import { templateFor } from "@/lib/inspections";
 
 export const metadata: Metadata = { title: "Tenant" };
 
@@ -70,6 +72,15 @@ async function TenancyMoney({ t, tenantId, canEdit, isOwner }: { t: Tenancy; ten
     supabase.from("rent_reviews").select("id, effective_from, new_rent").eq("tenancy_id", t.id).order("effective_from"),
     loadStatementLines(supabase, t.id),
   ]);
+  const [{ data: inspections }, { data: dep }, { data: depEntries }, { data: unitRow }] = await Promise.all([
+    supabase.from("inspections").select("id, kind, status, scheduled_for, completed_at, tenant_ack_at, items").eq("tenancy_id", t.id).order("created_at", { ascending: false }),
+    supabase.from("deposit_balances").select("held, deducted, refunded, refund_due").eq("tenancy_id", t.id).maybeSingle(),
+    supabase.from("deposit_entries").select("id, kind, amount, reason, created_at").eq("tenancy_id", t.id).order("id"),
+    supabase.from("tenancies").select("units(type)").eq("id", t.id).maybeSingle(),
+  ]);
+  const unitType = (unitRow?.units as unknown as { type: string } | null)?.type ?? "1br";
+  const damaged = (inspections ?? []).filter((i) => i.kind === "move_out" && i.status === "completed")
+    .flatMap((i) => ((i.items ?? []) as { key: string; room: string; item: string; condition: string }[]).filter((x) => ["poor", "missing"].includes(x.condition)).map((x) => ({ ...x, inspection: i.id })));
   const [{ data: plan }, { data: msgs }] = await Promise.all([
     supabase.from("payment_plans").select("id, status, total, created_at, plan_instalments(n, due_date, amount)").eq("tenancy_id", t.id).in("status", ["proposed", "active", "missed"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("message_outbox").select("id, kind, status, channel, body, created_at, sent_at").eq("tenancy_id", t.id).order("created_at", { ascending: false }).limit(8),
@@ -224,6 +235,43 @@ async function TenancyMoney({ t, tenantId, canEdit, isOwner }: { t: Tenancy; ten
                   <Field label="Amount (KSh)" htmlFor="adj_amount"><input id="adj_amount" name="amount" inputMode="numeric" required className={input} /></Field>
                   <Field label="Reason" htmlFor="reason" hint="Kept on the record and shown on the statement."><input id="reason" name="reason" required minLength={3} maxLength={300} className={input} /></Field>
                 </ActionForm>
+              </div>
+            </Card>
+
+            <Card>
+              <h2 className="text-lg font-medium">Inspections and deposit</h2>
+              <ul className="mt-2 space-y-1 text-sm">
+                {(inspections ?? []).map((i) => (
+                  <li key={i.id}><Link className="font-medium text-plum-800 underline" href={`/app/inspections/${i.id}`}>{i.kind === "move_in" ? "Move-in" : i.kind === "move_out" ? "Move-out" : "Routine"} inspection</Link>
+                    <span className="text-ink-600"> · {i.status === "completed" ? `done ${dateKE(i.completed_at!)}${i.tenant_ack_at ? ", tenant acknowledged" : ", awaiting tenant"}` : i.status.replace("_", " ")}</span></li>
+                ))}
+                {!inspections?.length && <li className="text-ink-600">No inspections yet.</li>}
+              </ul>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {(["move_in", "move_out"] as const).map((k) => (
+                  <form key={k} action={startInspection}>
+                    <input type="hidden" name="tenancy_id" value={t.id} /><input type="hidden" name="kind" value={k} /><input type="hidden" name="template" value={templateFor(unitType)} />
+                    <button className="btn btn-outline h-9 min-h-9">Start {k === "move_in" ? "move-in" : "move-out"} inspection</button>
+                  </form>
+                ))}
+              </div>
+              <div className="mt-4 border-t border-line pt-3 text-sm">
+                <p className="font-medium">Deposit</p>
+                <p className="num mt-1 text-ink-600">Held {ksh(dep?.held ?? 0)} · deducted {ksh(dep?.deducted ?? 0)} · refunded {ksh(dep?.refunded ?? 0)} · <b className="text-ink-900">refund due {ksh(dep?.refund_due ?? 0)}</b></p>
+                {!!depEntries?.length && <ul className="mt-1 text-xs text-ink-600">{depEntries.map((e) => <li key={e.id}>{dateKE(e.created_at)} · {e.kind} {ksh(e.amount)}{e.reason ? `: ${e.reason}` : ""}</li>)}</ul>}
+                {canEdit && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer font-medium text-plum-800">Record deposit, deduction or refund</summary>
+                    <ActionForm action={depositEntry} submit="Save" className="mt-2 space-y-2">
+                      <input type="hidden" name="tenancy_id" value={t.id} />
+                      <select name="kind" aria-label="Entry" className={input}><option value="held">Deposit received (held)</option><option value="deduction">Deduction</option><option value="refunded">Refund paid to tenant</option></select>
+                      <input name="amount" inputMode="numeric" placeholder="KSh" aria-label="Amount" required className={input} />
+                      {!!damaged.length && <select name="item" aria-label="Link to inspection item" className={input}><option value="">(not linked to an inspection item)</option>{damaged.map((d) => <option key={`${d.inspection}|${d.key}`} value={`${d.inspection}|${d.key}`}>{d.room}: {d.item} ({d.condition})</option>)}</select>}
+                      <input name="reason" placeholder="Reason (needed for deductions)" aria-label="Reason" className={input} />
+                      <input name="reference" placeholder="M-Pesa or bank reference (refunds)" aria-label="Reference" className={input} />
+                    </ActionForm>
+                  </details>
+                )}
               </div>
             </Card>
 

@@ -1,0 +1,3 @@
+✔ A listing needs a contact phone
+✔ Vacant unit published: public page with rent, amenities and a WhatsApp button to the landlord
+2/2 passed

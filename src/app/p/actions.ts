@@ -135,3 +135,18 @@ export async function reportProblem(f: FormData) {
   catch (e) { back("err", e instanceof Error && /Too many/.test(e.message) ? e.message : "That didn’t work. Please call your landlord.", "#problem"); }
   back("msg", `Sent. Your request number is #${n}.`, "#problem");
 }
+
+export async function ticketFeedback(f: FormData) {
+  const { tenantId } = await me();
+  const ok = str(f, "ok") === "1";
+  try { await withJobsDb((sql) => sql`select public.portal_ticket_feedback(${tenantId}, ${Number(str(f, "number"))}, ${ok}, ${str(f, "note")})`); }
+  catch (e) { back("err", e instanceof Error && /72 hours/.test(e.message) ? e.message : "That didn’t work.", "#problem"); }
+  back("msg", ok ? "Thank you for confirming." : "Reopened: your landlord has been told it isn’t fixed.", "#problem");
+}
+
+export async function ackInspection(f: FormData) {
+  const { tenantId } = await me();
+  try { await withJobsDb((sql) => sql`select public.portal_ack_inspection(${tenantId}, ${str(f, "id")})`); }
+  catch { back("err", "That report was already acknowledged.", "#inspections"); }
+  back("msg", "Thank you. You’ve acknowledged the inspection report.", "#inspections");
+}

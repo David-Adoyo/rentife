@@ -85,8 +85,15 @@ async function sendOne(sql: Sql, m: Row, holidays: Set<string>): Promise<Outcome
     const bal = Number(tenancy?.balance ?? v.balance ?? 0);
     Object.assign(vars, { amount: money(Math.min(Number(v.amount ?? bal), bal)), balance: money(bal), due_date: v.due_date ? shortDate(String(v.due_date)) : "", manager_name: org.name, manager_phone: org.contact_phone ?? "" });
   } else if (m.template === "notice_broadcast") {
-    const [n] = await sql`select body_en, body_sw from public.notices where id = ${m.notice_id}`;
-    vars.message = lang === "sw" && n?.body_sw ? n.body_sw : n?.body_en ?? "";
+    if (m.notice_id) {
+      const [n] = await sql`select body_en, body_sw from public.notices where id = ${m.notice_id}`;
+      vars.message = lang === "sw" && n?.body_sw ? n.body_sw : n?.body_en ?? "";
+    } else {
+      // direct messages (move-out alert to the landlord, inspection report ready) carry their own text
+      vars.message = String(v.message ?? "");
+      if (v.property) vars.property = String(v.property);
+      if (!vars.property) vars.property = org.name;
+    }
   } else if (m.template === "plan_created") {
     const ins = await sql`select due_date::text d, amount from public.plan_instalments where plan_id = ${m.plan_id} order by n`;
     vars.instalments = ins.map((i) => `KSh ${money(Number(i.amount))} on ${shortDate(i.d)}`).join(", ");

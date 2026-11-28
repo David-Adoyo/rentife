@@ -176,3 +176,23 @@ rolled-back transaction. Phone (SMS) sign-in waits for the Africa's Talking acco
   Until then the portal explains how to set up Ratiba in the M-PESA app with the Paybill and account.
 - Rent history letter: on-time means the rent charge was fully paid on or before its due date (cash basis, from
   allocations); each letter gets a code checked at `/v/<code>`.
+
+## D-016 · Stage 9 operations
+- Meter rounds: units in walking order; photo → reading (Claude vision when `ANTHROPIC_API_KEY` is set; 500 photos
+  per organisation per day) → caretaker confirms. The round works offline: readings (photo shrunk to ≤ 1280 px) wait
+  in the phone's storage and send when the connection returns. The first reading of a meter is a baseline (not billed).
+- Flags before billing: lower than last month, or more than the property's spike % (default 50) above the 3-month
+  average. The manager confirms (optionally overriding the units) or sends it back for a re-read.
+- A confirmed reading becomes a `meter` charge (units × rate + fixed fee) due with next month's rent, with the photo
+  attached (`charges.evidence_path`); the tenant gets the §12 `meter_bill` SMS and sees the photo in the portal.
+  Shared meters: `confirm_reading` accepts a percentage split across tenancies.
+- Maintenance: tickets from the portal, staff or caretakers; statuses New → Assigned → In progress → Waiting for tenant
+  → Done; closing needs an "after" photo; tenants are messaged on each status change and can confirm or reopen within
+  72 hours. Costs are recorded by owners/managers (they become expenses in Stage 10). WhatsApp intake waits for the
+  WhatsApp Cloud account.
+- Inspections: room-by-room templates by unit type; move-out shows the move-in condition and photos beside each item;
+  completed reports are acknowledged by the tenant in the portal. Deposits: an append-only ledger (held → deductions
+  linked to inspection items → refunded) that can never refund more than is held.
+- Listings: vacant or on-notice units get a public page `/l/<slug>` and WhatsApp share text; a contact phone is required.
+  `{{LISTING_PORTAL_API}}` stays a placeholder for portal integrations.
+- Photos live in private buckets and are shown only through 10-minute signed URLs after RLS confirms access.

@@ -5,7 +5,8 @@ import { portalData } from "@/lib/portal/data";
 import { portalTenantId } from "@/lib/portal/session";
 import { PortalHeader } from "./Header";
 import { portalLang } from "./lang";
-import { acceptPlan, giveNotice, payNow, reportProblem, saveDetails, setupAutopay, signOut } from "./actions";
+import { ackInspection, acceptPlan, giveNotice, payNow, reportProblem, saveDetails, setupAutopay, signOut, ticketFeedback } from "./actions";
+import { signed } from "@/lib/storage";
 
 export const metadata: Metadata = { title: "My rent account" };
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export default async function Portal({ searchParams }: { searchParams: Promise<{
   const phone0 = (d.tenant.phones as string[])[0]?.replace(/^\+254/, "0") ?? "";
   const till = d.org?.method === "mpesa_till";
   const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const meterPhotos = await signed("meter-photos", d.meters.map((m) => m.evidence_path));
 
   return (
     <>
@@ -124,7 +126,47 @@ export default async function Portal({ searchParams }: { searchParams: Promise<{
               <label className="block text-sm font-medium">{w.photo}<input name="photo" type="file" accept="image/*" capture="environment" className="mt-1.5 block w-full max-w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-plum-100 file:px-3 file:py-2" /></label>
               <button className="btn btn-primary h-11 w-full">{w.send}</button>
             </form>
-            {!!d.tickets.length && <ul className="mt-3 space-y-1 text-sm text-ink-600">{d.tickets.map((k) => <li key={k.number}>#{k.number} {k.title} · {String(k.status).replace("_", " ")}</li>)}</ul>}
+            {!!d.tickets.length && (
+              <ul className="mt-3 space-y-2 text-sm text-ink-600">
+                {d.tickets.map((k) => (
+                  <li key={k.number}>#{k.number} {k.title} · {String(k.status).replace("_", " ")}{k.tenant_confirmed_at ? (lang === "sw" ? " · umethibitisha" : " · you confirmed") : ""}
+                    {k.can_feedback && (
+                      <span className="mt-1 flex gap-2">
+                        <form action={ticketFeedback}><input type="hidden" name="number" value={k.number} /><input type="hidden" name="ok" value="1" /><button className="btn btn-outline h-9 min-h-9">{lang === "sw" ? "Imerekebishwa" : "Fixed"}</button></form>
+                        <form action={ticketFeedback}><input type="hidden" name="number" value={k.number} /><input type="hidden" name="ok" value="0" /><button className="btn btn-outline h-9 min-h-9">{lang === "sw" ? "Bado" : "Not fixed"}</button></form>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {!!d.meters.length && (
+          <section className={card}>
+            <h2 className="text-lg font-medium">{lang === "sw" ? "Vipimo vya maji na umeme" : "Water and power readings"}</h2>
+            <ul className="mt-2 space-y-3 text-sm">
+              {d.meters.map((m) => (
+                <li key={m.id} className="flex gap-3">
+                  {m.evidence_path && meterPhotos[m.evidence_path] ? <a href={meterPhotos[m.evidence_path]} target="_blank" rel="noopener" className="shrink-0"><img src={meterPhotos[m.evidence_path]} alt={lang === "sw" ? "Picha ya mita" : "Meter photo"} className="h-16 w-16 rounded-lg object-cover" /></a> : null}
+                  <span>{m.description}<br /><b className="num">{ksh(m.amount)}</b></span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {d.inspections.some((i) => !i.tenant_ack_at) && (
+          <section id="inspections" className={card}>
+            <h2 className="text-lg font-medium">{lang === "sw" ? "Ripoti ya ukaguzi" : "Inspection report"}</h2>
+            {d.inspections.filter((i) => !i.tenant_ack_at).map((i) => (
+              <form key={i.id} action={ackInspection} className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <input type="hidden" name="id" value={i.id} />
+                <span>{i.kind === "move_in" ? (lang === "sw" ? "Ukaguzi wa kuhamia" : "Move-in inspection") : lang === "sw" ? "Ukaguzi wa kuhama" : "Move-out inspection"} · {date(i.completed_at, lang)}</span>
+                <button className="btn btn-outline h-9 min-h-9">{lang === "sw" ? "Nakubali ripoti" : "I agree with the report"}</button>
+              </form>
+            ))}
           </section>
         )}
 

@@ -529,5 +529,73 @@ begin
   perform pg_temp.ok('Portal: signed-out visitors cannot call portal functions directly', failed);
 end $$;
 
+-- ── Stage 9: operations ──
+do $$
+declare
+  alice uuid := (select id from auth.users where email = 'alice@test.invalid');
+  bob uuid := (select id from auth.users where email = 'bob@test.invalid');
+  care uuid := (select id from auth.users where email = 'care@test.invalid');
+  acc uuid := (select id from auth.users where email = 'acc@test.invalid');
+  org_a uuid; u1 uuid; p1 uuid; ta uuid; r jsonb; rid uuid; k uuid; n int; failed boolean; msg text;
+begin
+  execute 'reset role';
+  select o.id into org_a from public.organisations o join public.memberships m on m.org_id = o.id where m.user_id = alice and o.name = 'Mwangaza Homes';
+  select u.id, u.property_id into u1, p1 from public.units u where u.org_id = org_a and u.unit_code = 'SUN-B4';
+  select id into ta from public.tenancies where unit_id = u1 and status in ('active', 'notice') limit 1;
+  perform pg_temp.act(alice);
+  insert into public.tariffs (org_id, property_id, meter_type, rate_per_unit, fixed_fee) values (org_a, p1, 'water', 15000, 20000);
+  perform pg_temp.act(care);
+  r := public.save_reading(u1, 'water', '2026-01', 100, null, null, null);
+  r := public.save_reading(u1, 'water', '2026-02', 112, null, null, null);
+  rid := (r ->> 'id')::uuid;
+  perform pg_temp.ok('Ops: caretaker records meter readings; consumption worked out', (r ->> 'consumption')::numeric = 12, r::text);
+  failed := false; begin perform public.confirm_reading(rid); exception when others then failed := true; end;
+  perform pg_temp.ok('Ops: caretaker cannot confirm or bill a reading', failed);
+  perform pg_temp.act(alice);
+  perform public.confirm_reading((select id from public.meter_readings where unit_id = u1 and period = '2026-01'));
+  r := public.confirm_reading(rid);
+  perform pg_temp.ok('Ops: owner confirms → water charge 12 × 150 + 200 = KSh 2,000', (r ->> 'billed')::bigint = 200000
+    and exists (select 1 from public.charges where tenancy_id = ta and source = 'meter' and amount = 200000), r::text);
+  failed := false; begin perform public.confirm_reading(rid); exception when others then failed := true; end;
+  perform pg_temp.ok('Ops: a reading can only be billed once', failed);
+  perform pg_temp.act(care);
+  r := public.save_reading(u1, 'water', '2026-03', 100, null, null, null);
+  perform pg_temp.ok('Ops: a reading lower than last month is flagged', r ->> 'flag' like 'Lower than last month%', r::text);
+  n := public.create_ticket(u1, 'Broken window', '', '{}', 'normal');
+  select id into k from public.tickets where org_id = org_a and number = n;
+  failed := false; begin perform public.update_ticket(k, null, null, null, 50000, null, null); exception when others then failed := true; end;
+  perform pg_temp.ok('Ops: caretaker can log a ticket but not record its cost', n > 0 and failed);
+  failed := false; begin perform public.update_ticket(k, 'done', null, null, null, null, null); exception when others then failed := true; get stacked diagnostics msg = message_text; end;
+  perform pg_temp.ok('Ops: a ticket cannot be closed without an after photo', failed, msg);
+  perform public.update_ticket(k, 'done', null, null, null, null, 'org/after.jpg');
+  execute 'reset role'; -- the message log is visible to owners/managers only, so check as the database owner
+  perform pg_temp.ok('Ops: with the after photo it closes, and the tenant is messaged', (select status from public.tickets where id = k) = 'done'
+    and exists (select 1 from public.message_outbox where template = 'ticket_update' and tenancy_id = ta));
+  perform pg_temp.act(care);
+  select count(*) into n from public.deposit_entries where org_id = org_a;
+  perform pg_temp.ok('Ops: caretaker sees no deposit entries', n = 0);
+  perform pg_temp.act(alice);
+  perform public.deposit_entry(ta, 'held', 1500000, '', null, null, null);
+  failed := false; begin perform public.deposit_entry(ta, 'refunded', 1600000, '', null, null, null); exception when others then failed := true; end;
+  perform pg_temp.ok('Ops: deposit refunds can never exceed what is held', failed);
+  failed := false; begin perform public.deposit_entry(ta, 'deduction', 1000, '', null, null, null); exception when others then failed := true; end;
+  perform pg_temp.ok('Ops: deductions need a reason', failed);
+  failed := false; begin update public.deposit_entries set amount = 1 where tenancy_id = ta; get diagnostics n = row_count; failed := n = 0; exception when others then failed := true; end;
+  perform pg_temp.ok('Ops: deposit entries cannot be edited', failed);
+  insert into public.listings (org_id, unit_id, slug, title, rent, published) values (org_a, u1, 'test-listing-one', 'Test listing', 1500000, true), (org_a, u1, 'test-listing-two', 'Hidden listing', 1500000, false);
+  perform pg_temp.act(acc);
+  failed := false; begin perform public.save_reading(u1, 'water', '2026-04', 120, null, null, null); exception when others then failed := true; end;
+  perform pg_temp.ok('Ops: accountant cannot record readings', failed);
+  perform pg_temp.act(bob);
+  select (select count(*) from public.meter_readings where org_id = org_a) + (select count(*) from public.tickets where org_id = org_a) + (select count(*) from public.listings where org_id = org_a) into n;
+  failed := false; begin perform public.save_reading(u1, 'water', '2026-05', 130, null, null, null); exception when others then failed := true; end;
+  perform pg_temp.ok('Ops: other organisation sees none of it and can''t record readings', n = 0 and failed);
+  execute 'reset role'; perform set_config('request.jwt.claims', '{"role":"anon"}', true); execute 'set local role anon';
+  select count(*) into n from public.listing_by_slug('test-listing-one');
+  select n + count(*) * 10 into n from public.listing_by_slug('test-listing-two');
+  execute 'reset role';
+  perform pg_temp.ok('Ops: public listing pages show published listings only', n = 1, n::text);
+end $$;
+
 select n, check_name, ok, detail from results order by n;
 rollback;

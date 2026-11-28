@@ -1,0 +1,10 @@
+✔ ACCEPTANCE: from the meter-bill SMS, the tenant sees the meter photo next to the KSh 2,000 water charge
+✔ Refunding more than is still held is refused
+✔ Deposit ledger: held 22,000 → deducted 3,000 (linked to the cracked tiles) → refunded 19,000 → 0 due
+✘ Vacant unit published: public page with rent, amenities and a WhatsApp button
+✔ Caretaker can’t open listings
+✔ Caretaker sees readings but can’t confirm or bill, and sees no money
+✔ /app/utilities fits a 390px phone
+✔ /app/maintenance fits a 390px phone
+✔ Ticket page fits a 390px phone
+8/9 passed

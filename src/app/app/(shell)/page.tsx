@@ -17,6 +17,15 @@ export default async function Home() {
     supabase.from("memberships").select("id", { count: "exact", head: true }).eq("org_id", org.id),
   ]);
   const units = board ?? [];
+  const period = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 7);
+  const [{ data: openTickets }, { data: monthReadings }, { data: openInspections }] = await Promise.all([
+    supabase.from("tickets").select("id, number, title, status, priority, assigned_to").eq("org_id", org.id).in("status", ["new", "assigned", "in_progress"]).order("created_at").limit(50),
+    supabase.from("meter_readings").select("unit_id").eq("org_id", org.id).eq("period", period),
+    supabase.from("inspections").select("id, kind, scheduled_for, status").eq("org_id", org.id).neq("status", "completed").limit(20),
+  ]);
+  const { data: me } = await supabase.auth.getUser();
+  const mine = (openTickets ?? []).filter((k) => k.assigned_to === me.user?.id || k.status === "new");
+  const read = new Set((monthReadings ?? []).map((r) => r.unit_id));
   const occupied = units.filter((u) => u.status === "occupied" || u.status === "notice").length;
   const expected = units.filter((u) => u.status === "occupied" || u.status === "notice").reduce((s, u) => s + (u.rent_amount ?? 0), 0);
   const byProperty = Object.values(units.reduce<Record<string, { id: string; name: string; units: typeof units }>>((acc, u) => {
@@ -34,6 +43,26 @@ export default async function Home() {
   return (
     <div className="space-y-8">
       <PageHeader eyebrow={org.name} title="Home" />
+
+      {(role === "caretaker" || mine.length > 0 || (openInspections ?? []).length > 0) && (
+        <section aria-label="Today" className="grid gap-4 sm:grid-cols-3">
+          <Link href="/app/maintenance" className="rounded-[1.5rem] bg-white p-5 shadow-soft hover:ring-2 hover:ring-plum-200">
+            <p className="text-sm text-ink-600">Repairs to do</p>
+            <p className="num mt-1 text-3xl font-semibold">{mine.length}</p>
+            <p className="mt-1 truncate text-sm text-ink-600">{mine[0] ? `#${mine[0].number} ${mine[0].title}` : "All clear"}</p>
+          </Link>
+          <Link href="/app/utilities" className="rounded-[1.5rem] bg-white p-5 shadow-soft hover:ring-2 hover:ring-plum-200">
+            <p className="text-sm text-ink-600">Meters to read this month</p>
+            <p className="num mt-1 text-3xl font-semibold">{units.filter((u) => u.status !== "vacant" && !read.has(u.id)).length}</p>
+            <p className="mt-1 text-sm text-ink-600">of {units.filter((u) => u.status !== "vacant").length} occupied units</p>
+          </Link>
+          <div className="rounded-[1.5rem] bg-white p-5 shadow-soft">
+            <p className="text-sm text-ink-600">Inspections open</p>
+            <p className="num mt-1 text-3xl font-semibold">{(openInspections ?? []).length}</p>
+            <ul className="mt-1 text-sm">{(openInspections ?? []).slice(0, 2).map((i) => <li key={i.id}><Link className="text-plum-800 underline" href={`/app/inspections/${i.id}`}>{i.kind.replace("_", "-")}{i.scheduled_for ? ` · ${i.scheduled_for}` : ""}</Link></li>)}</ul>
+          </div>
+        </section>
+      )}
 
       {can.edit && !org.onboarding_completed_at && (
         <Link href={`/app/onboarding?step=${org.onboarding_step}`} className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] bg-plum-800 p-6 text-white shadow-soft">

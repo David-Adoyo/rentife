@@ -44,6 +44,14 @@ export const TEMPLATES = {
     en: "{count} tenants are 7+ days overdue (KSh {total}). Review: {link}",
     sw: "{count} tenants are 7+ days overdue (KSh {total}). Review: {link}",
   },
+  meter_bill: {
+    en: "{unit} {meter} reading: {reading} ({consumption} units) = KSh {amount}, added to your {period} bill. Photo: {link}",
+    sw: "Kipimo cha {meter} {unit}: {reading} (vipimo {consumption}) = KSh {amount}, kimeongezwa kwenye bili ya {period}. Picha: {link}",
+  },
+  ticket_update: {
+    en: "Your repair request #{ticket_no} for {unit} is now: {status}. {link}",
+    sw: "Ombi lako la matengenezo #{ticket_no} la {unit} sasa ni: {status}. {link}",
+  },
   // Landlord-only summaries at T+14 and T+30 (§7.5). Not in the §12 catalogue: same wording as the T+7 alert.
   landlord_overdue_summary: {
     en: "{count} tenants are {days}+ days overdue (KSh {total}). Review: {link}",
