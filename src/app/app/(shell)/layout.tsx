@@ -17,6 +17,10 @@ export default async function Shell({ children }: { children: React.ReactNode })
     ...(ctx.role !== "accountant" && ctx.role !== "passive_owner" ? [{ href: "/app/maintenance", label: "Maintenance", icon: "maintenance" as const }] : []),
     ...(ctx.role !== "accountant" && ctx.role !== "passive_owner" ? [{ href: "/app/utilities", label: "Utilities", icon: "utilities" as const }] : []),
     ...(ctx.can.edit ? [{ href: "/app/listings", label: "Listings", icon: "listings" as const }] : []),
+    ...(ctx.role === "passive_owner" ? [{ href: "/app/owner", label: "My properties", icon: "owners" as const }] : []),
+    ...(ctx.can.edit || ctx.role === "accountant" ? [{ href: "/app/owners", label: "Owners", icon: "owners" as const }] : []),
+    ...(ctx.can.seeMoney ? [{ href: "/app/reports", label: "Reports", icon: "reports" as const }] : []),
+    ...(["owner", "accountant", "passive_owner"].includes(ctx.role) ? [{ href: "/app/tax", label: "Tax centre", icon: "tax" as const }] : []),
     { href: "/app/team", label: "Team", icon: "team" as const },
     ...(ctx.can.seeAudit ? [{ href: "/app/activity", label: "Activity", icon: "activity" as const }] : []),
   ];

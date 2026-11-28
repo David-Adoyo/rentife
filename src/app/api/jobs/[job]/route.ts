@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { sendDue } from "@/lib/messaging/sender";
 import { runReminders } from "@/lib/jobs/reminders";
+import { runOwnerStatements, runTaxReminders } from "@/lib/jobs/owners-tax";
 import { drainQueue } from "@/lib/payments/process";
 import { checkPendingStk } from "@/lib/payments/stk";
 
@@ -20,7 +21,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ job: str
   const { job } = await params;
   const asOf = new URL(req.url).searchParams.get("as_of") ?? undefined;
   const result: Record<string, unknown> = { job };
-  if (job === "daily") { result.reminders = await runReminders(asOf); result.sent = await sendDue(300); }
+  if (job === "daily") {
+    result.reminders = await runReminders(asOf);
+    result.statements = await runOwnerStatements(asOf).catch((e) => String(e));
+    result.tax = await runTaxReminders(asOf).catch((e) => String(e));
+    result.sent = await sendDue(300);
+  }
   else if (job === "tick") {
     result.payments = await drainQueue(100).catch((e) => String(e));
     result.stk = await checkPendingStk().catch((e) => String(e));

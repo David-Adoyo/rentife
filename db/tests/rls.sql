@@ -597,5 +597,53 @@ begin
   perform pg_temp.ok('Ops: public listing pages show published listings only', n = 1, n::text);
 end $$;
 
+-- ── Stage 10: owners, expenses, statements, tax ──
+do $$
+declare
+  alice uuid := (select id from auth.users where email = 'alice@test.invalid');
+  bob uuid := (select id from auth.users where email = 'bob@test.invalid');
+  mgr uuid := (select id from auth.users where email = 'mgr@test.invalid');
+  care uuid := (select id from auth.users where email = 'care@test.invalid');
+  po uuid := (select id from auth.users where email = 'po@test.invalid');
+  org_a uuid; o1 uuid; p2 uuid; k uuid; v uuid; n int; failed boolean;
+begin
+  execute 'reset role';
+  select o.id into org_a from public.organisations o join public.memberships m on m.org_id = o.id where m.user_id = alice and o.name = 'Mwangaza Homes';
+  select owner_id into o1 from public.memberships where user_id = po and org_id = org_a;
+  select id into p2 from public.properties where org_id = org_a and owner_id = o1 limit 1;
+  perform pg_temp.act(alice);
+  v := public.create_expense(p2, 'repairs', 'Big job', 5000000, null);
+  perform pg_temp.ok('Owners: an expense over the threshold on an owner''s property waits for approval', (select status from public.expenses where id = v) = 'pending');
+  perform pg_temp.act(mgr);
+  failed := false; begin perform public.decide_expense(v, true, ''); exception when others then failed := true; end;
+  perform pg_temp.ok('Owners: a manager cannot approve on the owner''s behalf', failed);
+  perform pg_temp.act(po);
+  failed := false; begin perform public.decide_expense(v, false, ''); exception when others then failed := true; end;
+  perform public.decide_expense(v, true, 'OK');
+  perform pg_temp.ok('Owners: the property owner approves (declining needs a reason)', failed and (select status from public.expenses where id = v) = 'approved');
+  perform pg_temp.act(alice);
+  n := public.create_ticket((select id from public.units where property_id = p2 limit 1), 'Gate motor', '', '{}', 'normal');
+  select id into k from public.tickets where org_id = org_a and number = n;
+  perform public.update_ticket(k, null, null, null, 250000, null, null);
+  perform pg_temp.ok('Owners: recording a repair cost creates the expense', exists (select 1 from public.expenses where ticket_id = k and amount = 250000));
+  v := public.save_owner_statement(org_a, o1, '2026-10', '{"gross": 100000, "commission": 8000, "expenses": 0, "carriedIn": 0, "due": 92000, "remit": 92000, "carryOut": 0}');
+  perform public.mark_remitted(v, 'QKL123');
+  failed := false; begin perform public.save_owner_statement(org_a, o1, '2026-10', '{"gross": 1, "commission": 0, "expenses": 0, "carriedIn": 0, "due": 1, "remit": 1, "carryOut": 0}'); exception when others then failed := true; end;
+  perform pg_temp.ok('Owners: a remitted statement is final', failed);
+  perform pg_temp.act(po);
+  select count(*) into n from public.owner_statements where org_id = org_a;
+  perform pg_temp.ok('Owners: the owner sees their own statement', n = 1);
+  perform pg_temp.act(care);
+  select (select count(*) from public.owner_statements where org_id = org_a) + (select count(*) from public.expenses where org_id = org_a)
+       + (select count(*) from public.tax_filings where org_id = org_a) + (select count(*) from public.cash_received where org_id = org_a) into n;
+  perform pg_temp.ok('Owners: caretaker sees no statements, expenses, filings or cash', n = 0, n::text);
+  perform pg_temp.act(bob);
+  select count(*) into n from public.owner_statements where org_id = org_a;
+  failed := false; begin perform public.mark_tax_filed(org_a, null, '2026-10', 1, 1, 'XYZ123'); exception when others then failed := true; end;
+  perform pg_temp.ok('Owners: other organisation sees nothing and cannot file', n = 0 and failed);
+  failed := false; begin insert into public.tax_config (effective_from, rate_bp, due_day, band_min, band_max, non_resident_rate_bp) values (current_date, 1, 1, 1, 2, 1); exception when others then failed := true; end;
+  perform pg_temp.ok('Tax: landlords cannot change the tax configuration', failed);
+end $$;
+
 select n, check_name, ok, detail from results order by n;
 rollback;

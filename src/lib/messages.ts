@@ -52,6 +52,10 @@ export const TEMPLATES = {
     en: "Your repair request #{ticket_no} for {unit} is now: {status}. {link}",
     sw: "Ombi lako la matengenezo #{ticket_no} la {unit} sasa ni: {status}. {link}",
   },
+  tax_due: {
+    en: "Your rental income tax figure for {period} is KSh {tax}. Due {due_date}. Details: {link} (not tax advice)",
+    sw: "Your rental income tax figure for {period} is KSh {tax}. Due {due_date}. Details: {link} (not tax advice)",
+  },
   // Landlord-only summaries at T+14 and T+30 (§7.5). Not in the §12 catalogue: same wording as the T+7 alert.
   landlord_overdue_summary: {
     en: "{count} tenants are {days}+ days overdue (KSh {total}). Review: {link}",

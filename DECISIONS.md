@@ -196,3 +196,20 @@ rolled-back transaction. Phone (SMS) sign-in waits for the Africa's Talking acco
 - Listings: vacant or on-notice units get a public page `/l/<slug>` and WhatsApp share text; a contact phone is required.
   `{{LISTING_PORTAL_API}}` stays a placeholder for portal integrations.
 - Photos live in private buckets and are shown only through 10-minute signed URLs after RLS confirms access.
+
+## D-017 · Stage 10 owners, reports and tax centre
+- Owner statements (`src/core/statements.ts`, tested): cash basis — payments credited minus reversals in the month for
+  the owner's properties; commission = rate (basis points, rounded to the shilling) + optional fixed fee per occupied
+  unit; minus approved expenses; a negative result remits nothing and carries forward. A remitted statement is final.
+  Statements are prepared and emailed (PDF, Resend) on the organisation's statement day (default the 5th) and on demand.
+- Expenses: repair costs become expenses automatically; on an owner's property anything above the organisation's
+  threshold (default KSh 10,000, `{{OWNER_APPROVAL_THRESHOLD}}`) waits for that owner, who approves or declines with a
+  reason in the owner portal. Managers cannot approve for owners.
+- Tax centre (`src/core/tax.ts`): figures come only from `tax_config` (versioned by date, Rentife-staff editable):
+  resident rate, due day, annual band, non-resident rate. Residential rent received on a cash basis (allocations to rent
+  charges by payment date); commercial units (shop/office) listed separately; band warning; mark as filed with the
+  iTax reference; landlord reminders on T−5 and T−1 unless filed. No scraping or direct filing. Seed values (7.5%,
+  20th, KSh 288,000–15,000,000, non-resident 30%) must be confirmed by a tax adviser before launch.
+- Reports: collection rate, arrears ageing, occupancy, income by property, punctuality, utilities, maintenance; CSV
+  export and print-to-PDF. All read with the viewer's permissions.
+- Owner portal is read-only apart from expense decisions; amounts stay in KES (FX display not built).

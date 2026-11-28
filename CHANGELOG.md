@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 · 28 Nov 2026 — Stage 10
+- Owners and agents: commission per owner, expenses with owner approval above a threshold (repair costs added automatically), monthly owner statements as PDF, emailed to owners, with remittance references.
+- Owner portal for property owners (including diaspora owners): collection ring, arrears, repairs, statements, approve or decline expenses.
+- Reports: collection rate, arrears ageing, occupancy, income by property, punctuality, utilities and maintenance costs, each exportable as CSV.
+- Tax centre: monthly rental income figure from the configured rate, due dates and countdown, band check, commercial rent separate, CSV export, mark as filed, and reminders before the due date. Information only, not tax advice.
+
 ## 0.14.0 · 28 Nov 2026 — Stage 9
 - Water and electricity: tariffs, meter rounds on the caretaker's phone (works without signal), photo reading, spike checks, and one-click billing. Tenants get an SMS and see the meter photo in their portal.
 - Maintenance board: tickets from tenants, caretakers and staff; assign to team or vendors; costs; an "after" photo to close; tenants confirm or reopen.
