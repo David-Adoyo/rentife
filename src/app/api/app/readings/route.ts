@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { supabaseServer } from "@/lib/supabase/server";
 import { meterAiEnabled, readMeter } from "@/lib/ai/meter";
+import { CORS, mobileContext, MobileError, preflight } from "@/lib/mobile/context";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,10 +11,26 @@ export const maxDuration = 60;
  * One meter reading from a meter round (works with the offline queue: the page retries until this answers).
  * multipart: unit_id, meter_type, period, reading (optional if a photo can be read), photo (optional).
  */
+export const OPTIONS = preflight;
+
 export async function POST(req: Request) {
-  const supabase = await supabaseServer();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return Response.json({ error: "Sign in again." }, { status: 401 });
+  const res = await handle(req);
+  // Token callers (the mobile app) may be cross-origin; cookie callers are same-origin and get no CORS headers.
+  if (req.headers.get("x-rentife-token")) for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
+  return res;
+}
+
+async function handle(req: Request): Promise<Response> {
+  // The web meter round signs in with cookies; the mobile app sends its access token (same RLS either way).
+  let supabase;
+  if (req.headers.get("x-rentife-token") || req.headers.get("authorization")) {
+    try { supabase = (await mobileContext(req)).supabase; }
+    catch (e) { return Response.json({ error: e instanceof MobileError ? e.message : "Sign in again.", code: e instanceof MobileError ? e.code : "signin" }, { status: e instanceof MobileError ? e.status : 401 }); }
+  } else {
+    supabase = await supabaseServer();
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) return Response.json({ error: "Sign in again." }, { status: 401 });
+  }
   const f = await req.formData();
   const unitId = String(f.get("unit_id") ?? ""), type = String(f.get("meter_type") ?? ""), period = String(f.get("period") ?? "");
   if (!/^[0-9a-f-]{36}$/.test(unitId) || !["water", "electricity"].includes(type) || !/^\d{4}-\d{2}$/.test(period)) return Response.json({ error: "Bad request" }, { status: 400 });

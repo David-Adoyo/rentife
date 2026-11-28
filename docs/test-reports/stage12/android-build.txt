@@ -1,0 +1,4 @@
+mobile typecheck: OK
+› android bundles (1):
+_expo/static/js/android/entry-44bfa3b9cbb3615f752aa0769617219c.hbc (3.5MB)
+Exported: dist-android

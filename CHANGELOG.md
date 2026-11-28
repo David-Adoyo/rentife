@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0 · 28 Nov 2026 — Stage 12
+- Rentife for Android (Expo): landlords see money collected, arrears and the latest payments, review payments Rentife isn’t sure about, send M-Pesa payment requests, and get a notification for every new payment.
+- Caretakers do the meter round without signal: readings and photos are kept on the phone and sent automatically when there’s a connection, even after closing the app. They also update repairs (with an “after” photo) and do inspections room by room.
+- Fixed: caretakers can now see inspections in their properties (without the tenant’s name).
+
 ## 0.16.0 · 28 Nov 2026 — Stage 11
 - Plans: free until your first automatically matched payment, then a 30-day free trial; afterwards a monthly invoice for your occupied units. The Plan page shows your trial, invoices and how to pay.
 - Reminders when an invoice is due or overdue; 14 days after the due date the account becomes read-only until paid. Tenant payments, receipts and the tenant portal keep working throughout, and paying restores the account at once.

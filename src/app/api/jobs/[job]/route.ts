@@ -5,6 +5,7 @@ import { runOwnerStatements, runTaxReminders } from "@/lib/jobs/owners-tax";
 import { runSubscriptions } from "@/lib/jobs/subscriptions";
 import { drainQueue } from "@/lib/payments/process";
 import { checkPendingStk } from "@/lib/payments/stk";
+import { sendPushes } from "@/lib/jobs/push";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -32,6 +33,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ job: str
   else if (job === "tick") {
     result.payments = await drainQueue(100).catch((e) => String(e));
     result.stk = await checkPendingStk().catch((e) => String(e));
+    result.push = await sendPushes(100).catch((e) => String(e));
     result.sent = await sendDue(200);
   }
   else return new Response("Not found", { status: 404 });

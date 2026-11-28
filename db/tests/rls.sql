@@ -688,5 +688,54 @@ begin
   execute 'reset role';
 end $$;
 
+-- ── Stage 12: mobile app (push tokens, push queue, caretaker inspections) ──
+do $$
+declare
+  alice uuid := (select id from auth.users where email = 'alice@test.invalid');
+  bob uuid := (select id from auth.users where email = 'bob@test.invalid');
+  care uuid := (select id from auth.users where email = 'care@test.invalid');
+  org_a uuid; ta uuid; pay uuid; ins uuid; n int; failed boolean; nm text; uc text;
+begin
+  execute 'reset role';
+  select o.id into org_a from public.organisations o join public.memberships m on m.org_id = o.id where m.user_id = alice and o.name = 'Mwangaza Homes';
+  update public.subscriptions set status = 'active' where org_id = org_a;
+  perform pg_temp.act(alice);
+  perform public.register_push_token('ExponentPushToken[aliceDevice0001]', 'android');
+  select count(*) into n from public.push_tokens;
+  perform pg_temp.ok('Push: a signed-in owner registers their phone and sees only their own token', n = 1);
+  failed := false; begin perform public.register_push_token('not-a-token', 'android'); exception when others then failed := true; end;
+  perform pg_temp.ok('Push: malformed tokens are refused', failed);
+  failed := false; begin select count(*) into n from public.push_queue; exception when others then failed := true; end;
+  perform pg_temp.ok('Push: landlords cannot read the push queue', failed);
+  failed := false; begin perform * from public.claim_push(10); exception when others then failed := true; end;
+  perform pg_temp.ok('Push: only the jobs service can send pushes', failed);
+  perform pg_temp.act(bob);
+  select count(*) into n from public.push_tokens;
+  perform pg_temp.ok('Push: another organisation sees no tokens', n = 0);
+  perform pg_temp.act(care);
+  perform public.register_push_token('ExponentPushToken[careDevice00001]', 'android');
+  execute 'reset role';
+  -- A payment is matched in Alice's organisation: owner notified, caretaker never (no money for caretakers), Bob never.
+  select t.id into ta from public.tenancies t join public.units u on u.id = t.unit_id
+    where t.org_id = org_a and t.status = 'active' and u.property_id = any((select property_scope from public.memberships where org_id = org_a and user_id = care)::uuid[]) limit 1;
+  insert into public.payments (org_id, provider_ref, amount, paid_at, channel) values (org_a, 'PUSHTEST1', 150000, now(), 'c2b') returning id into pay;
+  update public.payments set match_status = 'auto_matched', matched_tenancy_id = ta, match_confidence = 100 where id = pay;
+  perform pg_temp.ok('Push: a matched payment is queued for the owner', exists (select 1 from public.push_queue where payment_id = pay and user_id = alice and title = 'KSh 1,500 received'));
+  perform pg_temp.ok('Push: never for caretakers or other organisations', not exists (select 1 from public.push_queue where payment_id = pay and user_id in (care, bob)));
+  -- Inspections: caretakers (property in scope) see the unit but not the tenant's name.
+  insert into public.inspections (org_id, tenancy_id, kind, template, status) values (org_a, ta, 'routine', '1br', 'scheduled') returning id into ins;
+  perform pg_temp.act(care);
+  select unit_code, tenant_name into uc, nm from public.inspection_board where id = ins;
+  perform pg_temp.ok('Inspections: caretakers see inspections in their properties (unit shown)', uc is not null and exists (select 1 from public.inspections where id = ins));
+  perform pg_temp.ok('Inspections: …but not the tenant’s name', nm is null);
+  perform pg_temp.act(alice);
+  select tenant_name into nm from public.inspection_board where id = ins;
+  perform pg_temp.ok('Inspections: owners see the tenant’s name', nm is not null);
+  perform pg_temp.act(bob);
+  select count(*) into n from public.inspection_board where org_id = org_a;
+  perform pg_temp.ok('Inspections: another organisation sees none', n = 0);
+  execute 'reset role';
+end $$;
+
 select n, check_name, ok, detail from results order by n;
 rollback;

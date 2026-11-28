@@ -1,0 +1,40 @@
+✔ Owner: password accepted, two-step code asked (owners need it, as on the web)
+✔ Owner: a wrong code is refused with a clear message
+✔ Owner: correct code → Home
+✔ Home: collected, arrears and review counts match the API — KSh 1,156,306 / KSh 871,667 / 5 to review
+✔ Home: five tabs for an owner (Home, Payments, Review, Repairs, More) so labels fit a 360 px phone
+✔ Home → Meters to read opens the meter round for owners too
+✔ More: “Turn on notifications” explains it needs the Android app (web preview can’t get a push token)
+✔ Push: the phone’s token is registered for the signed-in owner
+✔ Push: a malformed token is refused
+✔ Push: a matched payment queues “KSh 500 received · tenant · unit” — {"title":"KSh 500 received","body":"Otieno Githinji · SUN-A2. Receipt sent.","status":"simulated","t":"payment"}
+✔ Push: an uncertain payment queues “Payment to check” — {"title":"Payment to check: KSh 777","body":"Rentife isn't sure who paid (no account number). Tap to review.","status":"simulated","t":"review"}
+✔ Push: sent within seconds of the payment; demo organisation recorded as simulated (never leaves Rentife) — [{"status":"simulated"},{"status":"simulated"}] tick: {"claimed":0,"sent":0,"simulated":0,"no_device":0,"failed":0}
+✔ Review: the uncertain payment is in the queue with Rentife’s guesses and reasons
+✔ Review: Skip moves through the queue to the new payment
+✔ Review: assign → “Assigned and receipted” — ACA-A1 Achieng Ndungu, confidence 60
+✔ Review: payment is now manual with a receipt — {"match_status":"manual","r":1}
+✔ Payments: feed shows the new payments with tenant and unit
+✔ Request payment: amount pre-filled with what the tenant owes
+✔ Request payment: without the Daraja passkey the landlord is told exactly what to set up
+✔ Caretaker: signs in to Home with today’s work (no money shown)
+✔ Caretaker: tabs are Home, Meters, Repairs, Inspections, More (no Payments or Review)
+✔ Caretaker: payments API refused (403)
+✔ Round: the caretaker’s units are listed (only their properties) — 58 units, period 2026-11
+✔ Round: going offline shows the offline banner
+✔ Offline: 3 readings saved on the phone (one per unit, the corrected value kept) — [["ACA-A1","1010",false,"queued"],["ACA-A2","1010",true,"queued"],["ACA-A3",null,true,"queued"]]
+✔ Offline: “Saved · sending” shown and nothing reached the server yet
+✔ Back online after an app restart: the queue syncs by itself — [{"unit_code":"ACA-A1","reading":1010,"photo":false},{"unit_code":"ACA-A2","reading":1010,"photo":true}]
+✔ …with the corrected value, not the typo
+✔ …and the meter photo uploaded with the typed reading
+✔ Photo-only reading: the caretaker is asked to type the number (no AI reading configured)
+✔ …typed later, it is sent with the photo kept from the first attempt — {"reading":1010,"photo":true}
+✔ Queue empty once everything is on the server
+✔ Repair: Start work → in progress
+✔ Repair: can’t close without an “after” photo
+✔ Repair: done with the after photo and the note; tenant asked to confirm — {"status":"done","n":1,"notes":1}
+✔ Inspection: progress saved (condition and note per item) — {"key":"living-room-walls-and-paint","item":"Walls and paint","note":"Scuffs by the door","room":"Living room","photos":[],"condition":"fair"}
+✔ Inspection: completed; the tenant is asked to acknowledge — {"status":"completed","by":true}
+✔ Sign out returns to the sign-in screen
+
+38/38 passed

@@ -16,9 +16,11 @@ const tone: Record<string, string> = { good: "text-paid", fair: "text-[#8a5c0f]"
 export default async function Inspection({ params }: { params: Promise<{ id: string }> }) {
   const { supabase, org } = await appContext();
   const { id } = await params;
-  const { data: ins } = await supabase.from("inspections").select("*, tenancies(id, tenant_id, tenants(full_name), units(unit_code))").eq("id", id).eq("org_id", org.id).maybeSingle();
+  // inspection_board: caretakers see the unit but not the tenant (db/028); other roles also get the tenant's name.
+  const { data: ins } = await supabase.from("inspection_board").select("*").eq("id", id).eq("org_id", org.id).maybeSingle();
   if (!ins) notFound();
-  const ten = ins.tenancies as unknown as { id: string; tenant_id: string; tenants: { full_name: string }; units: { unit_code: string } };
+  const { data: tl } = ins.tenant_name ? await supabase.from("tenancies").select("tenant_id").eq("id", ins.tenancy_id).maybeSingle() : { data: null };
+  const ten = { id: ins.tenancy_id as string, tenant_id: (tl?.tenant_id ?? null) as string | null, name: ins.tenant_name as string | null, unit: ins.unit_code as string };
   const saved = new Map(((ins.items ?? []) as Item[]).map((i) => [i.key, i]));
   // Move-out: show the move-in condition beside each item.
   const { data: movein } = ins.kind === "move_out"
@@ -32,8 +34,9 @@ export default async function Inspection({ params }: { params: Promise<{ id: str
   return (
     <div className="space-y-6">
       <div>
-        <Link href={`/app/tenants/${ten.tenant_id}`} className="text-sm text-ink-600 hover:text-plum-800">‹ {ten.tenants.full_name}</Link>
-        <h1 className="mt-2 text-3xl font-medium tracking-tight">{ins.kind === "move_in" ? "Move-in" : ins.kind === "move_out" ? "Move-out" : "Routine"} inspection · {ten.units.unit_code}</h1>
+        {ten.tenant_id ? <Link href={`/app/tenants/${ten.tenant_id}`} className="text-sm text-ink-600 hover:text-plum-800">‹ {ten.name}</Link>
+          : <Link href="/app" className="text-sm text-ink-600 hover:text-plum-800">‹ Home</Link>}
+        <h1 className="mt-2 text-3xl font-medium tracking-tight">{ins.kind === "move_in" ? "Move-in" : ins.kind === "move_out" ? "Move-out" : "Routine"} inspection · {ten.unit}</h1>
         <p className="mt-1 text-ink-600">{TEMPLATES[ins.template]?.label} checklist{ins.scheduled_for ? ` · scheduled ${dateKE(ins.scheduled_for)}` : ""}{done ? ` · completed ${dateKE(ins.completed_at)}` : ""}{ins.tenant_ack_at ? ` · tenant acknowledged ${dateKE(ins.tenant_ack_at)}` : done ? " · waiting for the tenant to acknowledge" : ""}</p>
         {ins.kind === "move_out" && !movein && <p className="mt-2 text-sm text-[#8a5c0f]">No completed move-in inspection to compare with.</p>}
       </div>

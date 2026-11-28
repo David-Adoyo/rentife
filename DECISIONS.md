@@ -227,3 +227,17 @@ rolled-back transaction. Phone (SMS) sign-in waits for the Africa's Talking acco
 - Admin console (staff only): organisations and their plans, extend trial/change status/mark paid, platform settings,
   tax configuration, feature flags, announcements and webhook replay. Viewing a landlord's data needs the owner's
   time-limited consent (`support_access_until`) and is logged.
+
+## D-019 · Stage 12 mobile app (Expo, Android first)
+- `mobile/` is an Expo Router app (SDK 58) for landlords, managers, accountants and caretakers; tenants keep the web
+  portal. iOS is out of scope for v1.
+- The app holds only the public Supabase URL and anon key (for sign-in and two-step codes). All data goes through
+  `/api/mobile/*` with the user's access token in `x-rentife-token`, so RLS and the database functions are the same
+  as on the web; owners and managers who must use two-step sign-in are refused until the code is entered.
+- Shared, tested code in `src/core`: `mobile-api.ts` (response shapes) and `sync.ts` (offline queue rules: one entry
+  per unit + meter + month, last value wins, retry with backoff, pause when signed out, never silently dropped).
+  The server's `save_reading` upsert makes retries safe.
+- Push notifications: devices register an Expo push token; a trigger queues one notification per new payment for
+  owners and managers who can see it (never caretakers); the webhook sends them within seconds and the 2-minute job
+  catches the rest. Demo organisations are recorded as "simulated". A token moves to whoever signed in on that phone last.
+- Caretakers see inspections in their properties with the unit but not the tenant's name (`inspection_board`).
