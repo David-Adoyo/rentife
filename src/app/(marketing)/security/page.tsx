@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import { Database, Eye, FileLock, HardDrives, Key, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow, SplitHeading } from "@/components/primitives";
 import { FinalCta, PageHero, StadiumCard } from "@/components/Sections";
 
-export const metadata: Metadata = {
-  title: "Security",
-  description: "How Rentife keeps your money and data safe: rent goes to your own account, data is isolated per organisation and every action is audited.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Rentife Security | Property Management Data Protection",
+  description: "How Rentife protects landlord and tenant data: rent goes to your own account, two-step sign-in, encrypted M-Pesa keys, isolated data and a full audit trail.",
+  path: "/security",
+});
 
 const pillars = [
   { icon: Database, t: "Your data stays yours", d: "Every organisation’s data is isolated at the database level. One landlord can never see another’s tenants or payments." },
@@ -21,7 +24,7 @@ export default function Security() {
   return (
     <>
       <PageHero
-        eyebrow="Security"
+        eyebrow="Property management data security"
         title="Your money never touches us"
         scene="flow"
         tone="plum"
@@ -70,6 +73,20 @@ export default function Security() {
           />
         </div>
       </section>
+
+      <TopicGrid
+        eyebrow="In detail"
+        title="Account security and data protection at Rentife"
+        intro={<>Every point below is built into Rentife today. Legal documents: {inlineLink("/legal/privacy", "privacy notice")} and {inlineLink("/legal/dpa", "data processing agreement")}.</>}
+        topics={[
+          { h: "Account security", text: "Owners and managers must use two-step sign-in with an authenticator app. You get an email when your account is used on a new browser or phone, and the web app signs you out after 12 hours without activity." },
+          { h: "User access management", text: "Owners, managers, accountants, caretakers and property owners each see only what their role needs. Caretakers never see rent or payments." },
+          { h: "Payment information", text: "Rent goes straight to your own Paybill, Till or bank account. Your M-Pesa (Daraja) keys are stored encrypted and are never shown again after you save them." },
+          { h: "Data protection", text: "Each organisation’s data is kept apart at the database level. Payer phone numbers are shown with only the last three digits, and full ID numbers are never stored." },
+          { h: "Privacy and your tenants", text: "Under Kenya’s Data Protection Act, 2019, you control your tenants’ data and Rentife processes it for you. Requests for a copy, correction or deletion are handled with you." },
+          { h: "Platform security practices", text: "HTTPS everywhere with strict transport security, private file storage with links that expire after 10 minutes, an audit trail that can’t be edited, and a public status page." },
+        ]}
+      />
 
       <FinalCta />
     </>

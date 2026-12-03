@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { ARTICLES, GROUPS } from "@/content/help";
 import { Placeholder } from "@/components/primitives";
 import { placeholders } from "@/content/site";
 
-export const metadata: Metadata = { title: "Help centre", description: "How to set up Rentife, connect M-Pesa, match payments, send reminders and use the app." };
+export const metadata: Metadata = pageMeta({ title: "Help Centre", description: "How to set up Rentife, connect your M-Pesa Paybill or Till, match payments, send reminders and use the Android app.", path: "/help", absolute: false });
 
 export default function Help() {
   return (

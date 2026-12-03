@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Check } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow, SplitHeading } from "@/components/primitives";
@@ -6,10 +7,11 @@ import { CostCalculator } from "@/components/CostCalculator";
 import { Faq, FinalCta } from "@/components/Sections";
 import { ksh, plans } from "@/content/pricing";
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description: "Rentife is priced per occupied unit per month, and free until your first payment is matched automatically.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Pricing: Rent Collection Software in Kenya | Rentife",
+  description: "Rentife pricing in KES: pay per occupied unit per month, from KSh 40 to KSh 80 a unit. Free until your first M-Pesa payment is matched automatically.",
+  path: "/pricing",
+});
 
 const included = [
   "Automatic M-Pesa matching and review queue",
@@ -34,7 +36,7 @@ export default function Pricing() {
   return (
     <>
       <section className="container-x pt-36 sm:pt-44">
-        <SplitHeading as="h1" size="display-1" eyebrow="Pricing" title="Pay per occupied unit">
+        <SplitHeading as="h1" size="display-1" eyebrow="Rentife pricing in Kenya shillings" title="Pay per occupied unit">
           Free until your first payment is matched automatically. Vacant units cost nothing, and your plan follows your portfolio as it grows.
         </SplitHeading>
       </section>

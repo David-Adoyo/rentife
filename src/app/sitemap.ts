@@ -1,13 +1,27 @@
 import type { MetadataRoute } from "next";
 import { ARTICLES } from "@/content/help";
+import { GUIDES } from "@/content/guides";
+import { SITE } from "@/lib/seo";
 
-// Public address, set by NEXT_PUBLIC_SITE_URL (https://rentife.co.ke in production).
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rentife.co.ke";
+/** Every public, canonical, indexable page (SEO masterplan §7). Private areas are excluded and noindex. */
+const UPDATED = "2026-12-03";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", "/for-landlords", "/how-it-works", "/for-agents", "/for-diaspora-owners", "/pricing", "/security", "/book-setup", "/help", ...ARTICLES.map((a) => `/help/${a.slug}`)].map((p) => ({
-    url: `${BASE}${p}`,
-    changeFrequency: "monthly",
-    priority: p === "" ? 1 : 0.7,
-  }));
+  const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly" = "monthly", lastModified = UPDATED) =>
+    ({ url: `${SITE}${path}`, lastModified, changeFrequency, priority });
+  return [
+    page("/", 1, "weekly"),
+    page("/for-landlords", 0.9),
+    page("/for-agents", 0.9),
+    page("/for-diaspora-owners", 0.9),
+    page("/how-it-works", 0.8),
+    page("/pricing", 0.8),
+    page("/security", 0.7),
+    page("/guides", 0.8, "weekly"),
+    ...GUIDES.map((g) => page(`/guides/${g.slug}`, 0.7, "monthly", g.updated)),
+    page("/book-setup", 0.6),
+    page("/help", 0.5),
+    ...ARTICLES.map((a) => page(`/help/${a.slug}`, 0.4)),
+    page("/status", 0.2, "weekly"),
+  ];
 }

@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { GuideLinks, inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { FeatureRows, FinalCta, PageHero } from "@/components/Sections";
 
-export const metadata: Metadata = {
-  title: "For diaspora owners",
-  description: "See every shilling from anywhere: a real-time owner dashboard, monthly statements and non-resident tax information for Kenyan property.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Property Management for Kenyans in Diaspora | Rentife",
+  description: "Manage rental property in Kenya from abroad: rent paid by M-Pesa into your own account, every payment visible in real time, monthly statements and expense approvals.",
+  path: "/for-diaspora-owners",
+});
 
 export default function ForDiaspora() {
   return (
     <>
       <PageHero
-        eyebrow="For diaspora owners"
+        eyebrow="Property management for Kenyans in the diaspora"
         title="See every shilling from anywhere"
         scene="ring"
         tone="pink"
@@ -50,6 +53,24 @@ export default function ForDiaspora() {
           ]}
         />
       </section>
+
+      <TopicGrid
+        eyebrow="From abroad, in detail"
+        title="Remote property management you can trust"
+        intro={<>For Kenyans in the UK, the US, the Gulf and elsewhere who own rental property at home. Read {inlineLink("/guides/diaspora-monitor-rental-property-kenya", "how to manage rental property in Kenya from abroad")}.</>}
+        topics={[
+          { h: "M-Pesa rent collection into your account", text: "Tenants pay by M-Pesa into a Paybill or Till in your name. Rentife never touches the money; it only reads the payment confirmations." },
+          { h: "Rental income visibility", text: "See each payment as it arrives, with the tenant, unit and amount, and how much of the month’s rent has come in." },
+          { h: "Remote rental payment tracking", text: "Who has paid, who owes and for how long, for every unit, wherever you are and in any time zone." },
+          { h: "Transparent rental records", text: <>Payments and statements can’t be edited, only corrected with visible adjustments, so the record you see is the record. {inlineLink("/guides/accurate-rental-income-records", "Keeping accurate records")}.</> },
+          { h: "Monthly owner statements", text: "Rent received, arrears, approved expenses, any commission and the amount sent to you, as a PDF each month." },
+          { h: "Approve expenses from abroad", text: "Repairs above your limit wait for your approval in your owner portal, with the reason and photos." },
+          { h: "Works with your agent or family", text: <>Whoever manages your building, you get your own view. Agents can run Rentife for you; see {inlineLink("/for-agents", "Rentife for agents")}.</> },
+          { h: "Tax information", text: <>Resident and non-resident landlords are taxed differently in Kenya. Rentife keeps the monthly figures; check your position with KRA or an adviser. {inlineLink("/guides/monthly-rental-income-tax-kenya", "Rental income tax")}.</> },
+        ]}
+      />
+
+      <GuideLinks title="Guides for diaspora owners" slugs={["diaspora-monitor-rental-property-kenya", "accurate-rental-income-records", "managing-multiple-rental-properties"]} />
 
       <FinalCta title="Know exactly what your property earns." />
     </>

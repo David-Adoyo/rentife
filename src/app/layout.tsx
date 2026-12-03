@@ -1,25 +1,33 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/dm-sans";
 import "./globals.css";
+import { OG_IMAGE, SITE } from "@/lib/seo";
+import { plans } from "@/content/pricing";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Analytics } from "@/components/seo/Analytics";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://rentife.co.ke"),
-  alternates: { canonical: "/" },
+  metadataBase: new URL(SITE),
+  // No canonical here: a layout canonical is inherited by every page (it used to point all pages at "/").
   title: {
-    default: "Rentife — Rent that collects itself",
-    template: "%s · Rentife",
+    default: "Rentife | Property Management & Rent Collection in Kenya",
+    template: "%s | Rentife",
   },
   description:
-    "Automatic M-Pesa matching, instant receipts and polite reminders for Kenyan landlords. Your money goes straight to your own Paybill.",
+    "Property management and rent collection software for Kenyan landlords, agents and diaspora owners: automatic M-Pesa matching, instant receipts and polite reminders.",
   applicationName: "Rentife",
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "Rentife — Rent that collects itself",
-    description: "Rent collection, receipts, records and property operations for Kenyan landlords, agents and diaspora owners.",
+    title: "Rentife | Property Management & Rent Collection in Kenya",
+    description: "Rent collection, M-Pesa reconciliation, receipts and records for Kenyan landlords, agents and diaspora owners.",
     siteName: "Rentife",
     locale: "en_KE",
     type: "website",
+    images: [OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
+  // Google Search Console: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION (the content of Google's meta tag) in Vercel.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export const viewport: Viewport = {
@@ -28,22 +36,57 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "Rentife",
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  description: "Rent collection, receipts, records and property operations for Kenyan landlords, agents and diaspora owners.",
-  areaServed: "KE",
-};
+// Site-wide structured data: who publishes the site, the site itself and the product. Only facts shown on the site.
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE}/#organization`,
+    name: "Rentife",
+    url: SITE,
+    logo: `${SITE}/icon-512.png`,
+    areaServed: { "@type": "Country", name: "Kenya" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE}/#website`,
+    name: "Rentife",
+    url: SITE,
+    inLanguage: "en-GB",
+    publisher: { "@id": `${SITE}/#organization` },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": `${SITE}/#software`,
+    name: "Rentife",
+    applicationCategory: "BusinessApplication",
+    applicationSubCategory: "Property management software",
+    operatingSystem: "Web, Android",
+    url: SITE,
+    description: "Property management and rent collection software for Kenya: automatic M-Pesa matching and reconciliation, instant receipts, reminders, owner statements and records for landlords, agents and diaspora owners.",
+    areaServed: { "@type": "Country", name: "Kenya" },
+    publisher: { "@id": `${SITE}/#organization` },
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "KES",
+      lowPrice: Math.min(...plans.map((p) => p.perUnit)),
+      highPrice: Math.max(...plans.map((p) => p.perUnit)),
+      offerCount: plans.length,
+      description: "Per occupied unit per month, excluding VAT. Free until the first payment is matched automatically.",
+      url: `${SITE}/pricing`,
+    },
+  },
+];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB">
       <body>
         {children}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <JsonLd data={jsonLd} />
+        <Analytics />
       </body>
     </html>
   );

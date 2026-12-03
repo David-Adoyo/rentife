@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lightbulb } from "@phosphor-icons/react/dist/ssr";
@@ -10,7 +11,7 @@ export const generateStaticParams = () => ARTICLES.map((a) => ({ slug: a.slug })
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const a = article((await params).slug);
-  return a ? { title: a.title, description: a.summary } : { title: "Help" };
+  return a ? pageMeta({ title: `${a.title} | Rentife Help`, description: a.summary, path: `/help/${a.slug}` }) : { title: "Help" };
 }
 
 export default async function HelpArticle({ params }: { params: Promise<{ slug: string }> }) {

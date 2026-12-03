@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle, SpinnerGap } from "@phosphor-icons/react";
+import { track } from "@/lib/track";
 
 type Errors = Partial<Record<"name" | "phone" | "units" | "area" | "time" | "form", string>>;
 
@@ -27,6 +28,7 @@ export function BookSetupForm() {
         return;
       }
       setState("done");
+      track("generate_lead", { form: "book_setup" });
     } catch {
       setErrors({ form: "We couldn’t reach the server. Check your connection and try again." });
       setState("idle");

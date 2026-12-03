@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { GuideLinks, inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow, SplitHeading } from "@/components/primitives";
@@ -7,11 +9,11 @@ import { Faq, FinalCta, PageHero, StadiumCard } from "@/components/Sections";
 import { AllPaidPanel, BeforeAfter, faqs } from "@/components/LandlordBlocks";
 import { Scene, type SceneKind, type SceneTone } from "@/components/Vignettes";
 
-export const metadata: Metadata = {
-  title: "For landlords",
-  description:
-    "Stop chasing rent. Automatic M-Pesa matching, instant receipts, polite reminders and your monthly tax figure, for Kenyan landlords with 5 to 500 units.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Property Management Software for Landlords in Kenya | Rentife",
+  description: "Rent collection software for Kenyan landlords: automatic M-Pesa reconciliation, digital receipts, arrears tracking and reminders. Rent goes to your own Paybill.",
+  path: "/for-landlords",
+});
 
 const features: { title: string; text: string; href: string; scene: SceneKind; tone: SceneTone }[] = [
   { title: "Polite reminders", text: "Before, on and after the due date, by SMS and WhatsApp. They stop the moment a tenant pays.", href: "/how-it-works#reminders", scene: "reminder", tone: "plum" },
@@ -26,7 +28,7 @@ export default function ForLandlords() {
   return (
     <>
       <PageHero
-        eyebrow="For landlords"
+        eyebrow="Property management software for landlords in Kenya"
         title="Stop chasing rent"
         scene="ring"
         tone="pink"
@@ -103,6 +105,24 @@ export default function ForLandlords() {
           <Faq items={faqs} />
         </div>
       </section>
+
+      <TopicGrid
+        eyebrow="Rent collection, in detail"
+        title="Rental property management without the paperwork"
+        intro={<>What Rentife does each month, from the first M-Pesa payment to your monthly tax figure. New to this? Start with {inlineLink("/guides/how-to-manage-rental-properties-in-kenya", "how to manage rental properties in Kenya")}.</>}
+        topics={[
+          { h: "Automated rent collection", text: <>Tenants keep paying by M-Pesa into your own Paybill or Till, with their unit code as the account number. Every payment is recorded within seconds. {inlineLink("/guides/automate-rent-collection-kenya", "How automation works")}.</> },
+          { h: "M-Pesa reconciliation", text: <>Each payment is matched to the right tenant using the unit code, phone numbers, the payer’s name and the amount owed. When Rentife isn’t sure, it asks you instead of guessing. {inlineLink("/guides/m-pesa-rent-reconciliation", "Reconciliation explained")}.</> },
+          { h: "Rent payment tracking", text: "Every tenant has a running statement: rent, water and other charges in, payments out. You see who has paid, who owes and how much at any moment." },
+          { h: "Rental arrears, by age", text: <>Arrears grouped by how long they have been owed, payment plans that pause reminders, and polite follow-up. {inlineLink("/guides/track-rent-payments-and-arrears", "Tracking arrears")}.</> },
+          { h: "Digital receipts", text: "A numbered receipt by SMS for every payment, with a QR code anyone can use to check it is genuine. No more receipt books." },
+          { h: "Rental income and tax", text: <>Rent received each month, collection rate and income by property, plus the gross figure for Monthly Rental Income tax before the 20th. {inlineLink("/guides/monthly-rental-income-tax-kenya", "Rental income tax guide")}.</> },
+          { h: "Multiple properties", text: <>Every building on one screen with reports by property, whether your units are in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika or Kiambu. {inlineLink("/guides/managing-multiple-rental-properties", "Managing several buildings")}.</> },
+          { h: "Your money stays yours", text: <>Rentife never receives or holds rent: it only reads payment confirmations from Safaricom. {inlineLink("/security", "How we protect your data")}.</> },
+        ]}
+      />
+
+      <GuideLinks title="Guides for landlords" slugs={["how-to-manage-rental-properties-in-kenya", "track-rent-payments-and-arrears", "monthly-rental-income-tax-kenya"]} />
 
       <FinalCta />
     </>

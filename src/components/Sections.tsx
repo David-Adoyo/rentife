@@ -153,8 +153,11 @@ export function PageHero({
       <section className="container-x pb-8 pt-14 sm:pt-20">
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
           <div>
-            <Eyebrow>{eyebrow}</Eyebrow>
-            <h1 className="display-1 mt-4 text-balance">{title}</h1>
+            {/* One H1 holding the topic (eyebrow) and the headline: same look, clearer to search engines. */}
+            <h1>
+              <Eyebrow as="span">{eyebrow}</Eyebrow>
+              <span className="display-1 mt-4 block text-balance">{title}</span>
+            </h1>
           </div>
           <div className="text-lg leading-relaxed text-ink-600 lg:pb-3">
             {text}

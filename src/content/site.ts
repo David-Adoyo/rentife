@@ -34,6 +34,8 @@ export const footerColumns: NavGroup[] = [
       { label: "Book a free setup", href: "/book-setup" },
       { label: "Frequently asked questions", href: "/for-landlords#faq" },
       { label: "How it works", href: "/how-it-works" },
+      { label: "Guides for landlords and agents", href: "/guides" },
+      { label: "Rental income tax guide", href: "/guides/monthly-rental-income-tax-kenya" },
     ],
   },
   {

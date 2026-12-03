@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { CheckCircle, WarningCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
 import { health } from "@/lib/health";
 
-export const metadata: Metadata = { title: "Status", description: "Live status of Rentife: payments, reminders, messages and the app." };
+export const metadata: Metadata = pageMeta({ title: "System Status", description: "Live status of Rentife: payment processing, reminders, messages and the app.", path: "/status", absolute: false });
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 

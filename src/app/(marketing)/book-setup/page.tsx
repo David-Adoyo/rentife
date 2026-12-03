@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow } from "@/components/primitives";
 import { BookSetupForm } from "./BookSetupForm";
 
-export const metadata: Metadata = {
-  title: "Book a free setup",
-  description: "Book a free Rentife setup. We’ll help you get live in under an hour.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Book a Free Setup",
+  description: "Book a free Rentife setup: we help you add your properties, import tenants and connect your M-Pesa Paybill or Till, and get you live in under an hour.",
+  path: "/book-setup",
+  absolute: false,
+});
 
 export default function BookSetup() {
   return (

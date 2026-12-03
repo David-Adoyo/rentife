@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow, Placeholder, SplitHeading } from "@/components/primitives";
 import { FeatureRows, FinalCta, PageHero, StadiumCard } from "@/components/Sections";
 import { placeholders } from "@/content/site";
 
-export const metadata: Metadata = {
-  title: "How it works",
-  description: "How Rentife collects, matches, receipts and records rent for Kenyan landlords — and gets you live in under an hour.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "How Automated M-Pesa Rent Collection Works | Rentife",
+  description: "How Rentife collects rent by M-Pesa, reconciles each payment to the right tenant, sends receipts and reminders, bills water and power and prepares your tax figure.",
+  path: "/how-it-works",
+});
 
 const timeline = [
   ["Tell us about your buildings", "Properties, units and rent amounts. Upload your existing Excel if you have one."],
@@ -21,7 +23,7 @@ export default function HowItWorks() {
   return (
     <>
       <PageHero
-        eyebrow="How it works"
+        eyebrow="How automated M-Pesa rent collection works"
         title="Pay, match, receipt, record"
         scene="feed"
         tone="plum"

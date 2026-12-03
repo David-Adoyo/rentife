@@ -3,16 +3,16 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 /** Small uppercase label with the brand pink dot (the section "eyebrow"). */
-export function Eyebrow({ children, tone = "dark" }: { children: ReactNode; tone?: "dark" | "light" }) {
+export function Eyebrow({ children, tone = "dark", as: Tag = "p" }: { children: ReactNode; tone?: "dark" | "light"; as?: "p" | "span" }) {
   return (
-    <p
+    <Tag
       className={`flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] ${
         tone === "light" ? "text-white/85" : "text-ink-900"
       }`}
     >
-      <span aria-hidden className="h-2 w-2 rounded-full bg-pink-500" />
+      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-pink-500" />
       {children}
-    </p>
+    </Tag>
   );
 }
 
@@ -49,8 +49,18 @@ export function SplitHeading({
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
       <div>
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <Tag className={`${size} ${eyebrow ? "mt-4" : ""} text-balance`}>{title}</Tag>
+        {Tag === "h1" ? (
+          // The page's single H1 carries the topic (eyebrow) and the headline, so search engines read both.
+          <h1>
+            {eyebrow && <Eyebrow as="span">{eyebrow}</Eyebrow>}
+            <span className={`${size} ${eyebrow ? "mt-4" : ""} block text-balance`}>{title}</span>
+          </h1>
+        ) : (
+          <>
+            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+            <Tag className={`${size} ${eyebrow ? "mt-4" : ""} text-balance`}>{title}</Tag>
+          </>
+        )}
       </div>
       {children && <div className="text-lg leading-relaxed text-ink-600 lg:pb-2">{children}</div>}
     </div>

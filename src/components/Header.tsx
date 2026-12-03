@@ -55,6 +55,9 @@ export function Header() {
             ))}
           </ul>
           <div className="flex items-center gap-2">
+            <Link href="/login" className="hidden whitespace-nowrap px-3 font-medium hover:text-pink-700 xl:inline-flex">
+              Sign in
+            </Link>
             <Link href="/book-setup" className="btn btn-primary hidden sm:inline-flex">
               Book a free setup
             </Link>
@@ -86,7 +89,10 @@ export function Header() {
               </li>
             ))}
           </ul>
-          <Link href="/book-setup" className="btn btn-primary mt-4 w-full">
+          <Link href="/login" className="btn btn-outline mt-4 w-full">
+            Sign in
+          </Link>
+          <Link href="/book-setup" className="btn btn-primary mt-3 w-full">
             Book a free setup
           </Link>
         </div>

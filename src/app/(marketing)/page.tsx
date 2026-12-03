@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+import { pageMeta } from "@/lib/seo";
+import { GuideLinks } from "@/components/SeoBlocks";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, DeviceMobile, HandCoins, MapPin, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { plans } from "@/content/pricing";
@@ -31,6 +34,12 @@ const trust = [
 ];
 
 
+export const metadata: Metadata = pageMeta({
+  title: "Rentife | Property Management & Rent Collection in Kenya",
+  description: "Property management and rent collection software for Kenyan landlords, agents and diaspora owners. Automatic M-Pesa matching, instant receipts and polite reminders.",
+  path: "/",
+});
+
 export default function Home() {
   return (
     <>
@@ -53,7 +62,10 @@ export default function Home() {
 
       <section className="container-x pt-14 sm:pt-20">
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
-          <h1 className="display-1 text-balance">Rent that collects itself.</h1>
+          <h1>
+            <Eyebrow as="span">Property management and rent collection in Kenya</Eyebrow>
+            <span className="display-1 mt-4 block text-balance">Rent that collects itself.</span>
+          </h1>
           <div className="lg:pb-3">
             <p className="text-lg leading-relaxed text-ink-600">
               Automatic M-Pesa matching, instant receipts and polite reminders for Kenyan landlords. Your money goes straight to your own Paybill.
@@ -164,6 +176,8 @@ export default function Home() {
       {/* Testimonials: hidden until real ones exist ({{TESTIMONIALS}}). */}
 
       {/* 12 — Final CTA */}
+      <GuideLinks title="Guides for Kenyan landlords, agents and diaspora owners" slugs={["automate-rent-collection-kenya", "m-pesa-rent-reconciliation", "diaspora-monitor-rental-property-kenya"]} />
+
       <FinalCta />
     </>
   );

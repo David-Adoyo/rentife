@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { GuideLinks, inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { FeatureRows, FinalCta, PageHero } from "@/components/Sections";
 
-export const metadata: Metadata = {
-  title: "For agents and property managers",
-  description: "Owner portfolios, automatic commission, monthly owner statements, staff roles and an audit trail for Kenyan letting agents.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Property Management Software for Agents in Kenya | Rentife",
+  description: "Software for Kenyan letting agents: owner portfolios, M-Pesa rent collection and reconciliation, automatic commission, owner statements and staff roles.",
+  path: "/for-agents",
+});
 
 export default function ForAgents() {
   return (
     <>
       <PageHero
-        eyebrow="For agents and property managers"
+        eyebrow="Property management software for agents in Kenya"
         title="Many owners, one calm desk"
         scene="statement"
         tone="dusk"
@@ -65,6 +68,24 @@ export default function ForAgents() {
           ]}
         />
       </section>
+
+      <TopicGrid
+        eyebrow="For agencies, in detail"
+        title="Rental portfolio management for Kenyan agents"
+        intro={<>Everything an agency needs to run owners’ buildings month after month. See also {inlineLink("/guides/property-agents-rental-management-efficiency", "how agents can improve rental management efficiency")}.</>}
+        topics={[
+          { h: "Rental portfolio management", text: "Every building and unit belongs to an owner, with that owner’s commission terms, so statements, approvals and reports follow automatically." },
+          { h: "Rent collection and payment reconciliation", text: <>Payments to each Paybill or Till are recorded and matched to tenants as they arrive, with a short review queue for the uncertain few. {inlineLink("/guides/m-pesa-rent-reconciliation", "How reconciliation works")}.</> },
+          { h: "Tenant payment tracking", text: "Running statements for every tenant, arrears by age and polite reminders that stop when a tenant pays." },
+          { h: "Owner statements and commission", text: "Commission worked out from rent actually received, approved expenses deducted and a PDF statement emailed to each owner on your statement day." },
+          { h: "Multiple property oversight", text: "All your owners’ buildings on one screen, with collection, occupancy and repairs per property." },
+          { h: "Rental performance reporting", text: "Collection rate, arrears ageing, occupancy, income by property and maintenance costs, each exportable as CSV." },
+          { h: "Property administration", text: "Repairs with before-and-after photos, move-in and move-out inspections, deposits and water and power billing in one place." },
+          { h: "Staff roles and an audit trail", text: <>Managers, accountants and caretakers see only what their role needs, and every important action is recorded. {inlineLink("/security", "Security at Rentife")}.</> },
+        ]}
+      />
+
+      <GuideLinks title="Guides for agents" slugs={["property-agents-rental-management-efficiency", "managing-multiple-rental-properties", "accurate-rental-income-records"]} />
 
       <FinalCta title="Run every owner’s buildings from one place." />
     </>
