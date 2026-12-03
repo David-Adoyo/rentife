@@ -47,15 +47,15 @@ export default function Home() {
       <div className="px-2 pt-2 sm:px-4 sm:pt-4">
         <div className="relative isolate overflow-hidden rounded-b-[3rem] rounded-t-[2rem] bg-plum-900 pt-28 sm:rounded-b-[7rem] sm:pt-32">
           <Image
-            src="/people/hero.webp"
-            alt="A Kenyan landlady walking through the courtyard of her apartment block at dusk, checking her phone"
+            src="/people/hero-courtyard.webp"
+            alt="A smiling Kenyan landlord couple on a bench in the sunny courtyard of their apartment block, looking at a rent payment on their phone"
             fill
             priority
             sizes="100vw"
-            className="-z-20 object-cover object-[22%_center] sm:object-[30%_center]"
+            className="-z-20 object-cover object-[18%_center] sm:object-[25%_center]"
           />
-          {/* Fade the sky side into plum so the product cards sit on a calm field. */}
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(42,15,46,0)_20%,rgba(42,15,46,.35)_60%,rgba(42,15,46,.7)_100%),linear-gradient(180deg,rgba(42,15,46,.25)_0%,rgba(42,15,46,0)_30%,rgba(42,15,46,.45)_100%)]" />
+          {/* A light, warm wash on the right so the product cards stand out while the sunlit photo stays warm. */}
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(42,15,46,0)_35%,rgba(42,15,46,.12)_65%,rgba(42,15,46,.3)_100%),linear-gradient(180deg,rgba(42,15,46,.18)_0%,rgba(42,15,46,0)_25%,rgba(42,15,46,0)_70%,rgba(42,15,46,.25)_100%)]" />
           <HeroVisual />
         </div>
       </div>
