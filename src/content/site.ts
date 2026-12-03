@@ -6,7 +6,8 @@
 export const placeholders = {
   DOMAIN: "rentife.co.ke",
   SUPPORT_PHONE: "{{SUPPORT_PHONE}}",
-  SUPPORT_EMAIL: "{{SUPPORT_EMAIL}}",
+  SUPPORT_EMAIL: "support@rentife.co.ke",
+  INFO_EMAIL: "info@rentife.co.ke",
   SUPPORT_WHATSAPP: "{{SUPPORT_WHATSAPP}}",
   ODPC_REG_NO: "{{ODPC_REG_NO}}",
   DEMO_VIDEO_URL: "{{DEMO_VIDEO_URL}}",

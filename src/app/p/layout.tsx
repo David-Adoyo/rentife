@@ -5,5 +5,13 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 /** Tenant portal shell: server-rendered, no app chrome, works without JavaScript (masterplan §10.1). */
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-dvh bg-cream-100">{children}</div>;
+  return (
+    <div className="min-h-dvh bg-cream-100">
+      {children}
+      {/* Tenants are told how their data is used (Data Protection Act); plain links, no JavaScript needed. */}
+      <footer className="mx-auto max-w-xl px-4 pb-8 pt-4 text-center text-xs text-ink-600">
+        Your landlord uses Rentife to manage rent. <a href="/legal/privacy" className="underline">Privacy notice</a> · Help: <a href="mailto:support@rentife.co.ke" className="underline">support@rentife.co.ke</a>
+      </footer>
+    </div>
+  );
 }

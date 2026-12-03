@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { safeNext, siteUrl } from "@/lib/app/safe-next";
 import type { ActionResult } from "@/components/app/ActionForm";
+import { LEGAL_VERSION } from "@/content/legal";
 
 const emailOk = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 
@@ -18,11 +19,12 @@ export async function signUp(_: ActionResult, form: FormData): Promise<ActionRes
   if (fullName.length < 2) return { error: "Please enter your name." };
   if (!emailOk(email)) return { error: "Enter a valid email address." };
   if (password.length < 12) return { error: "Use at least 12 characters for your password." };
+  if (form.get("accept_terms") !== "yes") return { error: "Please accept the Terms of Service and Data Processing Agreement to create an account." };
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName }, emailRedirectTo: `${siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
+    options: { data: { full_name: fullName, terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() }, emailRedirectTo: `${siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
   });
   if (error) return { error: error.message.includes("Password") ? "Use a stronger password: mix upper and lower case letters and numbers." : error.message };
   // Supabase deliberately gives the same answer for new and existing emails.

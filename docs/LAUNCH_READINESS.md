@@ -10,7 +10,7 @@ live site; the evidence is in `docs/test-reports/stage13/`.
 | # | Item | Why it blocks | Who |
 |---|---|---|---|
 | 1 | Turn on Supabase backups with point-in-time recovery (paid plan) | The project has no backups today. A bad deploy or mistake could lose payment records. | **You** |
-| 2 | Legal texts: Terms, Privacy notice, Data processing agreement (`{{LEGAL_TEXT}}`), retention period (`{{RETENTION_YEARS}}`) | Landlords share tenants' personal data with Rentife; the DPA must exist. Pages show placeholders. | **You + lawyer** |
+| 2 | Legal texts drafted (Terms v1.0, Privacy Notice, DPA, published 3 Dec 2026, accepted by tick-box at sign-up). Still needed: company legal name, registration number and registered address in the texts, and a review by a Kenyan advocate | The documents are complete but name `{{COMPANY_LEGAL_NAME}}`, `{{COMPANY_REG_NO}}`, `{{REGISTERED_ADDRESS}}` | **You + lawyer** |
 | 3 | ODPC registration number (`{{ODPC_REG_NO}}`) | The Data Protection Act requires registration; the footer line shows a placeholder. | **You** |
 | 4 | Messaging accounts: Africa's Talking (sender ID), WhatsApp Business, Resend domain verified | Receipts and reminders are queued but not sent by SMS/WhatsApp until these exist. | **You** |
 | 5 | A real Daraja test (Stage 6 "proof one") with your sandbox keys, then a production Paybill | Matching is proven on simulated callbacks; one real Safaricom round trip is still outstanding. | **You** (send keys) |

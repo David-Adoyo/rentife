@@ -22,6 +22,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/book-setup", 0.6),
     page("/help", 0.5),
     ...ARTICLES.map((a) => page(`/help/${a.slug}`, 0.4)),
+    page("/legal/terms", 0.3, "yearly"),
+    page("/legal/privacy", 0.3, "yearly"),
+    page("/legal/dpa", 0.3, "yearly"),
     page("/status", 0.2, "weekly"),
   ];
 }

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lightbulb } from "@phosphor-icons/react/dist/ssr";
 import { ARTICLES, article } from "@/content/help";
-import { Placeholder } from "@/components/primitives";
 import { placeholders } from "@/content/site";
 
 export const generateStaticParams = () => ARTICLES.map((a) => ({ slug: a.slug }));
@@ -36,7 +35,7 @@ export default async function HelpArticle({ params }: { params: Promise<{ slug: 
           <ul className="mt-3 space-y-2">{related.map((r) => <li key={r.slug}><Link href={`/help/${r.slug}`} className="text-plum-800 underline">{r.title}</Link></li>)}</ul>
         </aside>
       )}
-      <p className="mt-10 text-sm text-ink-600">Need more help? Email <Placeholder>{placeholders.SUPPORT_EMAIL}</Placeholder>.</p>
+      <p className="mt-10 text-sm text-ink-600">Need more help? Email <a href={`mailto:${placeholders.SUPPORT_EMAIL}`} className="font-medium text-plum-800 underline">{placeholders.SUPPORT_EMAIL}</a>.</p>
     </article>
   );
 }

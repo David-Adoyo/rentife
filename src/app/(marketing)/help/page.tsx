@@ -31,7 +31,7 @@ export default function Help() {
           </div>
         ))}
       </div>
-      <p className="mt-14 text-ink-600">Still stuck? Email <Placeholder>{placeholders.SUPPORT_EMAIL}</Placeholder> or WhatsApp <Placeholder>{placeholders.SUPPORT_WHATSAPP}</Placeholder>. You can also check the <Link href="/status" className="text-plum-800 underline">status page</Link>.</p>
+      <p className="mt-14 text-ink-600">Still stuck? Email <a href={`mailto:${placeholders.SUPPORT_EMAIL}`} className="font-medium text-plum-800 underline">{placeholders.SUPPORT_EMAIL}</a> or WhatsApp <Placeholder>{placeholders.SUPPORT_WHATSAPP}</Placeholder>. You can also check the <Link href="/status" className="text-plum-800 underline">status page</Link>.</p>
     </section>
   );
 }

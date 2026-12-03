@@ -18,8 +18,11 @@ export default async function SignUp({ searchParams }: { searchParams: Promise<{
         <Field label="Password" htmlFor="password" hint="At least 12 characters, with upper and lower case letters and a number.">
           <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required className={input} />
         </Field>
+        <label className="flex items-start gap-3 text-sm leading-relaxed text-ink-900">
+          <input type="checkbox" name="accept_terms" value="yes" required className="mt-1 h-4 w-4 shrink-0 accent-plum-800" />
+          <span>I agree to Rentife’s <Link href="/legal/terms" target="_blank" className="font-medium underline">Terms of Service</Link> and <Link href="/legal/dpa" target="_blank" className="font-medium underline">Data Processing Agreement</Link>, for myself and any organisation I set up, and I have read the <Link href="/legal/privacy" target="_blank" className="font-medium underline">Privacy Notice</Link>.</span>
+        </label>
       </ActionForm>
-      <p className="mt-5 text-xs text-ink-600">By creating an account you agree to our <Link href="/legal/terms" className="underline">Terms</Link> and <Link href="/legal/privacy" className="underline">Privacy notice</Link>.</p>
     </AuthShell>
   );
 }

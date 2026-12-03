@@ -17,7 +17,12 @@ export function Footer() {
                 <Phone size={18} aria-hidden /> <Placeholder>{placeholders.SUPPORT_PHONE}</Placeholder>
               </li>
               <li className="flex items-center gap-3">
-                <EnvelopeSimple size={18} aria-hidden /> <Placeholder>{placeholders.SUPPORT_EMAIL}</Placeholder>
+                <EnvelopeSimple size={18} aria-hidden />
+                <span>Support: <a href={`mailto:${placeholders.SUPPORT_EMAIL}`} className="font-medium text-white hover:text-pink-300">{placeholders.SUPPORT_EMAIL}</a></span>
+              </li>
+              <li className="flex items-center gap-3">
+                <EnvelopeSimple size={18} aria-hidden />
+                <span>Enquiries: <a href={`mailto:${placeholders.INFO_EMAIL}`} className="font-medium text-white hover:text-pink-300">{placeholders.INFO_EMAIL}</a></span>
               </li>
               <li className="flex items-center gap-3">
                 <ChatCircleText size={18} aria-hidden /> WhatsApp <Placeholder>{placeholders.SUPPORT_WHATSAPP}</Placeholder>
