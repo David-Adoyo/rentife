@@ -14,7 +14,8 @@ export function Footer() {
             <p className="mt-6 text-xl font-medium leading-snug">We&rsquo;re always here when you need us</p>
             <ul className="mt-6 space-y-3 text-sm text-white/80">
               <li className="flex items-center gap-3">
-                <Phone size={18} aria-hidden /> <Placeholder>{placeholders.SUPPORT_PHONE}</Placeholder>
+                <Phone size={18} aria-hidden />
+                <span>Call: <a href={`tel:${placeholders.SUPPORT_PHONE_TEL}`} className="font-medium text-white hover:text-pink-300">{placeholders.SUPPORT_PHONE}</a></span>
               </li>
               <li className="flex items-center gap-3">
                 <EnvelopeSimple size={18} aria-hidden />
@@ -25,7 +26,8 @@ export function Footer() {
                 <span>Enquiries: <a href={`mailto:${placeholders.INFO_EMAIL}`} className="font-medium text-white hover:text-pink-300">{placeholders.INFO_EMAIL}</a></span>
               </li>
               <li className="flex items-center gap-3">
-                <ChatCircleText size={18} aria-hidden /> WhatsApp <Placeholder>{placeholders.SUPPORT_WHATSAPP}</Placeholder>
+                <ChatCircleText size={18} aria-hidden />
+                <span>WhatsApp: <a href={placeholders.SUPPORT_WHATSAPP_LINK} target="_blank" rel="noopener" className="font-medium text-white hover:text-pink-300">{placeholders.SUPPORT_WHATSAPP}</a></span>
               </li>
             </ul>
           </div>

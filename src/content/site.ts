@@ -5,10 +5,12 @@
  */
 export const placeholders = {
   DOMAIN: "rentife.co.ke",
-  SUPPORT_PHONE: "{{SUPPORT_PHONE}}",
+  SUPPORT_PHONE: "+254 706 277 598",
+  SUPPORT_PHONE_TEL: "+254706277598",
   SUPPORT_EMAIL: "support@rentife.co.ke",
   INFO_EMAIL: "info@rentife.co.ke",
-  SUPPORT_WHATSAPP: "{{SUPPORT_WHATSAPP}}",
+  SUPPORT_WHATSAPP: "+254 706 277 598",
+  SUPPORT_WHATSAPP_LINK: "https://wa.me/254706277598",
   ODPC_REG_NO: "{{ODPC_REG_NO}}",
   DEMO_VIDEO_URL: "{{DEMO_VIDEO_URL}}",
   BOOKING_URL: "{{BOOKING_URL}}",

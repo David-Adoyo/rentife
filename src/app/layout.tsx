@@ -45,6 +45,9 @@ const jsonLd = [
     name: "Rentife",
     url: SITE,
     logo: `${SITE}/icon-512.png`,
+    email: "info@rentife.co.ke",
+    telephone: "+254706277598",
+    contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email: "support@rentife.co.ke", telephone: "+254706277598", areaServed: "KE", availableLanguage: ["English", "Swahili"] }],
     areaServed: { "@type": "Country", name: "Kenya" },
   },
   {

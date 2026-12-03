@@ -3,7 +3,6 @@ import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { ARTICLES, GROUPS } from "@/content/help";
-import { Placeholder } from "@/components/primitives";
 import { placeholders } from "@/content/site";
 
 export const metadata: Metadata = pageMeta({ title: "Help Centre", description: "How to set up Rentife, connect your M-Pesa Paybill or Till, match payments, send reminders and use the Android app.", path: "/help", absolute: false });
@@ -31,7 +30,7 @@ export default function Help() {
           </div>
         ))}
       </div>
-      <p className="mt-14 text-ink-600">Still stuck? Email <a href={`mailto:${placeholders.SUPPORT_EMAIL}`} className="font-medium text-plum-800 underline">{placeholders.SUPPORT_EMAIL}</a> or WhatsApp <Placeholder>{placeholders.SUPPORT_WHATSAPP}</Placeholder>. You can also check the <Link href="/status" className="text-plum-800 underline">status page</Link>.</p>
+      <p className="mt-14 text-ink-600">Still stuck? Email <a href={`mailto:${placeholders.SUPPORT_EMAIL}`} className="font-medium text-plum-800 underline">{placeholders.SUPPORT_EMAIL}</a> or WhatsApp <a href={placeholders.SUPPORT_WHATSAPP_LINK} target="_blank" rel="noopener" className="font-medium text-plum-800 underline">{placeholders.SUPPORT_WHATSAPP}</a>. You can also check the <Link href="/status" className="text-plum-800 underline">status page</Link>.</p>
     </section>
   );
 }

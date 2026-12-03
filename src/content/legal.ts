@@ -155,7 +155,7 @@ export const DOCS: LegalDoc[] = [
         ] },
       ] },
       { h: "20. Contact", blocks: [
-        { p: "Support and notices: support@rentife.co.ke. General enquiries: info@rentife.co.ke." },
+        { p: "Support and notices: support@rentife.co.ke. General enquiries: info@rentife.co.ke. Phone and WhatsApp: +254 706 277 598." },
       ] },
     ],
   },
@@ -175,7 +175,7 @@ export const DOCS: LegalDoc[] = [
     sections: [
       { h: "1. Who we are", blocks: [
         { p: `This notice is published by ${WHO}. Rentife is registered with the Office of the Data Protection Commissioner (ODPC) under registration number {{ODPC_REG_NO}}.` },
-        { p: "For any privacy question or request, email support@rentife.co.ke (subject “Privacy”). For general enquiries, email info@rentife.co.ke." },
+        { p: "For any privacy question or request, email support@rentife.co.ke (subject “Privacy”). For general enquiries, email info@rentife.co.ke. You can also call or WhatsApp us on +254 706 277 598." },
       ] },
       { h: "2. Our two roles", blocks: [
         { ul: [
