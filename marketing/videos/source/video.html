@@ -1,0 +1,343 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "DM Sans"; src: url("file:///home/user/rentife/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 1000; }
+:root { --plum950:#1e0a21; --plum900:#2a0f2e; --plum800:#4a2052; --plum700:#5e1957; --pink:#e94098; --pink300:#f49ac6; --cream:#f5f1f0; --ink:#1a1219; --paid:#1f7a4d; --amber:#c98a1e; --red:#ff5a4f; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--plum950); font-family: "DM Sans", sans-serif; color: #fff; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--plum950); }
+.scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+.abs { position: absolute; }
+.big { font-weight: 700; letter-spacing: -0.035em; line-height: 0.98; }
+.photo { position: absolute; inset: 0; background-size: cover; background-position: center; will-change: transform; }
+.shade { position: absolute; inset: 0; }
+.phone { position: absolute; width: 640px; height: 1300px; border-radius: 86px; background: #0d0710; border: 14px solid #2b2030; box-shadow: 0 40px 120px rgba(0,0,0,.55); overflow: hidden; }
+.notch { position: absolute; top: 18px; left: 50%; width: 180px; height: 34px; margin-left: -90px; background: #000; border-radius: 20px; z-index: 5; }
+.sms { position: absolute; left: 22px; right: 22px; border-radius: 30px; background: rgba(255,255,255,.94); color: var(--ink); padding: 20px 24px; font-size: 25px; line-height: 1.32; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.sms b { display: flex; justify-content: space-between; font-size: 22px; color: #5a4b57; margin-bottom: 6px; font-weight: 600; }
+.bubble { position: absolute; padding: 26px 34px; border-radius: 34px; font-size: 44px; font-weight: 600; line-height: 1.18; box-shadow: 0 16px 40px rgba(0,0,0,.35); max-width: 820px; }
+.tile { position: absolute; width: 150px; height: 108px; border-radius: 22px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 700; font-size: 27px; letter-spacing: -0.01em; }
+.tile small { font-size: 20px; font-weight: 600; opacity: .9; margin-top: 4px; }
+.chip { position: absolute; padding: 10px 18px; border-radius: 99px; background: #fff; color: var(--plum800); font-weight: 700; font-size: 24px; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+.card { position: absolute; background: #fff; color: var(--ink); border-radius: 44px; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+.pill { display: inline-block; padding: 8px 18px; border-radius: 99px; font-size: 24px; font-weight: 700; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.flash { position: absolute; inset: 0; background: #fff; pointer-events: none; opacity: 0; z-index: 50; }
+.grain { position: absolute; inset: 0; pointer-events: none; z-index: 49; opacity: .06; background-image: radial-gradient(rgba(255,255,255,.6) 1px, transparent 1px); background-size: 3px 3px; }
+.progress { position: absolute; left: 60px; right: 60px; top: 70px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); z-index: 48; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--pink); }
+</style></head>
+<body><div id="stage"><div class="flash" id="flash"></div><div class="grain"></div></div>
+<script>
+const V = new URLSearchParams(location.search).get("v") || "1";
+const stage = document.getElementById("stage");
+const IMG = (n) => `url("file:///home/user/rentife/public/people/${n}.webp")`;
+const WORD = "file:///home/user/rentife/public/brand/rentife-wordmark-white.png";
+const MARK = "file:///home/user/rentife/public/brand/rentife-mark-white.png";
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (p) => 1 - Math.pow(1 - p, 3);
+const eio = (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const back = (p) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const el = (parent, cls, html = "", style = "") => { const d = document.createElement("div"); if (cls) d.className = cls; d.innerHTML = html; if (style) d.style.cssText = style; parent.appendChild(d); return d; };
+const set = (e, o) => { for (const k in o) e.style[k] = o[k]; };
+// Pop-in: scale from 0.6 with overshoot + fade, starting at time a.
+const pop = (e, t, a, d = .35, extra = "") => { const p = seg(t, a, a + d); set(e, { opacity: p > 0 ? Math.min(1, p * 3) : 0, transform: `${extra} scale(${p > 0 ? .55 + .45 * back(p) : .55})` }); };
+// Slam: big-to-normal scale for kinetic words.
+const slam = (e, t, a, d = .22) => { const p = seg(t, a, a + d); set(e, { opacity: p > 0 ? 1 : 0, transform: `scale(${p > 0 ? 1 + 1.2 * (1 - eo(p)) : 2.2})`, filter: `blur(${(1 - p) * 10}px)` }); };
+const slideUp = (e, t, a, d = .4, dist = 80) => { const p = eo(seg(t, a, a + d)); set(e, { opacity: p, transform: `translateY(${(1 - p) * dist}px)` }); };
+const kenburns = (e, t, dur, s0 = 1.05, s1 = 1.18, x = 0, y = 0) => { const p = clamp(t / dur); set(e, { transform: `scale(${s0 + (s1 - s0) * p}) translate(${x * p}px, ${y * p}px)` }); };
+const fmt = (n) => Math.round(n).toLocaleString("en-KE");
+const scenes = [];
+const scene = (a, b, build, update) => { const root = el(stage, "scene"); const s = { a, b, root, ctx: build(root) }; s.update = (t) => update(t, s.ctx, root); scenes.push(s); return s; };
+const flashes = [];
+const prog = el(stage, "progress", "<i></i>");
+
+/* ═══════════════════════════════ VIDEO 1 — LANDLORDS ═══════════════════════════════ */
+if (V === "1") {
+  window.DURATION = 27;
+  flashes.push(7.0, 15.6, 23.2);
+  // S1 · Hook: the 1st of the month, a phone drowning in M-Pesa messages
+  scene(0, 4.0, (r) => {
+    r.style.background = "radial-gradient(120% 80% at 50% 60%, #4a2052 0%, #1e0a21 70%)";
+    const phone = el(r, "phone", "", "left:220px; top:470px;");
+    el(phone, "notch");
+    const lock = el(phone, "abs", `<div style="font-size:150px;font-weight:600;letter-spacing:-.04em;text-align:center">08:00</div><div style="text-align:center;font-size:30px;opacity:.85">Monday, 1 December</div>`, "left:0;right:0;top:110px;");
+    const names = ["JOHN KAMAU", "MARY WANJIRU", "PETER OTIENO", "GRACE ACHIENG", "DAVID MUTUA", "FAITH CHEBET", "BRIAN OCHIENG", "JANE NJERI", "KEVIN KIPRONO", "LUCY AKINYI", "SAMUEL MWANGI", "ESTHER WAMBUI", "JAMES ODHIAMBO", "AGNES MUENI"];
+    const accts = ["sun a3", "rent", "A7", "Sunrise", "b2 rent", "-", "rent dec", "A10?", "SUN-B4", "mama brian", "c1", "rent", "A3", "dec"];
+    const amts = ["15,000.00", "12,500.00", "15,000.00", "7,500.00", "18,000.00", "15,000.00", "9,000.00", "15,000.00", "12,500.00", "4,000.00", "15,000.00", "18,000.00", "6,000.00", "15,000.00"];
+    const codes = ["QLK3H7XB2P", "QLK4J8YC3Q", "QLK5K9ZD4R", "QLK6L1AE5S", "QLK7M2BF6T", "QLK8N3CG7U", "QLK9P4DH8V", "QLKAQ5EJ9W", "QLKBR6FK1X", "QLKCS7GL2Y", "QLKDT8HM3Z", "QLKEU9JN4A", "QLKFV1KP5B", "QLKGW2LQ6C"];
+    const sms = names.map((n, i) => el(phone, "sms", `<b><span>M-PESA</span><span>now</span></b>${codes[i]} Confirmed. Ksh${amts[i]} received from ${n} 07${10 + i}***${300 + i * 7}. Account: <strong>${accts[i]}</strong>`, "top:0;opacity:0"));
+    const l1 = el(r, "abs big", "1st of the month.", "left:70px;right:70px;top:150px;font-size:96px;text-align:center;opacity:0");
+    const l2 = el(r, "abs big", `<span style="color:var(--pink300)">61 tenants.</span>`, "left:70px;right:70px;top:270px;font-size:112px;text-align:center;opacity:0");
+    const l3 = el(r, "abs big", `61 M-Pesa messages.`, "left:40px;right:40px;top:1640px;font-size:88px;text-align:center;opacity:0;text-shadow:0 10px 40px rgba(0,0,0,.6)");
+    return { phone, lock, sms, l1, l2, l3 };
+  }, (t, c) => {
+    slam(c.l1, t, .15); slam(c.l2, t, 1.25); slam(c.l3, t, 2.25);
+    const shake = t > .5 ? Math.sin(t * 90) * 5 * (0.4 + 0.6 * Math.abs(Math.sin(t * 7))) : 0;
+    set(c.phone, { transformOrigin: "50% 0", transform: `translateX(${shake}px) rotate(${shake * .08}deg) scale(.8)` });
+    c.lock.style.opacity = 1 - seg(t, .6, 1.1) * .65;
+    c.sms.forEach((s, i) => {
+      const a = .55 + i * .24; const p = eo(seg(t, a, a + .18));
+      // newest on top; each new message pushes the stack down by its height
+      const idx = Math.max(0, Math.floor((t - .55) / .24) - i);
+      set(s, { opacity: p, top: `${70 + (1 - p) * -60 + idx * 158}px`, transform: `scale(${.96 + .04 * p})`, zIndex: 100 + i, filter: idx > 4 ? `blur(${Math.min(6, idx - 4)}px)` : "none" });
+    });
+  });
+  // S2 · The mess: who paid?
+  scene(4.0, 7.0, (r) => {
+    r.style.background = "#1e0a21";
+    const bubbles = [
+      ["I paid from my wife's phone", "#fff", "#1a1219", 60, 330, -4],
+      ["Account: rent", "#fff", "#1a1219", 520, 560, 5],
+      ["Ksh 7,500 now, the rest next week", "#f1e6ef", "#4a2052", 40, 790, 3],
+      ["Who is \"MAMA BRIAN\"??", "#fff", "#1a1219", 330, 1020, -6],
+      ["Sent to the old Till", "#f1e6ef", "#4a2052", 80, 1250, 4],
+      ["A10? or A1?", "#fff", "#1a1219", 560, 1450, -3],
+    ].map(([txt, bg, fg, x, y, rot]) => el(r, "bubble", txt, `left:${x}px;top:${y}px;background:${bg};color:${fg};opacity:0;--r:${rot}deg`));
+    const q1 = el(r, "abs big", "Who paid?", "left:0;right:0;top:120px;text-align:center;font-size:150px;opacity:0");
+    const q2 = el(r, "abs big", `<span style="color:var(--red)">Who didn't?</span>`, "left:0;right:0;top:1660px;text-align:center;font-size:150px;opacity:0");
+    return { bubbles, q1, q2 };
+  }, (t, c) => {
+    slam(c.q1, t, .05); slam(c.q2, t, 1.6);
+    c.bubbles.forEach((b, i) => pop(b, t, .25 + i * .28, .3, `rotate(${b.style.getPropertyValue("--r")})`));
+    const jitter = t > 2.4 ? Math.sin(t * 120) * 6 : 0;
+    c.bubbles.forEach((b) => (b.style.marginLeft = `${jitter}px`));
+  });
+  // S3 · Logo slam
+  scene(7.0, 8.4, (r) => {
+    r.style.background = "radial-gradient(90% 60% at 50% 50%, #7a2a70 0%, #2a0f2e 70%)";
+    const logo = el(r, "abs", `<img src="${WORD}" style="width:720px;display:block">`, "left:180px;top:780px;");
+    const tag = el(r, "abs big", "Rent that collects itself.", "left:0;right:0;top:1030px;text-align:center;font-size:68px;opacity:0;color:var(--pink300)");
+    return { logo, tag };
+  }, (t, c) => {
+    const p = seg(t, 0, .35);
+    set(c.logo, { transform: `scale(${1 + 1.6 * (1 - back(p))})`, opacity: Math.min(1, p * 4) });
+    slideUp(c.tag, t, .45, .35);
+  });
+  // S4 · The product: every payment matched to its unit
+  scene(8.4, 15.6, (r) => {
+    r.style.background = "linear-gradient(180deg, #2a0f2e 0%, #1e0a21 100%)";
+    const head = el(r, "abs big", "Every payment,<br><span style='color:var(--pink300)'>matched to the right unit.</span>", "left:70px;right:70px;top:150px;font-size:76px;opacity:0");
+    const tiles = []; const labels = [];
+    for (let i = 0; i < 30; i++) {
+      const col = i % 6, row = Math.floor(i / 6);
+      const code = `SUN-${"ABCDE"[row]}${col + 1}`;
+      const tl = el(r, "tile", `${code}<small>Waiting</small>`, `left:${66 + col * 162}px;top:${520 + row * 124}px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);border:2px solid rgba(255,255,255,.12)`);
+      tiles.push(tl);
+    }
+    const review = new Set([7, 18, 26]);
+    const order = [...Array(30).keys()].sort((a, b) => ((a * 7) % 30) - ((b * 7) % 30));
+    const chips = order.map((i) => el(r, "chip", `KSh ${["15,000", "12,500", "18,000", "9,000"][i % 4]}`, "left:0;top:0;opacity:0"));
+    const card = el(r, "card", `
+      <div class="row" style="padding:40px 46px 8px"><div style="font-size:30px;color:#6b5c68">Sunrise Court · December</div><span class="pill" style="background:#e3f1ea;color:#1f7a4d">Live</span></div>
+      <div class="row" style="padding:10px 46px 40px;align-items:center;gap:30px">
+        <svg width="250" height="250" viewBox="0 0 250 250"><circle cx="125" cy="125" r="104" fill="none" stroke="#f1e6ef" stroke-width="26"/><circle id="ring" cx="125" cy="125" r="104" fill="none" stroke="#e94098" stroke-width="26" stroke-linecap="round" stroke-dasharray="653.5" stroke-dashoffset="653.5" transform="rotate(-90 125 125)"/><text id="pct" x="125" y="138" text-anchor="middle" font-size="58" font-weight="700" fill="#1a1219" font-family="DM Sans">0%</text></svg>
+        <div style="flex:1"><div style="font-size:28px;color:#6b5c68">Collected</div><div id="kes" style="font-size:66px;font-weight:700;letter-spacing:-.03em">KSh 0</div>
+        <div style="font-size:28px;color:#6b5c68;margin-top:14px">Matched automatically</div><div id="cnt" style="font-size:44px;font-weight:700">0 of 30</div></div>
+      </div>`, "left:66px;right:66px;top:1170px;opacity:0");
+    const toast = el(r, "card", `<div style="padding:30px 38px;font-size:30px;line-height:1.35"><div style="display:flex;justify-content:space-between;color:#6b5c68;font-size:24px"><span>Rentife receipt</span><span>RCT-2026-000456</span></div><div style="font-size:52px;font-weight:700;margin-top:6px">KSh 15,000</div><div style="color:#1f7a4d;font-weight:700">Sent to the tenant by SMS</div></div>`, "left:120px;right:120px;top:1660px;opacity:0;border-radius:36px");
+    return { head, tiles, review, order, chips, card, toast, ring: card.querySelector("#ring"), pct: card.querySelector("#pct"), kes: card.querySelector("#kes"), cnt: card.querySelector("#cnt") };
+  }, (t, c) => {
+    slideUp(c.head, t, .05, .4);
+    pop(c.card, t, .5, .4);
+    let paid = 0, matched = 0;
+    c.order.forEach((i, k) => {
+      const a = .9 + k * .16, land = a + .32;
+      const tile = c.tiles[i], chip = c.chips[k];
+      const tx = parseFloat(tile.style.left) + 10, ty = parseFloat(tile.style.top) + 30;
+      const p = eio(seg(t, a, land));
+      set(chip, { opacity: t >= a && t < land ? 1 : 0, left: `${470 + (tx - 470) * p}px`, top: `${380 + (ty - 380) * p}px`, transform: `scale(${1 - .3 * p})` });
+      if (t >= land) {
+        const rv = c.review.has(i);
+        const q = seg(t, land, land + .2);
+        set(tile, { background: rv ? "#c98a1e" : "#1f7a4d", color: "#fff", border: "2px solid transparent", transform: `scale(${1 + .18 * Math.sin(q * Math.PI)})` });
+        tile.querySelector("small").textContent = rv ? "Check" : "Paid";
+        paid += [15000, 12500, 18000, 9000][i % 4]; if (!rv) matched++;
+      }
+    });
+    const frac = matched / 30;
+    c.ring.setAttribute("stroke-dashoffset", 653.5 * (1 - frac));
+    c.pct.textContent = `${Math.round(frac * 100)}%`;
+    c.kes.textContent = `KSh ${fmt(paid)}`;
+    c.cnt.textContent = `${matched} of 30`;
+    pop(c.toast, t, 6.0, .35);
+  });
+  // S5 · Three benefits over a landlord photo
+  scene(15.6, 19.6, (r) => {
+    const ph = el(r, "photo", "", `background-image:${IMG("tile-landlord")};background-position:50% 20%`);
+    el(r, "shade", "", "background:linear-gradient(180deg, rgba(30,10,33,.2) 0%, rgba(30,10,33,.55) 45%, rgba(30,10,33,.95) 100%)");
+    const lines = ["Matched automatically.", "Receipts in seconds.", "Reminders that stop<br>the moment they pay."].map((x, i) => el(r, "abs big", `<span style="color:var(--pink)">✓</span> ${x}`, `left:70px;right:70px;top:${1080 + i * 230}px;font-size:76px;opacity:0`));
+    return { ph, lines };
+  }, (t, c) => { kenburns(c.ph, t, 4, 1.06, 1.2, 0, -30); c.lines.forEach((l, i) => slam(l, t, .15 + i * .9)); });
+  // S6 · Trust: your money, your Paybill
+  scene(19.6, 23.2, (r) => {
+    const ph = el(r, "photo", "", `background-image:${IMG("hero-courtyard")};background-position:22% 50%`);
+    el(r, "shade", "", "background:linear-gradient(180deg, rgba(30,10,33,.85) 0%, rgba(30,10,33,.25) 40%, rgba(30,10,33,.25) 60%, rgba(30,10,33,.9) 100%)");
+    const a = el(r, "abs big", "Rent goes straight to<br><span style='color:var(--pink300)'>YOUR Paybill.</span>", "left:70px;right:70px;top:170px;font-size:92px;opacity:0");
+    const b = el(r, "abs big", "Rentife never<br>holds your money.", "left:70px;right:70px;top:1500px;font-size:84px;opacity:0");
+    return { ph, a, b };
+  }, (t, c) => { kenburns(c.ph, t, 3.6, 1.15, 1.03); slam(c.a, t, .1); slam(c.b, t, 1.5); });
+  // S7 · Call to action
+  scene(23.2, 27, (r) => {
+    r.style.background = "radial-gradient(100% 70% at 50% 40%, #5e1957 0%, #1e0a21 75%)";
+    const mark = el(r, "abs", `<img src="${MARK}" style="width:200px;display:block">`, "left:440px;top:330px;opacity:0");
+    const word = el(r, "abs", `<img src="${WORD}" style="width:560px;display:block">`, "left:260px;top:590px;opacity:0");
+    const offer = el(r, "abs big", "Free until your first<br>payment is matched.", "left:60px;right:60px;top:860px;text-align:center;font-size:82px;opacity:0");
+    const url = el(r, "abs", `<div style="display:inline-block;padding:34px 64px;border-radius:99px;background:#e94098;font-size:72px;font-weight:700;letter-spacing:-.02em;box-shadow:0 20px 60px rgba(233,64,152,.45)">rentife.co.ke</div>`, "left:0;right:0;top:1180px;text-align:center;opacity:0");
+    const small = el(r, "abs", "Book a free setup · Live in under an hour", "left:0;right:0;top:1380px;text-align:center;font-size:40px;font-weight:500;opacity:0;color:rgba(255,255,255,.85)");
+    return { mark, word, offer, url, small };
+  }, (t, c) => {
+    pop(c.mark, t, .05, .4); slideUp(c.word, t, .3, .4); slam(c.offer, t, .75);
+    const p = seg(t, 1.3, 1.65); set(c.url, { opacity: p, transform: `scale(${.6 + .4 * back(p)}) scale(${1 + .03 * Math.sin(Math.max(0, t - 1.7) * 6)})` });
+    slideUp(c.small, t, 1.9, .4, 40);
+  });
+}
+
+/* ═══════════════════════════════ VIDEO 2 — DIASPORA OWNERS ═══════════════════════════════ */
+if (V === "2") {
+  window.DURATION = 27;
+  flashes.push(8.0, 17.4, 23.4);
+  // S1 · Hook: London morning, Nairobi rent
+  scene(0, 4.0, (r) => {
+    const top = el(r, "abs", "", "left:0;right:0;top:0;height:960px;overflow:hidden");
+    const ph1 = el(top, "photo", "", `background-image:${IMG("tile-diaspora")};background-position:50% 25%`);
+    const bot = el(r, "abs", "", "left:0;right:0;top:960px;height:960px;overflow:hidden");
+    const ph2 = el(bot, "photo", "", `background-image:${IMG("property-kilimani")};background-position:50% 50%`);
+    el(r, "shade", "", "background:linear-gradient(180deg, rgba(30,10,33,.15) 0%, rgba(30,10,33,.65) 45%, rgba(30,10,33,.65) 55%, rgba(30,10,33,.2) 100%)");
+    const c1 = el(r, "abs", `<span class="pill" style="background:#fff;color:#4a2052;font-size:38px;padding:14px 28px">London · 7:02 am</span>`, "left:60px;top:130px;opacity:0");
+    const c2 = el(r, "abs", `<span class="pill" style="background:#e94098;color:#fff;font-size:38px;padding:14px 28px">Nairobi · 10:02 am</span>`, "right:60px;top:1740px;opacity:0");
+    const l1 = el(r, "abs big", "Your rent is in Nairobi.", "left:40px;right:40px;top:810px;text-align:center;font-size:88px;opacity:0;text-shadow:0 8px 40px rgba(0,0,0,.6)");
+    const l2 = el(r, "abs big", `<span style="color:var(--pink300)">You're not.</span>`, "left:40px;right:40px;top:940px;text-align:center;font-size:120px;opacity:0;text-shadow:0 8px 40px rgba(0,0,0,.6)");
+    return { top, bot, ph1, ph2, c1, c2, l1, l2 };
+  }, (t, c) => {
+    const p = eo(seg(t, 0, .45));
+    set(c.top, { transform: `translateY(${(1 - p) * -960}px)` }); set(c.bot, { transform: `translateY(${(1 - p) * 960}px)` });
+    kenburns(c.ph1, t, 4, 1.05, 1.16); kenburns(c.ph2, t, 4, 1.16, 1.05);
+    slideUp(c.c1, t, .45, .3, -40); slideUp(c.c2, t, .6, .3, 40);
+    slam(c.l1, t, .9); slam(c.l2, t, 2.1);
+  });
+  // S2 · The pain: waiting on vague messages
+  scene(4.0, 8.0, (r) => {
+    r.style.background = "#1e0a21";
+    const head = el(r, "abs big", "Still waiting for<br><span style='color:var(--pink300)'>screenshots?</span>", "left:70px;right:70px;top:150px;font-size:104px;opacity:0");
+    const msgs = [
+      ["Caretaker", "Boss, 4 tenants haven't paid yet", 60, 560],
+      ["Caretaker", "I'll send the list later", 60, 790],
+      ["Caretaker", "Need 18k for the water pump. Urgent", 60, 990],
+      ["Caretaker", "Sorry, network was down yesterday", 60, 1220],
+    ].map(([who, txt, x, y]) => el(r, "bubble", `<div style="font-size:26px;color:#7a6b77;font-weight:600;margin-bottom:6px">${who}</div>${txt}`, `left:${x}px;top:${y}px;background:#fff;color:#1a1219;opacity:0;border-bottom-left-radius:8px`));
+    const typing = el(r, "bubble", `<span class="d">•</span> <span class="d">•</span> <span class="d">•</span>`, "left:60px;top:1450px;background:#fff;color:#9a8e97;opacity:0;font-size:60px;padding:12px 40px");
+    const you = el(r, "bubble", "Did the rent come in?", "right:60px;top:1620px;background:#e94098;color:#fff;opacity:0;border-bottom-right-radius:8px");
+    return { head, msgs, typing, you };
+  }, (t, c) => {
+    slideUp(c.head, t, .05, .35);
+    c.msgs.forEach((m, i) => pop(m, t, .45 + i * .5, .3));
+    pop(c.typing, t, 2.5, .25); c.typing.querySelectorAll(".d").forEach((d, i) => (d.style.opacity = .3 + .7 * Math.max(0, Math.sin(t * 8 - i))));
+    pop(c.you, t, 3.0, .3);
+  });
+  // S3 · Logo slam
+  scene(8.0, 9.4, (r) => {
+    r.style.background = "radial-gradient(90% 60% at 50% 50%, #7a2a70 0%, #2a0f2e 70%)";
+    const logo = el(r, "abs", `<img src="${WORD}" style="width:720px;display:block">`, "left:180px;top:780px;");
+    const tag = el(r, "abs big", "See every shilling. From anywhere.", "left:40px;right:40px;top:1030px;text-align:center;font-size:62px;opacity:0;color:var(--pink300)");
+    return { logo, tag };
+  }, (t, c) => { const p = seg(t, 0, .35); set(c.logo, { transform: `scale(${1 + 1.6 * (1 - back(p))})`, opacity: Math.min(1, p * 4) }); slideUp(c.tag, t, .45, .35); });
+  // S4 · Owner's phone: payments arriving live, then an approval
+  scene(9.4, 17.4, (r) => {
+    r.style.background = "linear-gradient(180deg, #2a0f2e 0%, #1e0a21 100%)";
+    const head = el(r, "abs big", "Watch rent arrive.<br><span style='color:var(--pink300)'>Live.</span>", "left:70px;right:70px;top:120px;font-size:92px;opacity:0");
+    const phone = el(r, "phone", "", "left:200px;top:430px;width:680px;height:1400px;background:#f5f1f0;opacity:0");
+    el(phone, "notch");
+    const scr = el(phone, "abs", `
+      <div style="padding:90px 40px 0;color:#1a1219">
+        <div style="font-size:26px;color:#6b5c68;font-weight:600;letter-spacing:.08em;text-transform:uppercase">Kilimani Apartments</div>
+        <div style="font-size:52px;font-weight:700;letter-spacing:-.03em;margin-top:6px">Good morning, James</div>
+        <div style="background:#fff;border-radius:34px;padding:28px 30px;margin-top:26px;box-shadow:0 8px 24px rgba(74,32,82,.08)">
+          <div style="font-size:26px;color:#6b5c68">Collected in December</div>
+          <div id="col" style="font-size:72px;font-weight:700;letter-spacing:-.03em;color:#1f7a4d">KSh 0</div>
+          <div style="height:16px;border-radius:8px;background:#f1e6ef;margin-top:12px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:#e94098;border-radius:8px"></div></div>
+        </div>
+        <div style="font-size:28px;font-weight:700;margin:30px 4px 12px">Latest payments</div>
+        <div id="feed"></div>
+      </div>`, "inset:0");
+    const pays = [["Wanjiru K.", "A3", 15000], ["Otieno G.", "A2", 18000], ["Achieng N.", "B1", 15000], ["Kiprono K.", "B4", 22000], ["Muthoni W.", "C2", 18000]];
+    const feed = scr.querySelector("#feed");
+    const rows = pays.map(([n, u, a]) => el(feed, "", `<div class="row" style="background:#fff;border-radius:26px;padding:20px 26px;margin-bottom:12px;box-shadow:0 6px 16px rgba(74,32,82,.06)"><div><div style="font-size:30px;font-weight:700">KSh ${fmt(a)}</div><div style="font-size:24px;color:#6b5c68">${n} · ${u} · M-Pesa</div></div><span class="pill" style="background:#e3f1ea;color:#1f7a4d">Receipted</span></div>`, "opacity:0;height:0;overflow:hidden"));
+    const approve = el(r, "card", `
+      <div style="padding:36px 40px 30px">
+        <div style="font-size:26px;color:#6b5c68;font-weight:600">Repair needs your approval</div>
+        <div style="font-size:44px;font-weight:700;margin-top:8px;letter-spacing:-.02em">Water pump · KSh 18,500</div>
+        <div style="font-size:26px;color:#6b5c68;margin-top:6px">Quote and photo from your caretaker</div>
+        <div style="display:flex;gap:16px;margin-top:24px"><div id="ap" style="flex:1;text-align:center;padding:22px;border-radius:99px;background:#4a2052;color:#fff;font-size:34px;font-weight:700">Approve</div><div style="flex:1;text-align:center;padding:22px;border-radius:99px;border:3px solid #4a2052;color:#4a2052;font-size:34px;font-weight:700">Decline</div></div>
+      </div>`, "left:100px;right:100px;top:1270px;opacity:0");
+    const finger = el(r, "abs", "", "width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.55);border:4px solid #fff;left:330px;top:1560px;opacity:0");
+    return { head, phone, rows, pays, approve, finger, col: scr.querySelector("#col"), bar: scr.querySelector("#bar"), ap: approve.querySelector("#ap") };
+  }, (t, c) => {
+    slideUp(c.head, t, .05, .35);
+    pop(c.phone, t, .3, .45);
+    let sum = 0;
+    c.rows.forEach((row, i) => {
+      const a = 1.0 + i * .55; const p = eo(seg(t, a, a + .3));
+      set(row, { opacity: p, height: `${p * 120}px` });
+      if (t >= a) sum += c.pays[i][2];
+    });
+    // newest first: reverse visual order by flex
+    c.rows[0].parentElement.style.display = "flex"; c.rows[0].parentElement.style.flexDirection = "column-reverse";
+    c.col.textContent = `KSh ${fmt(sum)}`; c.bar.style.width = `${(sum / 110000) * 100}%`;
+    pop(c.approve, t, 4.4, .4);
+    const f = seg(t, 5.6, 6.0); set(c.finger, { opacity: t > 5.4 && t < 6.6 ? 1 : 0, transform: `scale(${1 - .25 * Math.sin(f * Math.PI)})` });
+    if (t > 5.85) { c.ap.textContent = "Approved ✓"; c.ap.style.background = "#1f7a4d"; }
+  });
+  // S5 · The statement
+  scene(17.4, 21.2, (r) => {
+    r.style.background = "radial-gradient(100% 70% at 50% 40%, #4a2052 0%, #1e0a21 75%)";
+    const head = el(r, "abs big", "A statement you<br>can trust. <span style='color:var(--pink300)'>Every month.</span>", "left:70px;right:70px;top:150px;font-size:88px;opacity:0");
+    const doc = el(r, "card", `
+      <div style="padding:50px 56px;font-size:32px">
+        <div class="row"><div style="font-weight:700;font-size:40px;color:#4a2052">Owner statement</div><div style="color:#6b5c68">December</div></div>
+        <div style="color:#6b5c68;margin-top:6px">Kilimani Apartments · 12 units</div>
+        <div style="height:2px;background:#eee;margin:30px 0"></div>
+        ${[["Rent received", "KSh 213,000"], ["Agent commission", "− KSh 17,040"], ["Water pump (approved)", "− KSh 18,500"]].map(([a, b], i) => `<div class="row li" style="padding:14px 0;opacity:0" data-i="${i}"><span>${a}</span><b>${b}</b></div>`).join("")}
+        <div style="height:2px;background:#eee;margin:22px 0"></div>
+        <div class="row li" data-i="3" style="opacity:0"><span style="font-weight:700">Sent to you</span><b style="font-size:52px;color:#1f7a4d">KSh 177,460</b></div>
+      </div>`, "left:80px;right:80px;top:640px;opacity:0;transform-origin:50% 0");
+    return { head, doc, lis: [...doc.querySelectorAll(".li")] };
+  }, (t, c) => {
+    slideUp(c.head, t, .05, .35);
+    const p = seg(t, .3, .75); set(c.doc, { opacity: p, transform: `perspective(1600px) rotateX(${(1 - eo(p)) * 40}deg) translateY(${(1 - eo(p)) * 160}px)` });
+    c.lis.forEach((li, i) => slideUp(li, t, .9 + i * .45, .3, 30));
+  });
+  // S6 · From anywhere
+  scene(21.2, 23.4, (r) => {
+    r.style.background = "#1e0a21";
+    const cities = ["London.", "Dubai.", "Dallas.", "Toronto.", "Nairobi."].map((x, i) => el(r, "abs big", x, `left:0;right:0;top:${520 + i * 190}px;text-align:center;font-size:130px;opacity:0;${i === 4 ? "color:var(--pink)" : ""}`));
+    const tag = el(r, "abs big", "Your property, in your pocket.", "left:40px;right:40px;top:1560px;text-align:center;font-size:62px;opacity:0;color:rgba(255,255,255,.85)");
+    return { cities, tag };
+  }, (t, c) => { c.cities.forEach((x, i) => slam(x, t, .05 + i * .28, .18)); slideUp(c.tag, t, 1.6, .35); });
+  // S7 · Call to action
+  scene(23.4, 27, (r) => {
+    const ph = el(r, "photo", "", `background-image:${IMG("tile-diaspora")};background-position:50% 20%`);
+    el(r, "shade", "", "background:linear-gradient(180deg, rgba(30,10,33,.35) 0%, rgba(30,10,33,.55) 40%, rgba(30,10,33,.96) 72%)");
+    const word = el(r, "abs", `<img src="${WORD}" style="width:520px;display:block">`, "left:280px;top:1010px;opacity:0");
+    const offer = el(r, "abs big", "Built for Kenyans abroad<br>with property at home.", "left:50px;right:50px;top:1180px;text-align:center;font-size:66px;opacity:0");
+    const url = el(r, "abs", `<div style="display:inline-block;padding:32px 62px;border-radius:99px;background:#e94098;font-size:70px;font-weight:700;letter-spacing:-.02em;box-shadow:0 20px 60px rgba(233,64,152,.45)">rentife.co.ke</div>`, "left:0;right:0;top:1440px;text-align:center;opacity:0");
+    const small = el(r, "abs", "Free until your first payment is matched", "left:0;right:0;top:1640px;text-align:center;font-size:40px;font-weight:500;opacity:0;color:rgba(255,255,255,.85)");
+    return { ph, word, offer, url, small };
+  }, (t, c) => {
+    kenburns(c.ph, t, 3.6, 1.12, 1.02); slideUp(c.word, t, .1, .4); slam(c.offer, t, .5);
+    const p = seg(t, 1.1, 1.45); set(c.url, { opacity: p, transform: `scale(${.6 + .4 * back(p)}) scale(${1 + .03 * Math.sin(Math.max(0, t - 1.5) * 6)})` });
+    slideUp(c.small, t, 1.7, .4, 40);
+  });
+}
+
+/* ─────────── renderer: a pure function of time, so every frame is exact ─────────── */
+const flash = document.getElementById("flash");
+window.render = (t) => {
+  for (const s of scenes) { const on = t >= s.a && t < s.b; s.root.style.display = on ? "block" : "none"; if (on) s.update(t - s.a); }
+  let f = 0; for (const a of flashes) if (t >= a && t < a + .25) f = Math.max(f, 1 - (t - a) / .25);
+  flash.style.opacity = f * .85;
+  prog.firstChild.style.width = `${(t / window.DURATION) * 100}%`;
+};
+window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))))).then(() => { window.render(0); return true; });
+</script></body></html>
