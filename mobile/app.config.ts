@@ -33,7 +33,7 @@ const config: ExpoConfig = {
   experiments: { typedRoutes: false },
   extra: {
     // Switch to https://rentife.co.ke once that domain points at the Vercel deployment.
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "https://rentife.vercel.app",
+    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "https://rentife.co.ke",
     // EAS project id (needed for Expo push tokens): set EAS_PROJECT_ID after `eas init` on your Expo account.
     eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
   },

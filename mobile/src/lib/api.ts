@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ApiError } from "@core/mobile-api";
 import { supabase } from "./supabase";
 
-export const API_URL: string = (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? "https://rentife.vercel.app";
+export const API_URL: string = (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? "https://rentife.co.ke";
 const ORG_KEY = "rentife.org";
 
 export class ApiFailure extends Error {

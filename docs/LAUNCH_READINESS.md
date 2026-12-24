@@ -1,6 +1,6 @@
 # Rentife launch readiness report
 
-28 November 2026 · version 0.18.0 · production: https://rentife.vercel.app (rentife.co.ke attached in Vercel)
+28 November 2026 · version 0.18.0 · production: https://rentife.co.ke (Vercel team aislearena, project rentife; fallback address https://rentife-ivory.vercel.app). Moved from the aldo-tech team on 24 December 2026.
 
 **Verdict: the product is built and tested end to end, but not ready for paying landlords yet.** Six items need
 your accounts, money or a lawyer before launch (marked **You**). Everything marked **Done** was checked on the
