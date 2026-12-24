@@ -85,3 +85,31 @@ export async function acceptInvite(_: ActionResult, form: FormData): Promise<Act
   (await cookies()).set("rentife_org", orgId as string, { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 365 });
   redirect("/auth/mfa?next=/app");
 }
+
+/** "Forgot password": always the same reply, so the form can't be used to find out who has an account. */
+export async function sendPasswordReset(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!emailOk(email)) return { error: "Enter a valid email address." };
+  const supabase = await supabaseServer();
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${siteUrl()}/auth/confirm?next=/reset-password` });
+  return { ok: true, message: `If ${email} has a Rentife account, we've emailed a link to choose a new password. It works once, for one hour.` };
+}
+
+/** Second half of the reset: the email link has signed them in (and the two-step code, if they use one). */
+export async function updatePassword(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const password = String(form.get("password") ?? "");
+  if (password.length < 12) return { error: "Use at least 12 characters for your password." };
+  if (password !== String(form.get("confirm") ?? "")) return { error: "The two passwords don't match." };
+  const supabase = await supabaseServer();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { error: "This reset link has expired. Request a new one from the sign-in page." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (/aal2|AAL2/.test(error.message)) redirect("/auth/mfa?next=/reset-password");
+    return { error: /same|different from the old/i.test(error.message) ? "Choose a password you haven't used here before."
+      : error.message.includes("Password") ? "Use a stronger password: mix upper and lower case letters and numbers." : error.message };
+  }
+  // Sign out everywhere, so a stolen session can't outlive the new password.
+  await supabase.auth.signOut({ scope: "global" });
+  redirect("/login?reset=done");
+}

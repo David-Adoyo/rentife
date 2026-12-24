@@ -8,7 +8,7 @@ import { DEVICE_COOKIE, describeAgent, noteSignIn } from "@/lib/security/devices
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const rawNext = url.searchParams.get("next") ?? "/app";
-  const next = /^\/(app|invite|auth\/mfa)(\/|\?|$)/.test(rawNext) ? rawNext : "/app";
+  const next = /^\/(app|invite|reset-password|auth\/mfa)(\/|\?|$)/.test(rawNext) ? rawNext : "/app";
   const supabase = await supabaseServer();
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");

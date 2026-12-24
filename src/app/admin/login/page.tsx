@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { signIn, type FormState } from "../actions";
 import { AuthCard, FormError, inputClass } from "@/components/admin/AuthCard";
+import { PasswordInput } from "@/components/app/PasswordInput";
 
 export default function Login() {
   const [state, action, pending] = useActionState<FormState, FormData>(signIn, undefined);
@@ -15,7 +16,7 @@ export default function Login() {
         </div>
         <div>
           <label htmlFor="password" className="font-medium">Password</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
+          <PasswordInput id="password" name="password" autoComplete="current-password" required className={inputClass} />
         </div>
         <FormError error={state?.error} />
         <button type="submit" disabled={pending} className="btn btn-primary w-full disabled:opacity-70">

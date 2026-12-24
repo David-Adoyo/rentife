@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "@/components/app/PasswordInput";
 import { useActionState } from "react";
 import { confirmAuthenticator, setPassword, type FormState } from "../../actions";
 import { AuthCard, FormError, inputClass } from "@/components/admin/AuthCard";
@@ -15,12 +16,12 @@ export function InviteFlow({ token, email }: { token: string; email: string }) {
           <input type="email" name="username" value={email} autoComplete="username" readOnly hidden />
           <div>
             <label htmlFor="password" className="font-medium">New password</label>
-            <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required className={inputClass} />
+            <PasswordInput id="password" name="password" autoComplete="new-password" minLength={12} required className={inputClass} />
             <p className="mt-1.5 text-sm text-ink-600">At least 12 characters.</p>
           </div>
           <div>
             <label htmlFor="confirm" className="font-medium">Confirm password</label>
-            <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={12} required className={inputClass} />
+            <PasswordInput id="confirm" name="confirm" autoComplete="new-password" minLength={12} required className={inputClass} />
           </div>
           <FormError error={pwState?.error} />
           <button type="submit" disabled={pwPending} className="btn btn-primary w-full disabled:opacity-70">
