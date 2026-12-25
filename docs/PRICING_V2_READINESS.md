@@ -1,7 +1,7 @@
 # Pricing v2: deployment readiness report
 
-Status: **built and tested on branch `claude/pricing-v2`; preview deployed; NOT in production.**
-Preview (Vercel sign-in required): https://rentife-i7mi4a4si-aislearena.vercel.app/pricing
+Status: **live since 25 Dec 2026** (approved by the owner). `db/031` applied to production, branch merged into `main`, deployed.
+After applying: all 4 existing organisations on v1, new organisations default to v2, both historical invoices untouched; live database checks 202/202 (`docs/test-reports/pricing-v2/database-live.txt`).
 
 ## New pricing (new customers)
 
@@ -56,5 +56,5 @@ Order matters: apply the migration before deploying, so the job never runs new c
 
 - **Terms change:** §7 now mentions size bands, quotations and the prorated first invoice. Have your advocate confirm, and decide whether existing users need notice of the wording change.
 - **VAT status:** confirm whether Rentife is VAT-registered; switch `vat_registered` on in the admin settings only then (not yet editable in the console; one SQL update).
-- **Not related to pricing, found while testing:** in the live database the `unit_board` and `inspection_board` views were changed to `security_invoker=on` outside the repo, so caretakers currently see no units on their board and no inspections. Fix: `alter view public.unit_board reset (security_invoker); alter view public.inspection_board reset (security_invoker);` (needs approval).
+- **Fixed (approved), not related to pricing:** the live `unit_board` and `inspection_board` views had been changed to `security_invoker=on` outside the repo, hiding units and inspections from caretakers. Reset to the repo definition on 25 Dec 2026; both caretaker checks pass again.
 - `docs/pricing-research.md`, `DECISIONS.md` and `CHANGELOG.md` keep the old prices as history.
