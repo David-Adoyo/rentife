@@ -24,7 +24,7 @@ export default async function Listings() {
       <PageHeader eyebrow={org.name} title="Listings" />
       <p className="max-w-3xl text-ink-600">Publish a vacant unit as a simple web page you can share on WhatsApp, Facebook or a notice board. Listing portals can be connected later.</p>
       {!units?.length && <Empty title="No vacant units" text="Units that are vacant or on notice appear here, ready to list." />}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         {(units ?? []).map((u) => {
           const live = (listings ?? []).filter((l) => l.unit_id === u.id && l.published);
           return (
@@ -39,7 +39,7 @@ export default async function Listings() {
                 return (
                   <div key={l.id} className="mt-3 rounded-xl bg-cream-100 p-3 text-sm">
                     <p className="font-medium">Live: <a className="text-plum-800 underline [overflow-wrap:anywhere]" href={`https://${url}`} target="_blank" rel="noopener">{url}</a></p>
-                    <p className="mt-1 text-ink-600">WhatsApp text: <span className="select-all">{share}</span></p>
+                    <p className="mt-1 text-ink-600 [overflow-wrap:anywhere]">WhatsApp text: <span className="select-all">{share}</span></p>
                     <div className="mt-2 flex gap-2">
                       <a className="btn btn-outline h-9 min-h-9" href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener">Share on WhatsApp</a>
                       <ActionForm action={unpublishListing} submit="Take down" submitClass="btn btn-outline h-9 min-h-9"><input type="hidden" name="id" value={l.id} /></ActionForm>
