@@ -5,6 +5,7 @@ import { OG_IMAGE, SITE } from "@/lib/seo";
 import { plans } from "@/content/pricing";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Analytics } from "@/components/seo/Analytics";
+import { socials } from "@/content/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -49,6 +50,7 @@ const jsonLd = [
     telephone: "+254706277598",
     contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email: "support@rentife.co.ke", telephone: "+254706277598", areaServed: "KE", availableLanguage: ["English", "Swahili"] }],
     areaServed: { "@type": "Country", name: "Kenya" },
+    ...(socials.length ? { sameAs: socials.map((s) => s.url) } : {}),
   },
   {
     "@context": "https://schema.org",

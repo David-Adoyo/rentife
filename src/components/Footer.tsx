@@ -1,7 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, ChatCircleText, EnvelopeSimple, Phone } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ChatCircleText, EnvelopeSimple, FacebookLogo, InstagramLogo, LinkedinLogo, Phone, TiktokLogo, XLogo, YoutubeLogo } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "./Logo";
-import { footerColumns, placeholders } from "@/content/site";
+import { footerColumns, placeholders, socials, type SocialNetwork } from "@/content/site";
+
+const socialMeta: Record<SocialNetwork, { label: string; Icon: typeof XLogo }> = {
+  facebook: { label: "Facebook", Icon: FacebookLogo },
+  instagram: { label: "Instagram", Icon: InstagramLogo },
+  linkedin: { label: "LinkedIn", Icon: LinkedinLogo },
+  x: { label: "X", Icon: XLogo },
+  tiktok: { label: "TikTok", Icon: TiktokLogo },
+  youtube: { label: "YouTube", Icon: YoutubeLogo },
+};
 import { Placeholder } from "./primitives";
 
 const contacts = [
@@ -61,6 +70,20 @@ export function Footer() {
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
             <span>© {new Date().getFullYear()} Rentife. Built in Kenya.</span>
             <span>Registered with the ODPC: <Placeholder>{placeholders.ODPC_REG_NO}</Placeholder></span>
+            {socials.length > 0 && (
+              <ul className="flex gap-2" aria-label="Rentife on social media">
+                {socials.map(({ network, url }) => {
+                  const { label, Icon } = socialMeta[network];
+                  return (
+                    <li key={network}>
+                      <a href={url} target="_blank" rel="noopener me" aria-label={`Rentife on ${label}`} className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white">
+                        <Icon size={18} weight="fill" aria-hidden />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/legal/privacy" className="hover:text-white">Privacy</Link>

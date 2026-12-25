@@ -25,6 +25,14 @@ export type NavGroup = { title: string; links: NavLink[] };
 export type MenuItem = { label: string; href: string; description: string };
 export type TopNav = { label: string; href: string; items?: MenuItem[] };
 
+/**
+ * Rentife's official social accounts. Empty until the accounts exist: add a line per account,
+ * e.g. { network: "instagram", url: "https://www.instagram.com/rentife" }. Each one then shows
+ * as an icon in the footer and is listed for Google (Organization sameAs). Never add guessed URLs.
+ */
+export type SocialNetwork = "facebook" | "instagram" | "linkedin" | "x" | "tiktok" | "youtube";
+export const socials: { network: SocialNetwork; url: string }[] = [];
+
 export const nav: TopNav[] = [
   { label: "Product", href: "/how-it-works", items: [
     { label: "How it works", href: "/how-it-works", description: "From M-Pesa payment to receipt, step by step" },
