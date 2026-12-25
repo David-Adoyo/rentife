@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Rentife",
     short_name: "Rentife",
-    description: "Rent that collects itself.",
+    description: "Rent that reconciles itself.",
     start_url: "/",
     display: "standalone",
     background_color: "#f5f1f0",

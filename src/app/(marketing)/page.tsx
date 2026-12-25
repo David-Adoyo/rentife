@@ -113,7 +113,7 @@ export default function Home() {
               <span className="hidden min-[400px]:inline">Property management and rent collection in Kenya</span>
               <span className="min-[400px]:hidden">Rent collection for Kenya</span>
             </p>
-            <h1 className="display-1 mt-6 text-balance text-plum-800">Rent that collects itself.</h1>
+            <h1 className="display-1 mt-6 text-balance text-plum-800">Rent that reconciles itself.</h1>
             <p className="lead mx-auto mt-5 max-w-2xl text-balance">
               Automatic M-Pesa matching, instant receipts and effortless property management. See who has paid, and who hasn’t, without checking messages by hand.
             </p>
