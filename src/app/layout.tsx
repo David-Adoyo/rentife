@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/dm-sans";
 import "./globals.css";
 import { OG_IMAGE, SITE } from "@/lib/seo";
-import { plans } from "@/content/pricing";
+import { fromRate, lowestRate, tiers } from "@/content/pricing";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Analytics } from "@/components/seo/Analytics";
 import { socials } from "@/content/site";
@@ -76,10 +76,10 @@ const jsonLd = [
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "KES",
-      lowPrice: Math.min(...plans.map((p) => p.perUnit)),
-      highPrice: Math.max(...plans.map((p) => p.perUnit)),
-      offerCount: plans.length,
-      description: "Per occupied unit per month, excluding VAT. Free until the first payment is matched automatically.",
+      lowPrice: lowestRate,
+      highPrice: fromRate,
+      offerCount: tiers.length,
+      description: "Per occupied unit per month, excluding VAT; the portfolio's band sets one rate for all occupied units, custom quotes from 200 units. Vacant units free, free setup.",
       url: `${SITE}/pricing`,
     },
   },

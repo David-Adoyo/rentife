@@ -1,0 +1,57 @@
+Rentife pricing v2 unit tests — 55 passed, 0 failed
+
+✔ v2 0 occupied units → KSh 0
+✔ v2 1 occupied units → KSh 1,200
+✔ v2 10 occupied units → KSh 1,200
+✔ v2 20 occupied units → KSh 2,400
+✔ v2 30 occupied units → KSh 3,600
+✔ v2 49 occupied units → KSh 5,880
+✔ v2 50 occupied units → KSh 5,500
+✔ v2 99 occupied units → KSh 10,890
+✔ v2 100 occupied units → KSh 10,000
+✔ v2 199 occupied units → KSh 19,900
+✔ v2 200 occupied units → custom quotation
+✔ v2 350 occupied units → custom quotation
+✔ 49 → 50: fee drops (5,880 → 5,500) because 110 applies to all 50
+✔ 99 → 100: fee drops (10,890 → 10,000) because 100 applies to all 100
+✔ Tiers by size
+✔ Minimum applies up to 9 units, not from 10
+✔ Effective per unit: 1 unit pays 1,200; 30 units pay 120
+✔ 200+ needs a quote and has no fee
+✔ Custom quote: 250 units × KSh 90 agreed = 22,500
+✔ Custom rate still respects the minimum: 5 × 90 → 1,200
+✔ Vacant units are free: only occupied units are counted (8 occupied of 20)
+✔ Multiple properties: one portfolio total (12 + 25 + 18 = 55 units → 55 × 110)
+✔ Fractional or negative input is safe
+✔ v1 12 units → Starter 960
+✔ v1 5 units → Starter minimum 800
+✔ v1 58 units → Growth 3,480 (the demo org's invoice)
+✔ v1 150 units → Agency 6,000
+✔ v1 0 units → 0
+✔ v1 never needs a quote (Agency is open-ended)
+✔ New organisations default to v2
+✔ Labels resolve from invoice tier ids
+✔ Proration: trial ends 28 Dec → 4 of 31 days
+✔ Proration: start on the 1st → full month
+✔ Proration: leap February 15th → 15 of 29 days
+✔ First invoice 30 units from 28 Dec: 3,600 × 4/31 = KSh 464.52
+✔ Full month, not VAT-registered: no VAT
+✔ Full month, VAT-registered: 16% added
+✔ Prorating the minimum too: 1 unit from 16 Jan → 1,200 × 16/31
+✔ Next period across a year end
+✔ Notice: on 25 Dec, earliest is February (1 Feb is 38 days away; 1 Jan only 7)
+✔ Notice: on 1 Dec, 30 days lands on 31 Dec → January
+✔ Notice: on 2 Dec, 1 Jan is exactly 30 days away → January
+✔ Notice: on 3 Dec → February
+✔ Already invoiced ahead (January issued) → no earlier than February
+✔ First quote for a 200+ portfolio with no price: this month, no notice needed
+✔ Job: v2 30 units on the 1st → 3,600.00, no VAT, full month
+✔ Job: legacy customer unchanged (58 units v1 → 3,480, Growth)
+✔ Job: legacy first invoice is NOT prorated (existing behaviour kept)
+✔ Job: v2 first invoice after trial on 28 Dec → 4/31 of 3,600
+✔ Job: scheduled migration v1 → v2 prices with v2 and carries the change id
+✔ Job: 250 units on v2 with no quote → no invoice
+✔ Job: 250 units with an agreed KSh 90 → 22,500
+✔ Job: VAT-registered adds 16%
+✔ Job: 0 occupied units → a KSh 0 invoice (marked paid by the database)
+✔ Job: occupancy change mid-month only affects the next invoice (Feb 30 units, Mar 52 units)

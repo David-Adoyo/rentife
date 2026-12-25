@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { adminDb, audit } from "@/lib/admin/db";
 import { requireAdmin } from "@/lib/admin/session";
+import { earliestEffectivePeriod, isVersion, quote } from "@/core/pricing";
 
 export type ConsoleState = { error?: string; ok?: string } | undefined;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -134,4 +135,59 @@ export async function closePrivacyRequest(_: ConsoleState, f: FormData): Promise
   await audit(admin.id, `privacy_request_${status}`, "privacy_request", req, { outcome });
   revalidatePath("/admin/privacy");
   return { ok: "Closed." };
+}
+
+/**
+ * Schedule a pricing change for one organisation (pricing v2 migration, or an agreed custom quote).
+ * Never immediate: it takes effect with the first invoice for the effective month, and only once staff confirm
+ * the customer was told in writing. One scheduled change per organisation; history is kept and never edited.
+ */
+export async function schedulePricingChange(_: ConsoleState, f: FormData): Promise<ConsoleState> {
+  const admin = await requireAdmin();
+  const sql = adminDb();
+  const org = str(f, "org_id"), to = str(f, "to_version"), period = str(f, "effective_period"), reason = str(f, "reason");
+  const customKes = str(f, "custom_rate");
+  if (!uuid(org)) return { error: "Bad organisation" };
+  if (!isVersion(to)) return { error: "Choose the pricing to move to." };
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) return { error: "Effective month must look like 2027-02." };
+  if (reason.length < 5) return { error: "Give a reason (at least 5 characters), e.g. “Agreed by email on 3 Jan”." };
+  if (f.get("customer_notified") !== "yes") return { error: "Confirm the customer has been told in writing before scheduling a change." };
+  const custom = customKes ? Math.round(Number(customKes) * 100) : null;
+  if (customKes && !(custom! >= 100 && custom! <= 100000)) return { error: "Custom rate must be KSh 1–1,000 per occupied unit." };
+  const [s] = await sql`select s.pricing_version, s.custom_unit_price, s.last_invoiced_period,
+    (select count(*)::int from public.units u where u.org_id = s.org_id and u.status in ('occupied', 'notice') and u.archived_at is null) units
+    from public.subscriptions s where s.org_id = ${org}`;
+  if (!s) return { error: "Organisation has no subscription record." };
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
+  const before = quote(s.units, isVersion(s.pricing_version) ? s.pricing_version : "v1", s.custom_unit_price != null ? Number(s.custom_unit_price) / 100 : null);
+  // Terms §7: at least 30 days' written notice, and never repricing an invoice already issued.
+  const earliest = earliestEffectivePeriod(today, s.last_invoiced_period, !before.needsQuote);
+  if (period < earliest) return { error: `The earliest effective month is ${earliest} (30 days’ notice under the Terms, and invoices up to ${s.last_invoiced_period ?? "now"} are already issued).` };
+  if (to === s.pricing_version && custom === (s.custom_unit_price == null ? null : Number(s.custom_unit_price))) return { error: "That is already this organisation’s pricing." };
+  const after = quote(s.units, to, custom != null ? custom / 100 : null);
+  try {
+    const [row] = await sql`insert into public.pricing_changes (org_id, from_version, to_version, from_custom_unit_price, to_custom_unit_price, units_at_schedule,
+        from_monthly, to_monthly, effective_period, reason, customer_notified, created_by)
+      values (${org}, ${s.pricing_version}, ${to}, ${s.custom_unit_price}, ${custom}, ${s.units},
+        ${before.monthly == null ? null : Math.round(before.monthly * 100)}, ${after.monthly == null ? null : Math.round(after.monthly * 100)},
+        ${period}, ${reason}, true, ${admin.id}) returning id`;
+    await audit(admin.id, "pricing_change_scheduled", "organisation", org, { change: row.id, from: s.pricing_version, to, custom_unit_price: custom, effective_period: period, units: s.units, from_monthly: before.monthly, to_monthly: after.monthly, reason });
+  } catch (e) {
+    if (String((e as Error).message).includes("pricing_changes_one_scheduled")) return { error: "This organisation already has a scheduled change. Cancel it first." };
+    throw e;
+  }
+  revalidatePath(`/admin/orgs/${org}`);
+  return { ok: `Scheduled from ${period}. The customer sees it on their Plan page.` };
+}
+
+export async function cancelPricingChange(_: ConsoleState, f: FormData): Promise<ConsoleState> {
+  const admin = await requireAdmin();
+  const sql = adminDb();
+  const org = str(f, "org_id"), id = str(f, "change_id");
+  if (!uuid(org) || !uuid(id)) return { error: "Bad request" };
+  const rows = await sql`update public.pricing_changes set status = 'cancelled', cancelled_at = now(), cancelled_by = ${admin.id} where id = ${id} and org_id = ${org} and status = 'scheduled' returning id`;
+  if (!rows.length) return { error: "That change is no longer scheduled (it may have been applied)." };
+  await audit(admin.id, "pricing_change_cancelled", "organisation", org, { change: id });
+  revalidatePath(`/admin/orgs/${org}`);
+  return { ok: "Scheduled change cancelled." };
 }

@@ -27,6 +27,7 @@ import { pageMeta } from "@/lib/seo";
 import { GUIDES } from "@/content/guides";
 import { HeroProduct } from "@/components/home/HeroProduct";
 import { ProductShowcase, type Shot } from "@/components/home/ProductShowcase";
+import { fromRate, ksh, minimum } from "@/content/pricing";
 import { PricingCards } from "@/components/PricingCards";
 import { SectionHeading } from "@/components/primitives";
 import { FinalCta } from "@/components/Sections";
@@ -305,14 +306,14 @@ export default function Home() {
 
       {/* 9 — Pricing */}
       <section className="container-x py-20 sm:py-28">
-        <SectionHeading kicker="Pricing" title="Pay only for occupied units" center>
-          Free until your first payment is matched automatically. Vacant units cost nothing, and your plan follows your portfolio as it grows.
+        <SectionHeading kicker={`From KSh ${fromRate} per occupied unit/month`} title="Professional Property Management. One Simple Price." center>
+          Manage rent collection, payment reconciliation, tenant communication and property operations from one platform. Vacant units are free, and setup is free.
         </SectionHeading>
         <div className="mt-14">
           <PricingCards compact />
         </div>
         <p className="mt-8 text-center text-sm text-ink-600">
-          Prices in Kenyan shillings, excluding VAT. Each plan has a monthly minimum.{" "}
+          Prices in Kenyan shillings, excluding VAT. Minimum {ksh(minimum)} a month.{" "}
           <Link href="/pricing#calculator" className="font-semibold text-plum-800 underline-offset-4 hover:underline">Work out your monthly cost</Link>
         </p>
       </section>

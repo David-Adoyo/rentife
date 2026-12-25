@@ -87,10 +87,10 @@ export const DOCS: LegalDoc[] = [
         ] },
       ] },
       { h: "7. Fees and payment", blocks: [
-        { p: "Prices are published on rentife.co.ke/pricing and are charged per Occupied Unit per month, in Kenya shillings, excluding VAT, subject to the plan minimum shown there." },
+        { p: "Prices are published on rentife.co.ke/pricing and are charged per Occupied Unit per month, in Kenya shillings, excluding VAT, subject to the monthly minimum shown there. The rate for your portfolio’s size band applies to all your Occupied Units; portfolios above the largest published band are priced by written quotation." },
         { ul: [
           "Your account is free until Rentife first matches one of your payments automatically. That starts a free trial (currently 30 days).",
-          "After the trial we invoice you monthly, in advance, for the Occupied Units on the invoice date. Invoices are payable within 7 days by the methods shown on the invoice.",
+          "After the trial we invoice you monthly, in advance, for the Occupied Units on the invoice date. The first invoice after the trial covers only the remaining days of that month, charged by the day. Invoices are payable within 7 days by the methods shown on the invoice.",
           "If an invoice is unpaid after its due date we will remind you. If it remains unpaid 14 days after the due date, your account becomes read-only until it is paid: you can see and export your data, and payment recording, receipts and the tenant portal keep working, but you cannot make changes. Paying restores full access at once.",
           "We may change prices with at least 30 days’ written notice. The new price applies from your next invoice after the notice period. If you do not accept it, you may end the agreement before it applies.",
           "Fees already paid are not refundable, except where these Terms or Kenyan law say otherwise or where we end the agreement without cause, in which case we refund fees paid for the period after termination.",

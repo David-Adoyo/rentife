@@ -1,57 +1,46 @@
 /**
- * Rentife pricing: per occupied unit, per month, in KES (excluding VAT).
- * Benchmarked against Kenyan competitors in Nov 2026 (see docs/pricing-research.md).
- * Each plan's minimum equals the previous plan's maximum, so a bill never drops
- * when a portfolio grows past a plan boundary.
+ * Website pricing content. Every figure comes from src/core/pricing.ts (the single source shared with
+ * billing): change prices there, never here. These are the prices for new customers (PRICING.current).
  */
-export type PlanId = "starter" | "growth" | "agency";
+import { PRICING, quote, schedule, type Tier } from "@/core/pricing";
 
-export type Plan = {
-  id: PlanId;
-  name: string;
-  perUnit: number; // KES per occupied unit per month
-  minimum: number; // KES per month
-  minUnits: number;
-  maxUnits: number | null;
-  for: string;
-};
+export { quote, tierFor } from "@/core/pricing";
+export type { Tier };
 
-export const plans: Plan[] = [
-  { id: "starter", name: "Starter", perUnit: 80, minimum: 800, minUnits: 1, maxUnits: 30, for: "Landlords with up to 30 units" },
-  { id: "growth", name: "Growth", perUnit: 60, minimum: 2400, minUnits: 31, maxUnits: 100, for: "Landlords with 31 to 100 units across several buildings" },
-  { id: "agency", name: "Agency", perUnit: 40, minimum: 6000, minUnits: 101, maxUnits: null, for: "Agents managing for owners, and portfolios over 100 units" },
-];
-
-/** The plan a landlord with this many occupied units would be on. */
-export function planFor(units: number): Plan {
-  return plans.find((p) => p.maxUnits === null || units <= p.maxUnits) ?? plans[plans.length - 1];
-}
-
-/** Monthly price in KES for a number of occupied units. */
-export function monthlyPrice(units: number, plan: Plan = planFor(units)): number {
-  if (units <= 0) return 0;
-  return Math.max(plan.minimum, plan.perUnit * units);
-}
+/** The bands shown on the website. */
+export const tiers: Tier[] = schedule(PRICING.current).tiers;
+/** The lowest published rate, for "From KSh … per occupied unit". */
+export const fromRate = Math.max(...tiers.map((t) => t.rate ?? 0));
+export const lowestRate = Math.min(...tiers.filter((t) => t.rate != null).map((t) => t.rate as number));
+export const minimum = tiers[0].minimum;
+/** Units from which a custom quote applies. */
+export const quoteFrom = tiers.find((t) => t.rate == null)?.minUnits ?? null;
+export const vatPercent = Math.round(PRICING.vatRate * 100);
 
 export const ksh = (n: number) => `KSh ${n.toLocaleString("en-KE", { maximumFractionDigits: 0 })}`;
 
-/** Included in every plan. */
+/** Monthly fee for the website (custom-quote portfolios return null). */
+export const monthlyPrice = (units: number) => quote(units).monthly;
+
+/** In every band: features that exist in the product today. */
 export const included = [
-  "Automatic M-Pesa matching and review queue",
-  "Instant numbered receipts",
-  "SMS and WhatsApp reminders",
-  "Tenant portal with no app",
-  "Arrears, statements and tax centre",
+  "Automated M-Pesa reconciliation",
+  "Payments straight to your own Paybill or Till",
+  "Automated rent receipts",
+  "Rent reminders and arrears tracking",
+  "Utility and deposit management",
+  "Property inspections",
+  "Caretaker access",
+  "Owner statements and reporting",
+  "Multi-property management",
 ];
 
-export const featured: PlanId = "growth";
-
-export const compare: [string, boolean, boolean, boolean][] = [
-  ["Matching, receipts and reminders", true, true, true],
-  ["Water and power billing", true, true, true],
-  ["Deposits and inspections", true, true, true],
-  ["Multi-property dashboard", false, true, true],
-  ["Owner portfolios and commission", false, false, true],
-  ["Owner portal and monthly owner statements", false, false, true],
+/** The pricing terms, in plain words, shown beside the prices. */
+export const terms = [
+  "You pay only for occupied units. Vacant units are free.",
+  `One rate for your whole portfolio, set by its size: the rate for your band applies to every occupied unit.`,
+  `Minimum ${ksh(minimum)} a month.`,
+  "Setup and onboarding are free.",
+  `Prices exclude VAT. Where VAT applies, ${vatPercent}% is added and shown separately on your invoice.`,
+  "No hidden charges: no setup fee, and no cut of the rent your tenants pay you.",
 ];
-

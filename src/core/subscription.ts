@@ -6,7 +6,7 @@
  *   past_due / read_only ──(all invoices paid)──▶ active
  *
  * Invoices: on trial end, then on the 1st of each month, for that month: occupied units × the plan's price per unit,
- * never less than the plan minimum (src/content/pricing.ts). Due `dueDays` after issue.
+ * never less than the minimum (src/core/pricing.ts; legacy v1 or standard v2 per organisation). Due `dueDays` after issue.
  * Read-only stops landlords changing data; payment ingestion, receipts and the tenant portal never stop.
  */
 export type SubStatus = "free" | "trial" | "active" | "past_due" | "read_only";

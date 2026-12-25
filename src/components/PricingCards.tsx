@@ -1,50 +1,60 @@
 import Link from "next/link";
 import { Check } from "@phosphor-icons/react/dist/ssr";
-import { compare, featured, included, ksh, plans } from "@/content/pricing";
+import { included, ksh, minimum, tiers } from "@/content/pricing";
 
-/** The three plans. Growth is highlighted. Features come from content/pricing.ts, the single source for prices. */
+/**
+ * The pricing bands (from src/core/pricing.ts via content/pricing.ts, the single source shared with billing).
+ * Every band includes every feature; the band only sets the rate, which applies to all occupied units.
+ */
 export function PricingCards({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
-      {plans.map((p, idx) => {
-        const hi = p.id === featured;
-        // What this plan adds over the one before it.
-        const extras = compare.filter(([, ...on]) => on[idx] && (idx === 0 || !on[idx - 1])).map(([f]) => f);
-        const all = compare.filter(([f, ...on]) => on[idx] && !f.startsWith("Matching")).map(([f]) => f);
-        const items = compact ? extras.slice(0, 3) : [...included, ...all];
-        return (
-          <div
-            key={p.id}
-            className={`relative flex flex-col rounded-2xl p-7 sm:p-8 ${hi ? "bg-plum-800 text-white shadow-float lg:-my-3 lg:py-11" : "border border-line bg-white shadow-card"}`}
-          >
-            <div className="flex items-center justify-between gap-3">
-              <p className={`text-lg font-semibold ${hi ? "text-white" : "text-ink-900"}`}>{p.name}</p>
-              {hi && <span className="rounded-full bg-pink-300 px-2.5 py-1 text-xs font-bold text-plum-900">Recommended</span>}
-            </div>
-            <p className={`mt-1 text-sm ${hi ? "text-white/75" : "text-ink-600"}`}>{p.for}</p>
-            <p className="num mt-6 flex items-baseline gap-1.5">
-              <span className={`text-lg ${hi ? "text-white/70" : "text-ink-600"}`}>KSh</span>
-              <span className="text-[3.5rem] font-medium leading-none tracking-tight">{p.perUnit}</span>
-            </p>
-            <p className={`mt-2 text-sm ${hi ? "text-white/75" : "text-ink-600"}`}>per occupied unit, per month</p>
-            <p className={`num mt-1 text-sm ${hi ? "text-white/75" : "text-ink-600"}`}>
-              {p.maxUnits ? `${p.minUnits}–${p.maxUnits} units` : `${p.minUnits}+ units, or any agency`} · minimum {ksh(p.minimum)} a month
-            </p>
-            <ul className={`mt-6 flex-1 space-y-2.5 border-t pt-6 text-[0.9375rem] ${hi ? "border-white/15" : "border-line"}`}>
-              {compact && idx > 0 && <li className={hi ? "text-white/75" : "text-ink-600"}>Everything in {plans[idx - 1].name}, plus:</li>}
-              {items.map((i) => (
-                <li key={i} className="flex gap-2.5">
-                  <Check size={18} weight="bold" className={`mt-0.5 shrink-0 ${hi ? "text-pink-300" : "text-plum-600"}`} aria-hidden />
-                  {i}
-                </li>
-              ))}
-            </ul>
-            <Link href="/book-setup" className={`btn btn-lg mt-8 w-full ${hi ? "btn-light" : "btn-primary"}`}>
-              Book a free setup
-            </Link>
-          </div>
-        );
-      })}
+    <div>
+      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Rentife pricing by number of occupied units">
+        {tiers.map((t) => {
+          const custom = t.rate == null;
+          return (
+            <li key={t.id} className={`flex flex-col rounded-2xl p-6 sm:p-7 ${custom ? "bg-plum-800 text-white shadow-float" : "border border-line bg-white shadow-card"}`}>
+              <p className={`num text-base font-semibold ${custom ? "text-pink-300" : "text-pink-700"}`}>{t.maxUnits ? `${t.minUnits}–${t.maxUnits}` : `${t.minUnits}+`} occupied units</p>
+              {custom ? (
+                <p className="mt-5 text-[2.5rem] font-medium leading-none tracking-tight">Custom</p>
+              ) : (
+                <p className="num mt-5 flex items-baseline gap-1.5">
+                  <span className="text-lg text-ink-600">KSh</span>
+                  <span className="text-[3.25rem] font-medium leading-none tracking-tight text-ink-900">{t.rate}</span>
+                </p>
+              )}
+              <p className={`mt-2 text-sm ${custom ? "text-white/80" : "text-ink-600"}`}>
+                {custom ? "A quotation for large portfolios and agencies." : "per occupied unit, per month"}
+              </p>
+              {!custom && (
+                <p className="num mt-4 border-t border-line pt-4 text-sm text-ink-600">
+                  e.g. {t.minUnits === 1 ? 30 : t.minUnits} units: <span className="font-semibold text-ink-900">{ksh((t.minUnits === 1 ? 30 : t.minUnits) * (t.rate as number))}</span> a month
+                </p>
+              )}
+              <Link href="/book-setup" className={`btn mt-6 w-full ${custom ? "btn-light" : "btn-outline"} ${compact ? "" : "btn-lg"}`}>
+                {custom ? "Request a quote" : "Book a free setup"}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="mt-6 grid gap-6 rounded-2xl border border-line bg-white p-6 shadow-card sm:p-8 lg:grid-cols-[1fr_1.4fr]">
+        <div>
+          <p className="text-lg font-semibold text-ink-900">Every feature in every band</p>
+          <p className="mt-2 text-[0.9375rem] text-ink-600">
+            Your rate is set by your portfolio size and applies to every occupied unit. Vacant units are free, the minimum is {ksh(minimum)} a month, and setup is free.
+          </p>
+        </div>
+        <ul className={`grid gap-x-6 gap-y-2.5 text-[0.9375rem] sm:grid-cols-2 ${compact ? "" : ""}`}>
+          {included.map((i) => (
+            <li key={i} className="flex gap-2.5">
+              <Check size={18} weight="bold" className="mt-0.5 shrink-0 text-plum-600" aria-hidden />
+              {i}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
