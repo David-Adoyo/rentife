@@ -105,8 +105,7 @@ export default function Home() {
     <>
       {/* 2 — Hero */}
       <section className="relative isolate overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
-        <div aria-hidden className="hero-weave absolute inset-0 -z-20" />
-        <div aria-hidden className="hero-weave-halo absolute inset-0 -z-10" />
+        <div aria-hidden className="hero-wash absolute inset-0 -z-10" />
         <div className="container-x">
           <div className="mx-auto max-w-3xl text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink-600 shadow-soft">
