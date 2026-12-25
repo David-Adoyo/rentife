@@ -361,7 +361,7 @@ export const GUIDES: Guide[] = [
       { cta: { text: "Rentife handles owner portfolios, commission, statements and staff roles for agencies.", href: "/for-agents", label: "Rentife for agents" } },
     ],
     related: ["managing-multiple-rental-properties", "accurate-rental-income-records", "diaspora-monitor-rental-property-kenya"],
-    product: [{ href: "/for-agents", label: "Rentife for agents" }, { href: "/pricing", label: "Agency pricing" }],
+    product: [{ href: "/for-agents", label: "Rentife for agents" }, { href: "/pricing", label: "Pricing" }],
   },
   {
     slug: "monthly-rental-income-tax-kenya",

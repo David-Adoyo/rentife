@@ -1,7 +1,7 @@
 import "server-only";
 import { withJobsDb } from "@/lib/db/short";
 import { addDays, dailyStep, type SubConfig } from "@/core/subscription";
-import { monthlyPrice, planFor } from "@/content/pricing";
+import { buildIssue, isVersion, PRICING } from "@/core/pricing";
 import { todayKE } from "@/core/billing";
 
 /** Daily subscription step for every organisation (masterplan §7.16): invoices, status changes and dunning. */
@@ -9,19 +9,32 @@ export async function runSubscriptions(today = todayKE()) {
   return withJobsDb(async (sql) => {
     const settings = Object.fromEntries((await sql`select key, value from public.platform_settings`).map((r) => [r.key, r.value]));
     const cfg: SubConfig = { trialDays: Number(settings.trial_days ?? 30), graceDays: Number(settings.grace_days ?? 14), dueDays: Number(settings.invoice_due_days ?? 7) };
-    const subs = await sql`select s.org_id, s.status, s.trial_ends_on::text trial_ends_on, s.last_invoiced_period, o.name, o.is_demo
+    const vatRegistered = settings.vat_registered === true;
+    const vatRate = Number(settings.vat_rate ?? PRICING.vatRate);
+    const subs = await sql`select s.org_id, s.status, s.trial_ends_on::text trial_ends_on, s.last_invoiced_period, s.pricing_version, s.custom_unit_price, o.name, o.is_demo
       from public.subscriptions s join public.organisations o on o.id = s.org_id where o.archived_at is null`;
-    const out = { checked: subs.length, invoices: 0, changes: 0, reminders: 0 };
+    const out = { checked: subs.length, invoices: 0, changes: 0, reminders: 0, pricingChanges: 0, needsQuote: 0 };
     for (const s of subs) {
       const inv = await sql`select number, amount, due_date::text, status from public.rentife_invoices where org_id = ${s.org_id} and status <> 'void'`;
       const step = dailyStep({ status: s.status, trialEndsOn: s.trial_ends_on ?? null, lastInvoicedPeriod: s.last_invoiced_period },
         today, inv.map((i) => ({ dueDate: i.due_date, paid: i.status === "paid" })), cfg);
       let issue: Record<string, unknown> | null = null;
       if (step.issueFor) {
+        // Billing snapshot: occupied units (including tenants on notice) on the day the invoice is issued, across all properties.
         const [{ n }] = await sql`select count(*)::int n from public.units where org_id = ${s.org_id} and status in ('occupied', 'notice') and archived_at is null`;
-        const plan = planFor(n);
-        issue = { period: step.issueFor, plan: plan.id, units: n, unit_price: plan.perUnit * 100, amount: monthlyPrice(n, plan) * 100, issued_on: today, due_date: addDays(today, cfg.dueDays) };
-        out.invoices++;
+        // A staff-scheduled pricing change takes effect with the first invoice for its effective month.
+        const [change] = await sql`select id, to_version, to_custom_unit_price from public.pricing_changes
+          where org_id = ${s.org_id} and status = 'scheduled' and effective_period <= ${step.issueFor} limit 1`;
+        const built = buildIssue({
+          period: step.issueFor, today, dueDate: addDays(today, cfg.dueDays), units: n,
+          version: isVersion(s.pricing_version) ? s.pricing_version : "v1", customUnitPriceCents: s.custom_unit_price == null ? null : Number(s.custom_unit_price),
+          change: change && isVersion(change.to_version) ? { id: change.id, toVersion: change.to_version, toCustomUnitPriceCents: change.to_custom_unit_price == null ? null : Number(change.to_custom_unit_price) } : null,
+          // First invoice after the trial: the rest of that month by the day (v2). After that: the whole month, issued on the 1st.
+          first: s.status === "trial" && step.status === "active",
+          vatRegistered, vatRate,
+        });
+        if (!built) out.needsQuote++; // 200+ units on v2 with no agreed quote: no invoice until staff record one (admin console).
+        else { issue = built; out.invoices++; if (built.change_id) out.pricingChanges++; }
       }
       if (issue || step.status !== s.status) { await sql`select public.subscription_apply(${s.org_id}, ${step.status}, ${issue ? sql.json(issue as never) : null})`; if (step.status !== s.status) out.changes++; }
       if (step.dunning) {

@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { monthlyPrice, planFor, plans } from "@/content/pricing";
+import { minimum, quote, tiers, vatPercent } from "@/content/pricing";
 
 /**
  * Pricing calculator: what Rentife costs for the visitor's occupied units, worked out in the open.
- * Every figure comes from the published plans and the visitor's own inputs. It makes no claim
+ * Every figure comes from src/core/pricing.ts (the same engine billing uses) and the visitor's own inputs. It makes no claim
  * about rent recovered or tenants paying faster: Rentife tracks and matches payments; it can't make anyone pay.
  */
 export function CostCalculator() {
@@ -13,12 +13,9 @@ export function CostCalculator() {
   const [minutes, setMinutes] = useState(3);
 
   const n = Math.min(Math.max(Math.round(units) || 1, 1), 2000);
-  const plan = planFor(n);
-  const byUnits = plan.perUnit * n;
-  const cost = monthlyPrice(n);
-  const minimumApplies = cost > byUnits;
-  const perUnitActual = cost / n;
-  const vat = Math.round(cost * 0.16);
+  const q = quote(n);
+  const cost = q.monthly; // null: 200+ units need a quotation
+  const vat = cost == null ? 0 : Math.round(cost * (vatPercent / 100));
   const handHours = (n * minutes) / 60;
   const ksh = (v: number) => v.toLocaleString("en-KE", { maximumFractionDigits: 0 });
   const unitsId = useId();
@@ -51,15 +48,14 @@ export function CostCalculator() {
             className="range mt-3"
             style={{ ["--p" as string]: `${((Math.min(n, 300) - 1) / 299) * 100}%` }}
           />
-          <p className="mt-2 text-sm text-ink-600">Count only units with a tenant. Vacant units are free. More than 300? Type the number.</p>
+          <p className="mt-2 text-sm text-ink-600">Count only units with a tenant, across all your properties. Vacant units are free. More than 300? Type the number.</p>
         </div>
 
-        <ol className="grid grid-cols-3 gap-2 text-center text-sm" aria-label="Plans by number of units">
-          {plans.map((p) => (
-            <li key={p.id} className={`rounded-xl px-2 py-3 ring-1 ${p.id === plan.id ? "bg-plum-800 text-white ring-plum-800" : "bg-cream-50 text-ink-600 ring-line"}`}>
-              <span className="block font-semibold">{p.name}</span>
-              <span className="num block text-xs opacity-90">{p.maxUnits ? `${p.minUnits}–${p.maxUnits}` : `${p.minUnits}+`} units</span>
-              <span className="num block text-xs opacity-90">KSh {p.perUnit} each</span>
+        <ol className="grid grid-cols-2 gap-2 text-center text-sm sm:grid-cols-4" aria-label="Rate by number of occupied units">
+          {tiers.map((t) => (
+            <li key={t.id} aria-current={t.id === q.tier.id ? "true" : undefined} className={`rounded-xl px-2 py-3 ring-1 ${t.id === q.tier.id ? "bg-plum-800 text-white ring-plum-800" : "bg-cream-50 text-ink-600 ring-line"}`}>
+              <span className="num block font-semibold">{t.maxUnits ? `${t.minUnits}–${t.maxUnits}` : `${t.minUnits}+`} units</span>
+              <span className="num block text-xs opacity-90">{t.rate == null ? "Custom quote" : `KSh ${t.rate} each`}</span>
             </li>
           ))}
         </ol>
@@ -79,26 +75,38 @@ export function CostCalculator() {
       <div className="flex flex-col gap-7 bg-plum-800 p-6 text-white sm:p-10" aria-live="polite">
         <div>
           <p className="text-sm font-semibold text-pink-300">Your Rentife cost</p>
-          <p className="num mt-2 text-5xl font-medium tracking-tight sm:text-6xl">
-            <span className="mr-2 text-2xl text-white/70">KSh</span>
-            {ksh(cost)}
-            <span className="ml-2 text-lg text-white/70">/ month</span>
-          </p>
-          <p className="mt-2 text-white/80">{plan.name} plan, excluding VAT.</p>
+          {cost == null ? (
+            <>
+              <p className="mt-2 text-5xl font-medium tracking-tight sm:text-6xl">Custom quote</p>
+              <p className="mt-2 text-white/80">Portfolios of {q.tier.minUnits}+ occupied units get a quotation. <a href="/book-setup" className="font-semibold text-white underline underline-offset-4">Talk to us</a>.</p>
+            </>
+          ) : (
+            <>
+              <p className="num mt-2 text-5xl font-medium tracking-tight sm:text-6xl">
+                <span className="mr-2 text-2xl text-white/70">KSh</span>
+                {ksh(cost)}
+                <span className="ml-2 text-lg text-white/70">/ month</span>
+              </p>
+              <p className="mt-2 text-white/80">{q.tier.label} band, excluding VAT.</p>
+            </>
+          )}
         </div>
 
         <dl className="num space-y-2.5 border-t border-white/20 pt-6 text-[0.9375rem]">
-          <div className="flex justify-between gap-4"><dt className="text-white/75">{n} occupied {n === 1 ? "unit" : "units"} × KSh {plan.perUnit}</dt><dd>KSh {ksh(byUnits)}</dd></div>
-          {minimumApplies && (
-            <div className="flex justify-between gap-4"><dt className="text-white/75">{plan.name} monthly minimum applies</dt><dd>KSh {ksh(plan.minimum)}</dd></div>
+          {cost != null && (
+            <>
+              <div className="flex justify-between gap-4"><dt className="text-white/75">{n} occupied {n === 1 ? "unit" : "units"} × KSh {q.rate}</dt><dd>KSh {ksh(q.byUnits ?? 0)}</dd></div>
+              {q.minimumApplied && <div className="flex justify-between gap-4"><dt className="text-white/75">Monthly minimum applies</dt><dd>KSh {ksh(minimum)}</dd></div>}
+              <div className="flex justify-between gap-4"><dt className="text-white/75">Works out per occupied unit</dt><dd>KSh {(q.effectivePerUnit ?? 0).toLocaleString("en-KE", { maximumFractionDigits: 2 })}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-white/75">With {vatPercent}% VAT, where it applies</dt><dd>KSh {ksh(cost + vat)}</dd></div>
+            </>
           )}
-          <div className="flex justify-between gap-4"><dt className="text-white/75">Works out per occupied unit</dt><dd>KSh {perUnitActual.toLocaleString("en-KE", { maximumFractionDigits: 2 })}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-white/75">With 16% VAT, where it applies</dt><dd>KSh {ksh(cost + vat)}</dd></div>
-          <div className="flex justify-between gap-4 border-t border-white/20 pt-2.5"><dt className="text-white/75">Time spent matching payments by hand today</dt><dd>{handHours.toLocaleString("en-KE", { maximumFractionDigits: 1 })} h / month</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-white/75">Vacant units</dt><dd>Free</dd></div>
+          <div className={`flex justify-between gap-4 ${cost != null ? "border-t border-white/20 pt-2.5" : ""}`}><dt className="text-white/75">Time spent matching payments by hand today</dt><dd>{handHours.toLocaleString("en-KE", { maximumFractionDigits: 1 })} h / month</dd></div>
         </dl>
 
         <p className="mt-auto text-xs leading-relaxed text-white/65">
-          Free until your first payment is matched automatically, then a 30-day trial. The time figure is only your own estimate: Rentife matches most payments by itself, and the few it isn&rsquo;t sure of wait for you in a short review list. It doesn&rsquo;t change whether or when tenants pay.
+          Your band&rsquo;s rate applies to every occupied unit, so crossing into a bigger band lowers your bill. Free until your first payment is matched automatically, then a 30-day trial; setup is free. The time figure is only your own estimate: Rentife matches most payments by itself, and the few it isn&rsquo;t sure of wait for you in a short review list. It doesn&rsquo;t change whether or when tenants pay.
         </p>
       </div>
     </div>

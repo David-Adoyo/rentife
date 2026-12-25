@@ -1,5 +1,5 @@
 import { addDays, dailyStep, onFirstMatch, type OpenInvoice, type Sub } from "../src/core/subscription";
-import { monthlyPrice, planFor } from "../src/content/pricing";
+import { quote, tierFor } from "../src/core/pricing";
 
 let pass = 0, fail = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -10,11 +10,12 @@ const eq = (name: string, got: unknown, want: unknown) => {
 const cfg = { trialDays: 30, graceDays: 14, dueDays: 7 };
 
 /* Pricing */
-eq("12 units → Starter minimum KSh 960 (12 × 80)", [planFor(12).id, monthlyPrice(12)], ["starter", 960]);
-eq("5 units → Starter minimum KSh 800", monthlyPrice(5), 800);
-eq("58 units → Growth 58 × 60 = 3,480", [planFor(58).id, monthlyPrice(58)], ["growth", 3480]);
-eq("150 units → Agency 150 × 40 = 6,000", [planFor(150).id, monthlyPrice(150)], ["agency", 6000]);
-eq("0 occupied units → nothing to pay", monthlyPrice(0), 0);
+/* Legacy (v1) pricing, kept for organisations that existed before pricing v2 (full v2 tests: tests/pricing.test.ts) */
+eq("12 units → Starter minimum KSh 960 (12 × 80)", [tierFor(12, "v1").id, quote(12, "v1").monthly], ["starter", 960]);
+eq("5 units → Starter minimum KSh 800", quote(5, "v1").monthly, 800);
+eq("58 units → Growth 58 × 60 = 3,480", [tierFor(58, "v1").id, quote(58, "v1").monthly], ["growth", 3480]);
+eq("150 units → Agency 150 × 40 = 6,000", [tierFor(150, "v1").id, quote(150, "v1").monthly], ["agency", 6000]);
+eq("0 occupied units → nothing to pay", quote(0, "v1").monthly, 0);
 
 /* Full lifecycle simulated day by day (acceptance: signup → free → trial → paid → overdue → read-only → restored) */
 let sub: Sub = { status: "free", trialEndsOn: null, lastInvoicedPeriod: null };
