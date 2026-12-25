@@ -41,7 +41,7 @@ export const nav: TopNav[] = [
     { label: "Owner statements", href: "/for-agents", description: "Commission, expenses and remittance per owner" },
   ] },
   { label: "Solutions", href: "/for-landlords", items: [
-    { label: "Landlords", href: "/for-landlords", description: "Stop chasing rent" },
+    { label: "Landlords", href: "/for-landlords", description: "Know who has paid, at a glance" },
     { label: "Agents and property managers", href: "/for-agents", description: "Manage properties professionally" },
     { label: "Diaspora owners", href: "/for-diaspora-owners", description: "Stay in control from anywhere" },
   ] },

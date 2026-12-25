@@ -4,6 +4,7 @@ import { inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import { Database, Eye, FileLock, HardDrives, Key, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow, SplitHeading } from "@/components/primitives";
 import { FinalCta, PageHero, StadiumCard } from "@/components/Sections";
+import { protectedPlain } from "@/content/trust";
 
 export const metadata: Metadata = pageMeta({
   title: "Rentife Security | Property Management Data Protection",
@@ -34,8 +35,26 @@ export default function Security() {
       />
 
       <section className="container-x pt-16 sm:pt-24">
-        <SplitHeading eyebrow="How we protect you" title="Calm, careful and on the record">
-          The same principles a bank uses for statements, applied to your buildings.
+        <SplitHeading eyebrow="In plain terms" title="How landlords and tenants are protected">
+          No jargon first. The technical detail follows below.
+        </SplitHeading>
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          {protectedPlain.map((g) => (
+            <div key={g.who} className="rounded-2xl bg-plum-50 p-7 ring-1 ring-plum-100 sm:p-8">
+              <h3 className="display-3">{g.who}</h3>
+              <ul className="mt-4 space-y-3">
+                {g.points.map((t) => (
+                  <li key={t} className="flex gap-3 text-ink-600"><ShieldCheck size={20} weight="fill" className="mt-0.5 shrink-0 text-plum-600" aria-hidden />{t}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="container-x pt-20 sm:pt-28">
+        <SplitHeading eyebrow="The technical detail" title="Calm, careful and on the record">
+          The habits of careful bookkeeping, applied to your buildings.
         </SplitHeading>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {pillars.map(({ icon: Icon, t, d }) => (

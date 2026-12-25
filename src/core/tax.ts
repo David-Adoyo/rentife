@@ -23,4 +23,4 @@ export function bandCheck(monthly: number[], cfg: TaxConfig): { projected: numbe
   return { projected, status: projected < cfg.band_min ? "below" : projected > cfg.band_max ? "above" : "within" };
 }
 
-export const TAX_DISCLAIMER = "Rentife prepares figures from your records to help you file. It is not tax advice. Confirm with KRA or a tax adviser.";
+export const TAX_DISCLAIMER = "These are estimates, not tax advice. Rentife works them out only from the rent recorded here and the rates in its tax settings: it doesn’t see your other income or expenses, it can’t confirm which regime applies to you, and it doesn’t file for you. Confirm with KRA or a tax adviser before filing.";

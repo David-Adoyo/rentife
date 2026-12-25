@@ -48,7 +48,7 @@ export default function ForDiaspora() {
               title: "Non-resident tax information",
               scene: "tax",
               tone: "dusk",
-              text: "Mark yourself as non-resident and the tax centre shows the configured non-resident regime and a summary for each period. This is information, not tax advice.",
+              text: "Mark yourself as non-resident and the tax centre shows the non-resident rate held in its settings and a summary for each period. It is an estimate from the rent recorded in Rentife, not tax advice, and it doesn’t file for you. Non-resident rules are complex: confirm your position with KRA or a tax adviser.",
             },
           ]}
         />

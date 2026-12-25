@@ -8,7 +8,7 @@ import { placeholders } from "@/content/site";
 
 export const metadata: Metadata = pageMeta({
   title: "How Automated M-Pesa Rent Collection Works | Rentife",
-  description: "How Rentife collects rent by M-Pesa, reconciles each payment to the right tenant, sends receipts and reminders, bills water and power and prepares your tax figure.",
+  description: "How Rentife tracks rent paid by M-Pesa, matches each payment to the right tenant, sends receipts and reminders, and estimates rental income tax.",
   path: "/how-it-works",
 });
 
@@ -78,10 +78,10 @@ export default function HowItWorks() {
             },
             {
               id: "tax",
-              title: "Your tax figure, ready before the 20th",
+              title: "A tax estimate, ready before the 20th",
               scene: "tax",
               tone: "pink",
-              text: "The tax centre shows the gross residential rent received each month and the amount due, with reminders before the due date and an export pack for filing. This is information, not tax advice.",
+              text: "The tax centre adds up the residential rent recorded in Rentife each month and applies the rate and thresholds in its settings, with reminders before the due date and an export pack. It is an estimate for you to check, not tax advice: it doesn’t see income or expenses outside Rentife and it doesn’t file with KRA. You file on iTax yourself, ideally after checking with KRA or a tax adviser.",
             },
           ]}
         />

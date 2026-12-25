@@ -101,7 +101,7 @@ export function Faq({ items }: { items: { q: string; a: ReactNode }[] }) {
   );
 }
 
-export function FinalCta({ title = "Let your rent collect itself.", text = "Spend less time chasing payments and more time growing your property portfolio." }: { title?: string; text?: string }) {
+export function FinalCta({ title = "Let your rent collect itself.", text = "Spend less time checking payments and more time growing your property portfolio." }: { title?: string; text?: string }) {
   return (
     <section className="container-x py-16 sm:py-24">
       <div className="relative overflow-hidden rounded-[28px] bg-plum-800 px-6 py-16 text-center text-white sm:px-16 sm:py-24">
@@ -119,6 +119,9 @@ export function FinalCta({ title = "Let your rent collect itself.", text = "Spen
               Explore the platform
             </Link>
           </div>
+          <p className="mt-5 text-sm text-white/70">
+            Or <Link href="/signup" className="font-semibold text-white underline underline-offset-4">create a free account</Link> and set up on your own.
+          </p>
         </div>
       </div>
     </section>

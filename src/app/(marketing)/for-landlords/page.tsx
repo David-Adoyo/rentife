@@ -21,7 +21,7 @@ const features: { title: string; text: string; href: string; scene: SceneKind; t
   { title: "Instant receipts", text: "A numbered receipt for every payment, with a QR code anyone can check.", href: "/how-it-works#receipts", scene: "receipt", tone: "dusk" },
   { title: "Water and power billing", text: "Meter photos become charges, with the photo attached as evidence.", href: "/how-it-works#utilities", scene: "meter", tone: "blush" },
   { title: "Deposits without disputes", text: "Move-in and move-out inspections with timestamped photos.", href: "/how-it-works#deposits", scene: "deposit", tone: "plum" },
-  { title: "Tax figure before the 20th", text: "Gross rent received and the amount due, ready to file. Information, not tax advice.", href: "/how-it-works#tax", scene: "tax", tone: "pink" },
+  { title: "A tax estimate before the 20th", text: "Gross rent recorded and an estimate of what’s due, for you to check and file. Not tax advice.", href: "/how-it-works#tax", scene: "tax", tone: "pink" },
 ];
 
 export default function ForLandlords() {
@@ -29,18 +29,18 @@ export default function ForLandlords() {
     <>
       <PageHero
         eyebrow="Property management software for landlords in Kenya"
-        title="Stop chasing rent"
+        title="Know who has paid, without asking"
         scene="ring"
         tone="pink"
         photo="/people/tile-landlord.webp"
         position="50% 18%"
-        text="Rentife reminds your tenants, matches every M-Pesa payment to the right unit, sends receipts and keeps a clean record, while rent goes straight to your own Paybill."
+        text="Rentife matches every M-Pesa payment to the right unit, sends receipts and polite reminders, and keeps a clean record, while rent goes straight to your own Paybill. Whether a tenant pays is still up to them; what changes is that you always know where things stand."
       >
         <Link href="/book-setup" className="btn btn-primary">
           Book a free setup <ArrowRight size={16} weight="bold" />
         </Link>
-        <Link href="/how-it-works" className="btn btn-outline">
-          See how it works
+        <Link href="/signup" className="btn btn-outline">
+          Create a free account
         </Link>
       </PageHero>
 
@@ -68,15 +68,15 @@ export default function ForLandlords() {
       </section>
 
       <section className="container-x pt-24 sm:pt-32">
-        <SplitHeading eyebrow="See it in action" title="Watch a month collect itself">
+        <SplitHeading eyebrow="See it in action" title="Watch a month of payments fall into place">
           From the first reminder to the last receipt, one screen tells you where every unit stands.
         </SplitHeading>
         <AllPaidPanel />
       </section>
 
-      <section className="container-x pt-24 sm:pt-32">
-        <SplitHeading eyebrow="The cost of chasing" title="What late rent is costing you">
-          Move the sliders to match your buildings. Everything is worked out from your own numbers.
+      <section id="calculator" className="container-x scroll-mt-24 pt-24 sm:pt-32">
+        <SplitHeading eyebrow="Pricing calculator" title="What Rentife would cost you">
+          Enter your occupied units to see your plan and monthly cost. Vacant units are free.
         </SplitHeading>
         <div className="mt-12">
           <CostCalculator />
@@ -85,7 +85,7 @@ export default function ForLandlords() {
 
       <section className="container-x pt-24 sm:pt-32">
         <StadiumCard
-          title="Tenants love it too"
+          title="Good for tenants too"
           text="An instant receipt for every payment, a rent history letter for loans and visas, and repairs they can report and track. No app to download."
           href="/how-it-works#people"
           cta="What tenants get"

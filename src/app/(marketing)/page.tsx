@@ -21,6 +21,7 @@ import {
   Users,
   Vault,
   WarningCircle,
+  XCircle,
 } from "@phosphor-icons/react/dist/ssr";
 import { pageMeta } from "@/lib/seo";
 import { GUIDES } from "@/content/guides";
@@ -30,6 +31,7 @@ import { PricingCards } from "@/components/PricingCards";
 import { SectionHeading } from "@/components/primitives";
 import { FinalCta } from "@/components/Sections";
 import { testimonials } from "@/content/testimonials";
+import { protectedPlain, scopeDoes, scopeDoesnt } from "@/content/trust";
 
 export const metadata: Metadata = pageMeta({
   title: "Rentife | Property Management & Rent Collection in Kenya",
@@ -47,7 +49,7 @@ const trust = [
 ];
 
 const problems = [
-  { icon: Bell, t: "Chasing tenants for rent", d: "Calls and messages every month, and awkward follow-ups." },
+  { icon: Bell, t: "Asking around for who has paid", d: "Calls and messages every month just to find out where things stand." },
   { icon: MagnifyingGlass, t: "Checking M-Pesa messages by hand", d: "Scrolling statements to work out who paid what." },
   { icon: WarningCircle, t: "Payments on the wrong unit", d: "A missing or mistyped account number, and the books are off." },
   { icon: Notebook, t: "Missing payment records", d: "Notebooks and spreadsheets that never quite add up." },
@@ -58,7 +60,7 @@ const problems = [
 const steps = [
   { n: "01", t: "Tenant pays", d: "Into your existing Paybill or Till, using their unit code as the account number. No app, no new habits." },
   { n: "02", t: "Rentife matches and receipts", d: "The payment is matched to the right tenant and unit, and a numbered receipt is issued. Anything unclear waits for you." },
-  { n: "03", t: "You see everything", d: "Collection rate, arrears, owner statements and your rental income tax figure, always up to date." },
+  { n: "03", t: "You see everything", d: "Collection rate, arrears, owner statements and an estimate of your rental income tax to check, always up to date." },
 ];
 
 const shots: Shot[] = [
@@ -72,7 +74,7 @@ const shots: Shot[] = [
 ];
 
 const solutions = [
-  { who: "Landlords", t: "Stop chasing rent.", d: "Automate payment tracking, receipts and tenant reminders.", href: "/for-landlords", photo: "/people/tile-landlord.webp", alt: "A Kenyan landlord checking rent payments on her phone", pos: "50% 30%" },
+  { who: "Landlords", t: "Know who has paid, at a glance.", d: "Automate payment tracking, receipts and tenant reminders.", href: "/for-landlords", photo: "/people/tile-landlord.webp", alt: "A Kenyan landlord checking rent payments on her phone", pos: "50% 30%" },
   { who: "Agents", t: "Manage properties professionally.", d: "Track collections, commissions, expenses and owner statements.", href: "/for-agents", photo: "/people/tile-agent.webp", alt: "A property agent reviewing statements on a laptop", pos: "50% 25%" },
   { who: "Diaspora owners", t: "Stay in control from anywhere.", d: "Monitor rental income, payments and property performance remotely.", href: "/for-diaspora-owners", photo: "/people/tile-diaspora.webp", alt: "A Kenyan property owner abroad checking rent on a laptop", pos: "45% 30%" },
   { who: "Property managers", t: "Manage every unit efficiently.", d: "Centralise property records, collections and tenant information.", href: "/for-agents", photo: "/people/tile-buildings.webp", alt: "Modern apartment buildings in Nairobi", pos: "50% 50%" },
@@ -113,7 +115,7 @@ export default function Home() {
             </p>
             <h1 className="display-1 mt-6 text-balance text-plum-800">Rent that collects itself.</h1>
             <p className="lead mx-auto mt-5 max-w-2xl text-balance">
-              Automatic M-Pesa matching, instant receipts and effortless property management. Everything you need to manage rent without chasing payments.
+              Automatic M-Pesa matching, instant receipts and effortless property management. See who has paid, and who hasn’t, without checking messages by hand.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link href="/book-setup" className="btn btn-primary btn-lg">
@@ -123,6 +125,11 @@ export default function Home() {
                 Explore the platform
               </Link>
             </div>
+            <p className="mt-4 text-sm text-ink-600">
+              Prefer to set up on your own?{" "}
+              <Link href="/signup" className="font-semibold text-plum-800 underline underline-offset-4 hover:text-pink-700">Create a free account</Link>
+              {" "}and start with one building. No call needed.
+            </p>
           </div>
           <ul className="mx-auto mt-8 flex max-w-md flex-col gap-2.5 text-sm text-ink-600 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-7">
             {heroTrust.map((t) => (
@@ -175,7 +182,7 @@ export default function Home() {
       <section className="bg-white py-20 sm:py-28">
         <div className="container-x">
           <SectionHeading kicker="How Rentife works" title="Three steps, then it runs by itself" center>
-            Set up once with our team. After that, every payment takes care of itself.
+            Set up once, with our team or on your own. After that, every payment that comes in is matched and receipted for you.
           </SectionHeading>
           <ol className="relative mt-14 grid gap-5 md:grid-cols-3 md:gap-6">
             <span aria-hidden className="absolute left-[16%] right-[16%] top-7 hidden h-px bg-[linear-gradient(90deg,var(--color-plum-200)_50%,transparent_50%)] bg-[size:10px_1px] md:block" />
@@ -195,13 +202,38 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Honest scope: Rentife tracks and reconciles; it does not make tenants pay. */}
+      <section className="container-x py-20 sm:py-24">
+        <SectionHeading kicker="Straight answers" title="What Rentife does, and what it doesn’t" center>
+          Rentife automates the paperwork around rent. Whether a tenant pays is still between you and your tenant.
+        </SectionHeading>
+        <div className="mx-auto mt-12 grid max-w-5xl gap-5 md:grid-cols-2">
+          <div className="reveal rounded-2xl border border-line bg-white p-7 shadow-card">
+            <p className="font-semibold text-plum-800">Rentife does</p>
+            <ul className="mt-4 space-y-3">
+              {scopeDoes.map((t) => (
+                <li key={t} className="flex gap-3 text-ink-600"><CheckCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-paid" aria-hidden />{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="reveal rounded-2xl border border-line bg-cream-50 p-7">
+            <p className="font-semibold text-ink-900">Rentife doesn’t</p>
+            <ul className="mt-4 space-y-3">
+              {scopeDoesnt.map((t) => (
+                <li key={t} className="flex gap-3 text-ink-600"><XCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-ink-400" aria-hidden />{t}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* 6 — Product showcase */}
       <section id="product" className="scroll-mt-20 bg-plum-950 py-20 text-white sm:py-28">
         <div className="container-x">
           <div className="max-w-2xl">
             <p className="kicker !text-pink-300">Inside Rentife</p>
             <h2 className="display-2 mt-3 text-balance">One calm place for every shilling, tenant and building</h2>
-            <p className="mt-4 text-lg leading-relaxed text-white/70">Real screens from the Rentife app, shown with our demo organisation.</p>
+            <p className="mt-4 text-lg leading-relaxed text-white/70">Real screens from the Rentife app. The names, units and amounts are demo data from our sample organisation, not real customers.</p>
           </div>
           <div className="mt-10">
             <ProductShowcase shots={shots} />
@@ -281,7 +313,7 @@ export default function Home() {
         </div>
         <p className="mt-8 text-center text-sm text-ink-600">
           Prices in Kenyan shillings, excluding VAT. Each plan has a monthly minimum.{" "}
-          <Link href="/pricing" className="font-semibold text-plum-800 underline-offset-4 hover:underline">Compare plans and work out your cost</Link>
+          <Link href="/pricing#calculator" className="font-semibold text-plum-800 underline-offset-4 hover:underline">Work out your monthly cost</Link>
         </p>
       </section>
 
@@ -304,8 +336,8 @@ export default function Home() {
             <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
               <div>
                 <p className="kicker">What changes on day one</p>
-                <h2 className="display-2 mt-3 text-balance">Less chasing. More certainty.</h2>
-                <p className="lead mt-4">Rentife is new, so instead of borrowed quotes, here is exactly what you get from your first matched payment.</p>
+                <h2 className="display-2 mt-3 text-balance">Less checking. More certainty.</h2>
+                <p className="lead mt-4">Rentife is new, so there are no customer quotes here yet. We won’t invent any. Instead, here is exactly what you get from your first matched payment.</p>
                 <Link href="/book-setup" className="btn btn-primary mt-7">Book a free setup <ArrowRight size={16} weight="bold" /></Link>
               </div>
               <ul className="grid gap-4">
@@ -329,7 +361,21 @@ export default function Home() {
         <SectionHeading kicker="Security" title="Careful with your money and your tenants' data">
           Built in from the start, not added later. Every point below works in Rentife today.
         </SectionHeading>
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          {protectedPlain.map((g) => (
+            <div key={g.who} className="reveal rounded-2xl bg-plum-50 p-7 ring-1 ring-plum-100">
+              <p className="kicker">In plain terms</p>
+              <h3 className="display-3 mt-1.5">{g.who}</h3>
+              <ul className="mt-4 space-y-3">
+                {g.points.map((t) => (
+                  <li key={t} className="flex gap-3 text-ink-600"><ShieldCheck size={20} weight="fill" className="mt-0.5 shrink-0 text-plum-600" aria-hidden />{t}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-12 font-semibold">The technical detail</p>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {security.map(({ icon: Icon, t, d }) => (
             <li key={t} className="reveal rounded-2xl border border-line bg-white p-6 shadow-card">
               <Icon size={24} className="text-plum-600" aria-hidden />
@@ -372,7 +418,7 @@ export default function Home() {
       </section>
 
       {/* 13 — Final CTA */}
-      <FinalCta text="Spend less time chasing payments and more time growing your property portfolio." />
+      <FinalCta text="Spend less time checking payments and more time growing your property portfolio." />
     </>
   );
 }
