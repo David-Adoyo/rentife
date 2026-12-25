@@ -281,3 +281,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Homepage hero: thick diagonal bands in the theme colours, crossing like a woven cloth.
+   A soft ivory halo keeps the headline and buttons easy to read. Decorative only. */
+.hero-weave {
+  background-color: var(--color-cream-100);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(53, 24, 61, 0.13) 0 22px, transparent 22px 88px),
+    repeating-linear-gradient(-45deg, rgba(182, 90, 131, 0.16) 0 22px, transparent 22px 88px),
+    repeating-linear-gradient(45deg, transparent 0 40px, rgba(112, 75, 120, 0.16) 40px 48px, transparent 48px 88px),
+    repeating-linear-gradient(-45deg, transparent 0 40px, rgba(112, 75, 120, 0.12) 40px 48px, transparent 48px 88px);
+}
+.hero-weave-halo {
+  background: radial-gradient(60% 46% at 50% 26%, rgba(247, 245, 243, 0.94) 0%, rgba(247, 245, 243, 0.78) 45%, rgba(247, 245, 243, 0) 100%);
+}

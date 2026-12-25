@@ -104,8 +104,9 @@ export default function Home() {
   return (
     <>
       {/* 2 — Hero */}
-      <section className="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[560px] bg-[linear-gradient(to_right,rgba(53,24,61,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(53,24,61,0.045)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_80%_at_50%_0%,black,transparent)]" />
+      <section className="relative isolate overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
+        <div aria-hidden className="hero-weave absolute inset-0 -z-20" />
+        <div aria-hidden className="hero-weave-halo absolute inset-0 -z-10" />
         <div className="container-x">
           <div className="mx-auto max-w-3xl text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink-600 shadow-soft">
