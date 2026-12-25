@@ -20,29 +20,46 @@ export const placeholders = {
 
 export type NavLink = { label: string; href: string; description?: string };
 export type NavGroup = { title: string; links: NavLink[] };
-export type NavItem = { label: string; href: string };
 
-export const nav: NavItem[] = [
-  { label: "For landlords", href: "/for-landlords" },
-  { label: "For agents", href: "/for-agents" },
-  { label: "For diaspora owners", href: "/for-diaspora-owners" },
+/** Top navigation. Items with `items` open a menu; the rest are plain links. */
+export type MenuItem = { label: string; href: string; description: string };
+export type TopNav = { label: string; href: string; items?: MenuItem[] };
+
+export const nav: TopNav[] = [
+  { label: "Product", href: "/how-it-works", items: [
+    { label: "How it works", href: "/how-it-works", description: "From M-Pesa payment to receipt, step by step" },
+    { label: "M-Pesa matching", href: "/how-it-works#matching", description: "Payments land on the right unit by themselves" },
+    { label: "Receipts and reminders", href: "/how-it-works#receipts", description: "Numbered receipts and reminders that stop on payment" },
+    { label: "Owner statements", href: "/for-agents", description: "Commission, expenses and remittance per owner" },
+  ] },
+  { label: "Solutions", href: "/for-landlords", items: [
+    { label: "Landlords", href: "/for-landlords", description: "Stop chasing rent" },
+    { label: "Agents and property managers", href: "/for-agents", description: "Manage properties professionally" },
+    { label: "Diaspora owners", href: "/for-diaspora-owners", description: "Stay in control from anywhere" },
+  ] },
   { label: "Pricing", href: "/pricing" },
+  { label: "Resources", href: "/guides", items: [
+    { label: "Guides", href: "/guides", description: "Rent collection, M-Pesa and tax, explained" },
+    { label: "Rental income tax guide", href: "/guides/monthly-rental-income-tax-kenya", description: "The monthly MRI figure and how to file it" },
+    { label: "Help centre", href: "/help", description: "Answers for landlords, caretakers and tenants" },
+    { label: "System status", href: "/status", description: "Live status of payments and messages" },
+  ] },
   { label: "Security", href: "/security" },
 ];
 
 export const footerColumns: NavGroup[] = [
   {
-    title: "Need help?",
+    title: "Product",
     links: [
-      { label: "Book a free setup", href: "/book-setup" },
-      { label: "Frequently asked questions", href: "/for-landlords#faq" },
       { label: "How it works", href: "/how-it-works" },
-      { label: "Guides for landlords and agents", href: "/guides" },
-      { label: "Rental income tax guide", href: "/guides/monthly-rental-income-tax-kenya" },
+      { label: "M-Pesa matching", href: "/how-it-works#matching" },
+      { label: "Receipts", href: "/how-it-works#receipts" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "Security", href: "/security" },
     ],
   },
   {
-    title: "Rentife for",
+    title: "Solutions",
     links: [
       { label: "Landlords", href: "/for-landlords" },
       { label: "Agents and property managers", href: "/for-agents" },
@@ -51,16 +68,17 @@ export const footerColumns: NavGroup[] = [
     ],
   },
   {
-    title: "Company",
+    title: "Resources",
     links: [
-      { label: "Pricing", href: "/pricing" },
-      { label: "Security", href: "/security" },
+      { label: "Guides", href: "/guides" },
+      { label: "Rental income tax guide", href: "/guides/monthly-rental-income-tax-kenya" },
       { label: "Help centre", href: "/help" },
-      { label: "Status", href: "/status" },
+      { label: "FAQ", href: "/for-landlords#faq" },
+      { label: "System status", href: "/status" },
     ],
   },
   {
-    title: "Legal & privacy",
+    title: "Legal",
     links: [
       { label: "Terms of service", href: "/legal/terms" },
       { label: "Privacy notice", href: "/legal/privacy" },

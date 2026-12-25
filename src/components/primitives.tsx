@@ -2,18 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
-/** Small uppercase label with the brand pink dot (the section "eyebrow"). */
+/** Small berry label above a heading (the section "kicker"). */
 export function Eyebrow({ children, tone = "dark", as: Tag = "p" }: { children: ReactNode; tone?: "dark" | "light"; as?: "p" | "span" }) {
-  return (
-    <Tag
-      className={`flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] ${
-        tone === "light" ? "text-white/85" : "text-ink-900"
-      }`}
-    >
-      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-pink-500" />
-      {children}
-    </Tag>
-  );
+  return <Tag className={`block text-[0.8125rem] font-semibold tracking-[0.02em] ${tone === "light" ? "text-pink-300" : "text-pink-700"}`}>{children}</Tag>;
 }
 
 /** A visible, honest placeholder token from the masterplan register. */
@@ -26,7 +17,7 @@ export function Money({ cents, className = "" }: { cents: number; className?: st
   const shillings = Math.round(cents / 100);
   return (
     <span className={`num whitespace-nowrap ${className}`}>
-      <span className="mr-[0.2em] text-[0.8em] opacity-70">KSh</span>
+      <span className="mr-[0.2em] text-[0.8em] font-normal">KSh</span>
       <span className="font-medium">{shillings.toLocaleString("en-KE")}</span>
     </span>
   );
@@ -84,5 +75,28 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
     <Link href={href} className="inline-flex items-center gap-1.5 font-semibold text-pink-700 underline-offset-4 hover:underline">
       {children} <ArrowRight size={16} weight="bold" />
     </Link>
+  );
+}
+
+/** Standard section heading: small berry kicker, heading and optional lead paragraph. */
+export function SectionHeading({
+  kicker,
+  title,
+  children,
+  center = false,
+  as: Tag = "h2",
+}: {
+  kicker?: string;
+  title: ReactNode;
+  children?: ReactNode;
+  center?: boolean;
+  as?: "h1" | "h2";
+}) {
+  return (
+    <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+      {kicker && <p className="kicker">{kicker}</p>}
+      <Tag className={`${Tag === "h1" ? "display-1" : "display-2"} ${kicker ? "mt-3" : ""} text-balance`}>{title}</Tag>
+      {children && <div className={`lead mt-4 ${center ? "text-balance" : ""}`}>{children}</div>}
+    </div>
   );
 }

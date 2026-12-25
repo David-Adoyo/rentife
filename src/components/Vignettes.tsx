@@ -38,12 +38,13 @@ export type SceneKind =
 
 export type SceneTone = "plum" | "pink" | "dusk" | "blush" | "night";
 
+// Restrained backgrounds: deep plum, warm ivory and soft violet tints, with a faint grid. No loud gradients.
 const tones: Record<SceneTone, string> = {
-  plum: "bg-[radial-gradient(120%_90%_at_20%_10%,#7a2a70_0%,#4a2052_45%,#2a0f2e_100%)]",
-  pink: "bg-[radial-gradient(120%_90%_at_80%_10%,#f28cc0_0%,#e94098_40%,#9c1f63_100%)]",
-  dusk: "bg-[linear-gradient(160deg,#5e1957_0%,#b0236c_60%,#e94098_100%)]",
-  blush: "bg-[radial-gradient(120%_100%_at_30%_0%,#fff_0%,#fce6f1_45%,#f1c9de_100%)]",
-  night: "bg-[radial-gradient(100%_80%_at_50%_0%,#4a2052_0%,#1e0a21_100%)]",
+  plum: "bg-plum-800 bg-[radial-gradient(90%_70%_at_20%_0%,rgba(112,75,120,0.55),transparent_70%)]",
+  pink: "bg-plum-100 bg-[radial-gradient(90%_70%_at_80%_0%,rgba(255,255,255,0.9),transparent_70%)]",
+  dusk: "bg-plum-900 bg-[radial-gradient(90%_70%_at_80%_0%,rgba(182,90,131,0.35),transparent_70%)]",
+  blush: "bg-cream-50 bg-[radial-gradient(90%_70%_at_30%_0%,rgba(240,233,241,1),transparent_70%)]",
+  night: "bg-plum-950 bg-[radial-gradient(90%_70%_at_50%_0%,rgba(112,75,120,0.45),transparent_70%)]",
 };
 
 export type Photo = { src: string; alt?: string; position?: string; priority?: boolean };
@@ -76,8 +77,8 @@ export function Scene({
           style={{ objectPosition: photo.position ?? "center" }}
         />
         {/* Brand grade: a soft plum fall-off so every photo sits in the same light. */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(74,32,82,0)_50%,rgba(42,15,46,.38)_100%)]" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_100%_0%,rgba(233,64,152,.14),transparent_60%)] mix-blend-soft-light" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(53,24,61,0)_50%,rgba(42,18,48,.38)_100%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_100%_0%,rgba(182,90,131,.14),transparent_60%)] mix-blend-soft-light" />
       </div>
     );
   }
@@ -90,7 +91,7 @@ export function Scene({
       </svg>
       <div className="w-[min(86%,340px)]">{scenes[kind]()}</div>
       {label && (
-        <span className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm mix-blend-luminosity">
+        <span className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-plum-800 shadow-soft">
           Illustration
         </span>
       )}
@@ -121,11 +122,11 @@ export function CollectionRing({ pct, size = 148, stroke = 12 }: { pct: number; 
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${pct}% collected`}>
       <defs>
         <linearGradient id="ring-arc" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e94098" />
-          <stop offset="1" stopColor="#b0236c" />
+          <stop offset="0" stopColor="#b65a83" />
+          <stop offset="1" stopColor="#93406a" />
         </linearGradient>
       </defs>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f1e6ef" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f0e9f1" strokeWidth={stroke} />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -218,7 +219,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
         <Pill tone="paid">Confirmed</Pill>
       </div>
       <div className="grid grid-cols-[72px_1fr] gap-3">
-        <div className="flex aspect-square items-center justify-center rounded-xl bg-[repeating-linear-gradient(45deg,#f1e6ef_0_6px,#fce6f1_6px_12px)] text-[10px] font-semibold text-plum-800">
+        <div className="flex aspect-square items-center justify-center rounded-xl bg-[repeating-linear-gradient(45deg,#f0e9f1_0_6px,#f6e8ef_6px_12px)] text-[10px] font-semibold text-plum-800">
           Meter photo
         </div>
         <div className="num text-sm">
@@ -286,7 +287,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
         ["09:02", "ACA-3C", 2200000, "Learned"],
         ["08:47", "BAR-G2", 950000, "Auto"],
       ].map(([t, u, a, m], i) => (
-        <div key={u as string} className={`flex items-center justify-between rounded-xl px-2 py-2 text-sm ${i === 0 ? "bg-[linear-gradient(90deg,#fce6f1,#fff,#fce6f1)] bg-[length:200%_100%] [animation:shimmer_2s_ease-out_1]" : ""}`}>
+        <div key={u as string} className={`flex items-center justify-between rounded-xl px-2 py-2 text-sm ${i === 0 ? "bg-[linear-gradient(90deg,#f6e8ef,#fff,#f6e8ef)] bg-[length:200%_100%] [animation:shimmer_2s_ease-out_1]" : ""}`}>
           <span className="num text-xs text-ink-600">{t}</span>
           <span className="font-semibold">{u}</span>
           <Money cents={a as number} />

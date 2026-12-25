@@ -21,7 +21,7 @@ export function CostCalculator() {
   const ksh = (n: number) => n.toLocaleString("en-KE", { maximumFractionDigits: 0 });
 
   return (
-    <div className="grid overflow-hidden rounded-[2.5rem] bg-white shadow-soft lg:grid-cols-2">
+    <div className="grid overflow-hidden rounded-2xl bg-white shadow-soft lg:grid-cols-2">
       <form className="space-y-7 p-6 sm:p-10" onSubmit={(e) => e.preventDefault()} aria-label="Cost of chasing inputs">
         <Slider label="Units you manage" value={units} min={1} max={500} step={1} onChange={setUnits} format={(v) => `${v}`} />
         <Slider label="Average monthly rent" value={rent} min={2000} max={150000} step={500} onChange={setRent} format={(v) => `KSh ${ksh(v)}`} />

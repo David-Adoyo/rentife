@@ -1,36 +1,40 @@
 @import "tailwindcss";
 
-/* Rentife design tokens. Colours are sampled from the logo:
-   mark plum #4A2052, tick pink #E94098, wordmark gradient #5E1957 → #E94098. */
+/* Rentife design tokens (2026 refresh).
+   Midnight Plum #35183D · Muted Violet #704B78 · Soft Berry #B65A83 · Warm Ivory #F7F5F3 · Charcoal #242026.
+   Token names are kept so the app and the website share one palette; the logo files keep their own colours. */
 @theme {
-  --color-plum-950: #1e0a21;
-  --color-plum-900: #2a0f2e;
-  --color-plum-800: #4a2052; /* brand primary */
-  --color-plum-700: #5e1957;
-  --color-plum-600: #7a2a70;
-  --color-plum-200: #dcc6d8;
-  --color-plum-100: #f1e6ef;
-  --color-pink-500: #e94098; /* accent: decorative, large text, on dark */
-  --color-pink-300: #f49ac6; /* small pink text on plum (6.3:1) */
-  --color-pink-700: #b0236c; /* pink text on light backgrounds (5.7:1) */
-  --color-pink-100: #fce6f1;
-  --color-cream-100: #f5f1f0; /* page background */
-  --color-cream-50: #fcfafa; /* raised containers */
-  --color-line: #e6dde0;
-  --color-ink-900: #1a1219;
-  --color-ink-600: #6b5c68;
-  --color-ink-400: #9a8e97;
+  --color-plum-950: #1f0d24;
+  --color-plum-900: #2a1230;
+  --color-plum-800: #35183d; /* Midnight Plum: primary buttons, brand headings */
+  --color-plum-700: #4a2754; /* hover on primary */
+  --color-plum-600: #704b78; /* Muted Violet: icons, secondary accents */
+  --color-plum-300: #b9a3be;
+  --color-plum-200: #ddd0df;
+  --color-plum-100: #f0e9f1;
+  --color-plum-50: #f8f4f8;
+  --color-pink-500: #b65a83; /* Soft Berry: small highlights, selected states, decoration */
+  --color-pink-300: #e7b3cb; /* berry text on plum (8.7:1) */
+  --color-pink-700: #93406a; /* berry text on light backgrounds (6.1:1) */
+  --color-pink-100: #f6e8ef;
+  --color-cream-100: #f7f5f3; /* Warm Ivory: page background */
+  --color-cream-50: #fbfaf9; /* raised containers */
+  --color-line: #e7e1e3;
+  --color-ink-900: #242026; /* Charcoal: body text */
+  --color-ink-600: #5e5662; /* supporting text (6.5:1 on ivory) */
+  --color-ink-400: #958b97;
   --color-paid: #1f7a4d;
-  --color-partial: #c98a1e;
+  --color-partial: #b07612;
   --color-overdue: #b3402a;
   --color-vacant: #8c8a80;
 
   --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
   --radius-pill: 9999px;
-  --radius-panel: 3rem;
-  --shadow-soft: 0 1px 2px rgb(26 18 25 / 0.04), 0 8px 24px rgb(74 32 82 / 0.08);
-  --shadow-float: 0 2px 6px rgb(26 18 25 / 0.06), 0 24px 48px -12px rgb(74 32 82 / 0.22);
+  --radius-panel: 1.75rem;
+  --shadow-soft: 0 1px 2px rgb(36 32 38 / 0.04), 0 6px 20px rgb(53 24 61 / 0.06);
+  --shadow-card: 0 1px 1px rgb(36 32 38 / 0.04), 0 2px 6px rgb(36 32 38 / 0.04), 0 12px 32px -8px rgb(53 24 61 / 0.1);
+  --shadow-float: 0 2px 6px rgb(36 32 38 / 0.06), 0 28px 56px -16px rgb(53 24 61 / 0.28);
 }
 
 @layer base {
@@ -44,7 +48,8 @@
     font-family: var(--font-sans);
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden would turn the body into a scroll box and break the sticky header. */
+    overflow-x: clip;
   }
   :focus-visible {
     outline: 2px solid var(--color-pink-700);
@@ -63,22 +68,36 @@
 @layer components {
   /* Display type: large, tight, quiet. */
   .display-1 {
-    font-size: clamp(2.75rem, 7vw, 6.25rem);
-    line-height: 0.98;
+    /* Hero: 40px on phones → 72px on desktop. */
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+    line-height: 1.02;
     letter-spacing: -0.035em;
     font-weight: 500;
   }
   .display-2 {
-    font-size: clamp(2.25rem, 5vw, 4rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+    /* Section headings: 30px → 44px. */
+    font-size: clamp(1.875rem, 1.45rem + 1.4vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
     font-weight: 500;
   }
   .display-3 {
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    /* Card headings: 20px → 24px. */
+    font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
     font-weight: 500;
+  }
+  .lead {
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--color-ink-600);
+  }
+  .kicker {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-pink-700);
   }
 
   .btn {
@@ -88,7 +107,7 @@
     gap: 0.5rem;
     min-height: 44px;
     padding: 0 1.375rem;
-    border-radius: var(--radius-pill);
+    border-radius: 10px;
     font-weight: 600;
     font-size: 0.9375rem;
     transition: background-color 0.2s ease-out, color 0.2s ease-out, border-color 0.2s ease-out, transform 0.2s ease-out;
@@ -104,13 +123,22 @@
   .btn-primary:hover {
     background: var(--color-plum-700);
   }
+  .btn-primary {
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 1px 2px rgb(36 32 38 / 0.2);
+  }
   .btn-outline {
-    border: 1px solid var(--color-ink-900);
+    border: 1px solid rgb(36 32 38 / 0.18);
+    background: #fff;
     color: var(--color-ink-900);
   }
   .btn-outline:hover {
-    background: var(--color-ink-900);
-    color: #fff;
+    border-color: var(--color-plum-800);
+    color: var(--color-plum-800);
+  }
+  .btn-lg {
+    min-height: 50px;
+    padding: 0 1.625rem;
+    font-size: 1rem;
   }
   .btn-light {
     background: #fff;
@@ -129,7 +157,7 @@
 
   .container-x {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1240px;
     margin-inline: auto;
     padding-inline: 1rem;
   }
@@ -218,6 +246,29 @@
 }
 .animate-rise {
   animation: rise 0.25s ease-out both;
+}
+
+/* Section reveal. Added only once JavaScript runs (Reveal.tsx), so content is always visible without it. */
+.js-reveal .reveal {
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.js-reveal .reveal:not(.in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+@keyframes float-y {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.float-slow {
+  animation: float-y 7s ease-in-out infinite;
+}
+.float-slower {
+  animation: float-y 9s ease-in-out infinite 1.2s;
 }
 
 @media (prefers-reduced-motion: reduce) {

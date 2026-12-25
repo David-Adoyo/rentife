@@ -14,7 +14,7 @@ export const faqs = [
 
 export function BeforeAfter() {
   return (
-    <div className="mt-16 grid overflow-hidden rounded-[2.5rem] border border-line md:grid-cols-2">
+    <div className="mt-16 grid overflow-hidden rounded-2xl border border-line md:grid-cols-2">
       <div className="bg-white p-8 sm:p-10">
         <p className="text-sm font-semibold uppercase tracking-[0.12em] text-overdue">Before</p>
         <ul className="mt-5 space-y-3 text-lg text-ink-600">
@@ -38,11 +38,11 @@ export function BeforeAfter() {
 export function AllPaidPanel() {
   const units = ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"];
   return (
-    <div className="mt-12 overflow-hidden rounded-[2.5rem] bg-[radial-gradient(100%_100%_at_0%_0%,#fce6f1_0%,#f1e6ef_50%,#dcc6d8_100%)] p-4 sm:p-10">
+    <div className="mt-12 overflow-hidden rounded-2xl bg-[radial-gradient(100%_100%_at_0%_0%,#f6e8ef_0%,#f0e9f1_50%,#ddd0df_100%)] p-4 sm:p-10">
       <div className="mx-auto max-w-4xl rounded-[1.75rem] bg-white p-6 shadow-float sm:p-8">
         <div className="relative overflow-hidden rounded-2xl bg-plum-800 px-5 py-4 text-white">
           <p className="font-medium">Every unit at Sunrise Court has paid for December</p>
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-[linear-gradient(90deg,transparent,#e94098,transparent)] bg-[length:200%_100%] [animation:shimmer_2.4s_ease-out_1]" />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-[linear-gradient(90deg,transparent,#b65a83,transparent)] bg-[length:200%_100%] [animation:shimmer_2.4s_ease-out_1]" />
         </div>
         <div className="mt-6 grid items-center gap-8 sm:grid-cols-[auto_1fr]">
           <CollectionRing pct={100} size={176} stroke={14} />

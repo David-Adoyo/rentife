@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, Plus } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, CheckCircle, Plus } from "@phosphor-icons/react/dist/ssr";
 import { ArrowDisc, Eyebrow } from "./primitives";
 import { Scene, type SceneKind, type SceneTone } from "./Vignettes";
 
@@ -31,9 +31,9 @@ export function OvalTiles({ tiles }: { tiles: Tile[] }) {
   return (
     <div className="relative">
       <svg aria-hidden className="pointer-events-none absolute inset-0 -z-0 hidden h-full w-full md:block" viewBox="0 0 1000 1600" preserveAspectRatio="none">
-        <path d="M-40 520 C 300 420, 600 700, 1040 300" fill="none" stroke="#e94098" strokeOpacity=".55" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-        <path d="M-40 1100 C 260 900, 640 1200, 1040 860" fill="none" stroke="#e94098" strokeOpacity=".45" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-        <path d="M200 1640 C 260 1400, 520 1380, 700 1250" fill="none" stroke="#e94098" strokeOpacity=".35" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+        <path d="M-40 520 C 300 420, 600 700, 1040 300" fill="none" stroke="#b65a83" strokeOpacity=".55" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+        <path d="M-40 1100 C 260 900, 640 1200, 1040 860" fill="none" stroke="#b65a83" strokeOpacity=".45" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+        <path d="M200 1640 C 260 1400, 520 1380, 700 1250" fill="none" stroke="#b65a83" strokeOpacity=".35" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="relative grid gap-16 md:grid-cols-2 md:gap-x-10 md:gap-y-0">
         <div className="space-y-16 md:space-y-28 md:pt-48">{col(left, 1)}</div>
@@ -68,14 +68,14 @@ export function StadiumCard({
   position?: string;
 }) {
   return (
-    <div id={id} className="scroll-mt-32 rounded-[3rem] border border-pink-500/60 p-3 sm:rounded-[999px] sm:p-5">
+    <div id={id} className="scroll-mt-28 overflow-hidden rounded-2xl border border-line bg-white p-2.5 shadow-card sm:p-3">
       <div className={`flex flex-col items-center gap-6 sm:gap-10 md:flex-row ${flip ? "md:flex-row-reverse" : ""}`}>
-        <Scene kind={scene} tone={tone} className="aspect-[16/10] w-full rounded-[2.5rem] sm:rounded-[999px] md:w-1/2" photo={photo ? { src: photo, position } : undefined} />
+        <Scene kind={scene} tone={tone} className="aspect-[16/10] w-full rounded-xl md:w-1/2" photo={photo ? { src: photo, position } : undefined} />
         <div className="w-full px-4 pb-6 md:w-1/2 md:px-8 md:pb-0">
           <h3 className="display-3">{title}</h3>
           <div className="mt-3 max-w-md text-ink-600">{text}</div>
-          <Link href={href} className="btn btn-outline mt-6">
-            {cta}
+          <Link href={href} className="btn btn-primary mt-6">
+            {cta} <ArrowRight size={16} weight="bold" />
           </Link>
         </div>
       </div>
@@ -90,7 +90,7 @@ export function Faq({ items }: { items: { q: string; a: ReactNode }[] }) {
         <details key={f.q} className="group">
           <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
             {f.q}
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink-900/20 transition-transform group-open:rotate-45">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-plum-800 transition-transform group-open:rotate-45">
               <Plus size={18} />
             </span>
           </summary>
@@ -101,31 +101,31 @@ export function Faq({ items }: { items: { q: string; a: ReactNode }[] }) {
   );
 }
 
-export function FinalCta({ title = "Let your rent collect itself.", text }: { title?: string; text?: string }) {
+export function FinalCta({ title = "Let your rent collect itself.", text = "Spend less time chasing payments and more time growing your property portfolio." }: { title?: string; text?: string }) {
   return (
     <section className="container-x py-16 sm:py-24">
-      <div className="relative overflow-hidden rounded-[3rem] bg-plum-800 px-6 py-16 text-white sm:px-16 sm:py-24">
-        <svg aria-hidden className="absolute -right-24 -top-24 h-[480px] w-[480px] opacity-40" viewBox="0 0 400 400">
-          <circle cx="200" cy="200" r="198" fill="none" stroke="#e94098" />
-          <circle cx="200" cy="200" r="140" fill="none" stroke="#e94098" strokeOpacity=".6" />
-        </svg>
-        <Eyebrow tone="light">Free until your first payment is matched</Eyebrow>
-        <h2 className="display-2 mt-4 max-w-3xl">{title}</h2>
-        {text && <p className="mt-4 max-w-xl text-lg text-white/80">{text}</p>}
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/book-setup" className="btn btn-light">
-            Book a free setup <ArrowRight size={16} weight="bold" />
-          </Link>
-          <Link href="/how-it-works" className="btn btn-ghost-light">
-            See how it works
-          </Link>
+      <div className="relative overflow-hidden rounded-[28px] bg-plum-800 px-6 py-16 text-center text-white sm:px-16 sm:py-24">
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(182,90,131,0.28),transparent_70%)]" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(70%_70%_at_50%_30%,black,transparent)]" />
+        <div className="relative">
+          <p className="kicker !text-pink-300">Free until your first payment is matched</p>
+          <h2 className="display-2 mx-auto mt-4 max-w-2xl text-balance">{title}</h2>
+          {text && <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white/75">{text}</p>}
+          <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link href="/book-setup" className="btn btn-light btn-lg">
+              Book a free setup <ArrowRight size={16} weight="bold" />
+            </Link>
+            <Link href="/how-it-works" className="btn btn-ghost-light btn-lg">
+              Explore the platform
+            </Link>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/** Sub-page hero: rounded panel with a scene, then a split heading underneath. */
+/** Sub-page hero: headline and copy beside a framed photo with its product vignette. */
 export function PageHero({
   eyebrow,
   title,
@@ -146,26 +146,34 @@ export function PageHero({
   position?: string;
 }) {
   return (
-    <>
-      <div className="px-2 pt-2 sm:px-4 sm:pt-4">
-        <Scene kind={scene} tone={tone} className="h-[64vh] max-h-[560px] min-h-[420px] rounded-b-[3rem] rounded-t-[2rem] pt-20 sm:rounded-b-[6rem]" photo={photo ? { src: photo, position, priority: true } : undefined} sizes="100vw" />
-      </div>
-      <section className="container-x pb-8 pt-14 sm:pt-20">
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
-          <div>
-            {/* One H1 holding the topic (eyebrow) and the headline: same look, clearer to search engines. */}
-            <h1>
-              <Eyebrow as="span">{eyebrow}</Eyebrow>
-              <span className="display-1 mt-4 block text-balance">{title}</span>
-            </h1>
-          </div>
-          <div className="text-lg leading-relaxed text-ink-600 lg:pb-3">
-            {text}
-            {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}
+    <section className="relative overflow-hidden pb-6 pt-10 sm:pt-16">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[linear-gradient(to_right,rgba(53,24,61,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(53,24,61,0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_80%_at_30%_0%,black,transparent)]" />
+      <div className="container-x grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+        <div>
+          {/* One H1 holding the topic (eyebrow) and the headline: same look, clearer to search engines. */}
+          <h1>
+            <Eyebrow as="span">{eyebrow}</Eyebrow>
+            <span className="display-1 mt-4 block text-balance text-plum-800">{title}</span>
+          </h1>
+          <div className="lead mt-5 max-w-xl">{text}</div>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            {children ?? (
+              <>
+                <Link href="/book-setup" className="btn btn-primary btn-lg">Book a free setup <ArrowRight size={16} weight="bold" /></Link>
+                <Link href="/how-it-works" className="btn btn-outline btn-lg">Explore the platform</Link>
+              </>
+            )}
           </div>
         </div>
-      </section>
-    </>
+        <Scene
+          kind={scene}
+          tone={tone}
+          className="aspect-[4/3] rounded-[24px] shadow-float lg:aspect-[5/4]"
+          photo={photo ? { src: photo, position, priority: true } : undefined}
+          sizes="(min-width: 1024px) 560px, 100vw"
+        />
+      </div>
+    </section>
   );
 }
 
@@ -175,16 +183,16 @@ export function FeatureRows({ rows }: { rows: { id: string; title: string; text:
     <div className="space-y-20 sm:space-y-28">
       {rows.map((r, i) => (
         <section key={r.id} id={r.id} className="scroll-mt-32 grid items-center gap-8 md:grid-cols-2 md:gap-16">
-          <Scene kind={r.scene} tone={r.tone} className={`aspect-square rounded-full ${i % 2 ? "md:order-2" : ""}`} />
+          <Scene kind={r.scene} tone={r.tone} className={`aspect-[5/4] rounded-[24px] shadow-card ${i % 2 ? "md:order-2" : ""}`} />
           <div>
-            <p className="num text-sm font-bold text-pink-700">{String(i + 1).padStart(2, "0")}</p>
+            <p className="num kicker">{String(i + 1).padStart(2, "0")}</p>
             <h2 className="display-2 mt-2 text-balance">{r.title}</h2>
             <div className="mt-4 text-lg leading-relaxed text-ink-600">{r.text}</div>
             {r.points && (
               <ul className="mt-6 space-y-3">
                 {r.points.map((p) => (
                   <li key={p} className="flex gap-3">
-                    <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full bg-pink-500" />
+                    <CheckCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-plum-600" aria-hidden />
                     {p}
                   </li>
                 ))}

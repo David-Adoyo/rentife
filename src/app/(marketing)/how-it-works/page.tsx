@@ -88,7 +88,7 @@ export default function HowItWorks() {
       </section>
 
       <section id="people" className="scroll-mt-28 px-2 pt-24 sm:px-4 sm:pt-36">
-        <div className="rounded-[3rem] bg-cream-50 py-16 sm:rounded-[4rem] sm:py-24">
+        <div className="rounded-[28px] bg-cream-50 py-16 sm:rounded-[28px] sm:py-24">
           <div className="container-x">
             <SplitHeading eyebrow="Caretakers and tenants" title="Good for everyone in the building">
               Caretakers stop being blamed for missing cash. Tenants get proof of every payment and never need another app.
@@ -125,7 +125,7 @@ export default function HowItWorks() {
         <h2 className="display-2 mt-4 max-w-3xl">From sign-up to your first matched payment</h2>
         <ol className="mt-12 grid gap-4 md:grid-cols-4">
           {timeline.map(([t, d], i) => (
-            <li key={t} className="relative rounded-[2rem] bg-white p-7 shadow-soft">
+            <li key={t} className="relative rounded-2xl bg-white p-7 shadow-soft">
               <span className="num text-sm font-bold text-pink-700">Step {i + 1}</span>
               <p className="mt-3 text-xl font-medium">{t}</p>
               <p className="mt-2 text-ink-600">{d}</p>

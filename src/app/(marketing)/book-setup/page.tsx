@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function BookSetup() {
   return (
-    <section className="container-x pb-24 pt-36 sm:pt-44">
+    <section className="container-x pb-24 pt-14 sm:pt-20">
       <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
           <Eyebrow>Book a free setup</Eyebrow>

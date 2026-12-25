@@ -56,7 +56,7 @@ export default function ForLandlords() {
         </SplitHeading>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f) => (
-            <Link key={f.title} href={f.href} className="group overflow-hidden rounded-[2rem] bg-white shadow-soft">
+            <Link key={f.title} href={f.href} className="group overflow-hidden rounded-2xl bg-white shadow-soft">
               <Scene kind={f.scene} tone={f.tone} label={false} className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.02]" />
               <div className="p-7">
                 <h3 className="text-xl font-medium group-hover:text-pink-700">{f.title}</h3>

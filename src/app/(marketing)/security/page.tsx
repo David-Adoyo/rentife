@@ -39,7 +39,7 @@ export default function Security() {
         </SplitHeading>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {pillars.map(({ icon: Icon, t, d }) => (
-            <div key={t} className="rounded-[2rem] bg-white p-8 shadow-soft">
+            <div key={t} className="rounded-2xl bg-white p-8 shadow-soft">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pink-100 text-pink-700">
                 <Icon size={24} weight="fill" aria-hidden />
               </span>

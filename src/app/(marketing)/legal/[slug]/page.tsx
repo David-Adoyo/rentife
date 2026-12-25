@@ -29,13 +29,13 @@ export default async function Legal({ params }: { params: Promise<{ slug: string
   if (!d) notFound();
   const others = DOCS.filter((x) => x.slug !== d.slug);
   return (
-    <section className="container-x max-w-3xl pb-24 pt-36 sm:pt-44">
+    <section className="container-x max-w-3xl pb-24 pt-14 sm:pt-20">
       <JsonLd data={breadcrumbs([[d.title, `/legal/${d.slug}`]])} />
       <Eyebrow>Legal and privacy</Eyebrow>
       <h1 className="display-2 mt-4">{d.title}</h1>
       <p className="mt-4 text-ink-600">Version {LEGAL_VERSION} · Effective {LEGAL_EFFECTIVE}</p>
 
-      <div className="mt-8 rounded-[2rem] bg-plum-100 p-7 text-plum-900">
+      <div className="mt-8 rounded-2xl bg-plum-100 p-7 text-plum-900">
         <p className="font-medium">In short</p>
         <ul className="mt-3 list-disc space-y-2 pl-5">{d.summary.map((s) => <li key={s}>{s}</li>)}</ul>
         <p className="mt-4 text-sm">This summary helps you read the document; the full text below is what applies.</p>
@@ -46,7 +46,7 @@ export default async function Legal({ params }: { params: Promise<{ slug: string
         <ol className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">{d.sections.map((s) => <li key={s.h}><a href={`#${anchor(s.h)}`} className="text-plum-800 hover:underline">{s.h}</a></li>)}</ol>
       </nav>
 
-      <div className="mt-10 space-y-10 rounded-[2rem] bg-white p-7 leading-relaxed shadow-soft sm:p-10">
+      <div className="mt-10 space-y-10 rounded-2xl bg-white p-7 leading-relaxed shadow-soft sm:p-10">
         {d.sections.map((s) => (
           <section key={s.h} id={anchor(s.h)} className="scroll-mt-32">
             <h2 className="text-xl font-medium">{s.h}</h2>
@@ -61,7 +61,7 @@ export default async function Legal({ params }: { params: Promise<{ slug: string
         ))}
       </div>
 
-      <div className="mt-10 rounded-[2rem] border border-line p-7">
+      <div className="mt-10 rounded-2xl border border-line p-7">
         <p className="font-medium">These documents work together</p>
         <p className="mt-2 text-ink-600">The Terms of Service are the agreement between you and Rentife. The Data Processing Agreement and the Privacy Notice form part of it.</p>
         <ul className="mt-4 flex flex-wrap gap-3">{others.map((o) => <li key={o.slug}><Link href={`/legal/${o.slug}`} className="btn btn-outline">{o.title}</Link></li>)}</ul>

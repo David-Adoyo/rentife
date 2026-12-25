@@ -37,7 +37,7 @@ export function BookSetupForm() {
 
   if (state === "done") {
     return (
-      <div className="flex flex-col items-start justify-center rounded-[2.5rem] bg-white p-8 shadow-soft sm:p-12" role="status">
+      <div className="flex flex-col items-start justify-center rounded-2xl bg-white p-8 shadow-soft sm:p-12" role="status">
         <CheckCircle size={48} weight="fill" className="text-paid" aria-hidden />
         <h2 className="display-3 mt-5">Thank you, we’ve got your request</h2>
         <p className="mt-3 text-ink-600">We’ll be in touch at the time you chose to set up Rentife with you.</p>
@@ -50,7 +50,7 @@ export function BookSetupForm() {
     errors[k] ? <p id={`${k}-error`} className="mt-1.5 text-sm text-overdue">{errors[k]}</p> : null;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="relative space-y-5 rounded-[2.5rem] bg-white p-6 shadow-soft sm:p-10">
+    <form onSubmit={onSubmit} noValidate className="relative space-y-5 rounded-2xl bg-white p-6 shadow-soft sm:p-10">
       {/* Honeypot for bots: hidden from people and screen readers. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor="company">Company</label>

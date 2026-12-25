@@ -1,38 +1,35 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { pageMeta } from "@/lib/seo";
-import { GuideLinks } from "@/components/SeoBlocks";
 import Link from "next/link";
-import { ArrowRight, CheckCircle, DeviceMobile, HandCoins, MapPin, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
-import { plans } from "@/content/pricing";
-import { Eyebrow, Money, SplitHeading } from "@/components/primitives";
-import { StoryCarousel, type Story } from "@/components/StoryCarousel";
-import { FinalCta, OvalTiles, StadiumCard, type Tile } from "@/components/Sections";
-import { CollectionRing } from "@/components/Vignettes";
-
-const stories: Story[] = [
-  { tag: "Reminders", title: "Never chase rent", href: "/how-it-works#reminders", scene: "reminder", tone: "plum", photo: "/people/property-kasarani.webp", position: "50% 55%", place: "Kasarani · Apartment block" },
-  { tag: "Matching", title: "Smart matching", href: "/how-it-works#matching", scene: "match", tone: "pink", photo: "/people/property-ruaka.webp", position: "50% 45%", place: "Ruaka · Residential towers" },
-  { tag: "Receipts", title: "Instant receipts", href: "/how-it-works#receipts", scene: "receipt", tone: "dusk", photo: "/people/property-rongai.webp", position: "50% 55%", place: "Rongai · Bedsitters" },
-  { tag: "Utilities", title: "Water and power billing", href: "/how-it-works#utilities", scene: "meter", tone: "blush", photo: "/people/property-kilimani.webp", position: "50% 50%", place: "Kilimani · Metered apartments" },
-  { tag: "Deposits", title: "Deposits without disputes", href: "/how-it-works#deposits", scene: "deposit", tone: "plum", photo: "/people/property-southb.webp", position: "50% 55%", place: "South B · Maisonettes" },
-  { tag: "Tax", title: "Tax figure ready before the 20th", href: "/how-it-works#tax", scene: "tax", tone: "pink", photo: "/people/property-westlands.webp", position: "50% 50%", place: "Westlands · Shops and flats" },
-];
-
-const tiles: Tile[] = [
-  { eyebrow: "Landlords", title: "Stop chasing rent", href: "/for-landlords", scene: "ring", tone: "pink", photo: "/people/tile-landlord.webp", position: "50% 30%", text: "Reminders go out on schedule and stop the moment a tenant pays." },
-  { eyebrow: "Agents", title: "Owner statements and commission", href: "/for-agents", scene: "statement", tone: "plum", photo: "/people/tile-agent.webp", position: "50% 25%", text: "Commission, expenses and net remittance per owner, every month." },
-  { eyebrow: "Diaspora owners", title: "See every shilling from anywhere", href: "/for-diaspora-owners", scene: "feed", tone: "dusk", photo: "/people/tile-diaspora.webp", position: "45% 30%", text: "Payment data straight from M-Pesa confirmations, not typed by an agent." },
-  { eyebrow: "Security", title: "Your money never touches us", href: "/security", scene: "flow", tone: "pink", photo: "/people/tile-security.webp", position: "50% 30%", text: "Rent goes into your own Paybill, Till or bank. Rentife only reads confirmations." },
-];
-
-const trust = [
-  { icon: HandCoins, t: "Your money never touches us" },
-  { icon: CheckCircle, t: "Works with your existing Paybill or Till" },
-  { icon: MapPin, t: "Built for Kenya" },
-  { icon: DeviceMobile, t: "No app for tenants" },
-];
-
+import {
+  ArrowRight,
+  Bell,
+  CheckCircle,
+  ClipboardText,
+  DeviceMobile,
+  Eye,
+  FileLock,
+  Globe,
+  HandCoins,
+  Key,
+  Lightning,
+  MagnifyingGlass,
+  Notebook,
+  Receipt,
+  ShieldCheck,
+  Swap,
+  Users,
+  Vault,
+  WarningCircle,
+} from "@phosphor-icons/react/dist/ssr";
+import { pageMeta } from "@/lib/seo";
+import { GUIDES } from "@/content/guides";
+import { HeroProduct } from "@/components/home/HeroProduct";
+import { ProductShowcase, type Shot } from "@/components/home/ProductShowcase";
+import { PricingCards } from "@/components/PricingCards";
+import { SectionHeading } from "@/components/primitives";
+import { FinalCta } from "@/components/Sections";
+import { testimonials } from "@/content/testimonials";
 
 export const metadata: Metadata = pageMeta({
   title: "Rentife | Property Management & Rent Collection in Kenya",
@@ -40,192 +37,342 @@ export const metadata: Metadata = pageMeta({
   path: "/",
 });
 
+const heroTrust = ["Your money never touches us", "Works with your existing Paybill or Till", "No app required for tenants", "Built for Kenya"];
+
+const trust = [
+  { icon: HandCoins, t: "Direct landlord payments", d: "Tenants pay into your own Paybill, Till or bank account." },
+  { icon: Swap, t: "Automatic reconciliation", d: "Each M-Pesa payment is matched to the right tenant and unit." },
+  { icon: Receipt, t: "Instant digital receipts", d: "A numbered receipt the moment the payment is matched." },
+  { icon: DeviceMobile, t: "No tenant app", d: "Tenants pay the way they already do, from any phone." },
+];
+
+const problems = [
+  { icon: Bell, t: "Chasing tenants for rent", d: "Calls and messages every month, and awkward follow-ups." },
+  { icon: MagnifyingGlass, t: "Checking M-Pesa messages by hand", d: "Scrolling statements to work out who paid what." },
+  { icon: WarningCircle, t: "Payments on the wrong unit", d: "A missing or mistyped account number, and the books are off." },
+  { icon: Notebook, t: "Missing payment records", d: "Notebooks and spreadsheets that never quite add up." },
+  { icon: ClipboardText, t: "Late owner reports", d: "Statements put together days after the month closes." },
+  { icon: Globe, t: "Managing from far away", d: "Relying on screenshots and phone calls to know what came in." },
+];
+
+const steps = [
+  { n: "01", t: "Tenant pays", d: "Into your existing Paybill or Till, using their unit code as the account number. No app, no new habits." },
+  { n: "02", t: "Rentife matches and receipts", d: "The payment is matched to the right tenant and unit, and a numbered receipt is issued. Anything unclear waits for you." },
+  { n: "03", t: "You see everything", d: "Collection rate, arrears, owner statements and your rental income tax figure, always up to date." },
+];
+
+const shots: Shot[] = [
+  { id: "payments", label: "M-Pesa reconciliation", title: "Only the unclear payments need you", text: "Most payments match by themselves. When a tenant forgets the account number, Rentife shows its best guesses and remembers your choice for next time.", src: "/product/payments.webp", alt: "Rentife Payments screen: money received this month, share matched automatically, and a review card for an M-Pesa payment with three suggested tenants" },
+  { id: "payment", label: "Payments and receipts", title: "Every payment, fully traceable", text: "See exactly what M-Pesa sent, where the money went and the receipt issued for it, with a public page anyone can use to check a receipt.", src: "/product/payment.webp", alt: "Rentife payment detail: matched automatically, the M-Pesa transaction details, the unit it was applied to and the numbered receipt" },
+  { id: "tenant", label: "Tenant management", title: "A clear statement for every tenant", text: "Balance owed, rent, tenancy dates and a running statement of charges, payments, credits and waivers.", src: "/product/tenant.webp", alt: "Rentife tenant page showing balance owed, unit, monthly rent and a statement of charges and payments" },
+  { id: "statements", label: "Owner statements", title: "Owner statements in one click", text: "Rent collected, commission and approved expenses become a monthly statement, sent as a PDF. Rentife never moves the money.", src: "/product/statements.webp", alt: "Rentife Owners and statements screen with a monthly owner statement, commission and expenses" },
+  { id: "portal", label: "Property dashboard", title: "Property owners see their own buildings", text: "A view-only dashboard for each owner: collection rate, what tenants owe, repairs and recent payments.", src: "/product/ownerportal.webp", alt: "Rentife property owner dashboard with a collection ring, amount owed by tenants and recent payments" },
+  { id: "reports", label: "Reports", title: "Reports you can hand to anyone", text: "Collection rate by month, arrears ageing, occupancy and income by property, ready to print or export as CSV.", src: "/product/reports.webp", alt: "Rentife Reports screen with collection rate by month and arrears ageing tables" },
+  { id: "utilities", label: "Water and power", title: "Meter readings become bills", text: "Caretakers record readings with photos, unusual readings are flagged, and charges are added to each tenant's invoice.", src: "/product/utilities.webp", alt: "Rentife Utilities screen with water and electricity rounds per property and recent meter readings" },
+];
+
+const solutions = [
+  { who: "Landlords", t: "Stop chasing rent.", d: "Automate payment tracking, receipts and tenant reminders.", href: "/for-landlords", photo: "/people/tile-landlord.webp", alt: "A Kenyan landlord checking rent payments on her phone", pos: "50% 30%" },
+  { who: "Agents", t: "Manage properties professionally.", d: "Track collections, commissions, expenses and owner statements.", href: "/for-agents", photo: "/people/tile-agent.webp", alt: "A property agent reviewing statements on a laptop", pos: "50% 25%" },
+  { who: "Diaspora owners", t: "Stay in control from anywhere.", d: "Monitor rental income, payments and property performance remotely.", href: "/for-diaspora-owners", photo: "/people/tile-diaspora.webp", alt: "A Kenyan property owner abroad checking rent on a laptop", pos: "45% 30%" },
+  { who: "Property managers", t: "Manage every unit efficiently.", d: "Centralise property records, collections and tenant information.", href: "/for-agents", photo: "/people/tile-buildings.webp", alt: "Modern apartment buildings in Nairobi", pos: "50% 50%" },
+];
+
+const benefits = [
+  { icon: Lightning, t: "Receipts in seconds", d: "Tenants get a numbered receipt as soon as their payment is matched, so there are no more \u201cdid you get my rent?\u201d calls." },
+  { icon: CheckCircle, t: "Reminders that know who paid", d: "Reminders go out on your schedule and stop the moment a tenant pays." },
+  { icon: Users, t: "Everyone sees only their part", d: "Owners, managers, caretakers and property owners each have their own view." },
+];
+
+const security = [
+  { icon: HandCoins, t: "Payment data", d: "Rent goes to your own account. Rentife reads payment confirmations; it never holds or moves money." },
+  { icon: Key, t: "Account security", d: "Owners and managers sign in with a password and an authenticator app, and get an email when a new device signs in." },
+  { icon: Users, t: "Access controls", d: "Each role sees only what it needs. Caretakers never see rent or payments." },
+  { icon: Eye, t: "Tenant information", d: "Payer phone numbers are masked to the last digits, and full ID numbers are never stored." },
+  { icon: FileLock, t: "Financial records", d: "Payments and statement entries are never edited or deleted. Corrections are new, visible entries." },
+  { icon: Vault, t: "Data privacy", d: "Each organisation's data is kept apart at the database level, under Kenya's Data Protection Act, 2019." },
+];
+
+const guideSlugs = ["automate-rent-collection-kenya", "m-pesa-rent-reconciliation", "diaspora-monitor-rental-property-kenya"];
+const guideThumbs = ["/people/property-kasarani.webp", "/people/property-ruaka.webp", "/people/property-westlands.webp"];
+
 export default function Home() {
+  const guides = guideSlugs.map((s) => GUIDES.find((g) => g.slug === s)!).filter(Boolean);
+
   return (
     <>
-      {/* 1 — Hero panel (rounded media block under the floating nav) */}
-      <div className="px-2 pt-2 sm:px-4 sm:pt-4">
-        <div className="relative isolate overflow-hidden rounded-b-[3rem] rounded-t-[2rem] bg-plum-900 pt-28 sm:rounded-b-[7rem] sm:pt-32">
-          <Image
-            src="/people/hero-courtyard.webp"
-            alt="A smiling Kenyan landlord couple on a bench in the sunny courtyard of their apartment block, looking at a rent payment on their phone"
-            fill
-            priority
-            sizes="100vw"
-            className="-z-20 object-cover object-[18%_center] sm:object-[25%_center]"
-          />
-          {/* A light, warm wash on the right so the product cards stand out while the sunlit photo stays warm. */}
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(42,15,46,0)_35%,rgba(42,15,46,.12)_65%,rgba(42,15,46,.3)_100%),linear-gradient(180deg,rgba(42,15,46,.18)_0%,rgba(42,15,46,0)_25%,rgba(42,15,46,0)_70%,rgba(42,15,46,.25)_100%)]" />
-          <HeroVisual />
-        </div>
-      </div>
-
-      <section className="container-x pt-14 sm:pt-20">
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
-          <h1>
-            <Eyebrow as="span">Property management and rent collection in Kenya</Eyebrow>
-            <span className="display-1 mt-4 block text-balance">Rent that collects itself.</span>
-          </h1>
-          <div className="lg:pb-3">
-            <p className="text-lg leading-relaxed text-ink-600">
-              Automatic M-Pesa matching, instant receipts and polite reminders for Kenyan landlords. Your money goes straight to your own Paybill.
+      {/* 2 — Hero */}
+      <section className="relative overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[560px] bg-[linear-gradient(to_right,rgba(53,24,61,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(53,24,61,0.045)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_80%_at_50%_0%,black,transparent)]" />
+        <div className="container-x">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink-600 shadow-soft">
+              <span className="h-1.5 w-1.5 rounded-full bg-pink-500" aria-hidden />
+              <span className="hidden min-[400px]:inline">Property management and rent collection in Kenya</span>
+              <span className="min-[400px]:hidden">Rent collection for Kenya</span>
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/book-setup" className="btn btn-primary">
+            <h1 className="display-1 mt-6 text-balance text-plum-800">Rent that collects itself.</h1>
+            <p className="lead mx-auto mt-5 max-w-2xl text-balance">
+              Automatic M-Pesa matching, instant receipts and effortless property management. Everything you need to manage rent without chasing payments.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link href="/book-setup" className="btn btn-primary btn-lg">
                 Book a free setup <ArrowRight size={16} weight="bold" />
               </Link>
-              <Link href="/how-it-works" className="btn btn-outline">
-                See how it works
+              <Link href="/how-it-works" className="btn btn-outline btn-lg">
+                Explore the platform
               </Link>
             </div>
           </div>
+          <ul className="mx-auto mt-8 flex max-w-md flex-col gap-2.5 text-sm text-ink-600 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-7">
+            {heroTrust.map((t) => (
+              <li key={t} className="flex items-center gap-2 sm:whitespace-nowrap">
+                <CheckCircle size={17} weight="fill" className="shrink-0 text-plum-600" aria-hidden />
+                {t}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-14 sm:mt-16">
+            <HeroProduct />
+          </div>
         </div>
+      </section>
 
-        {/* 2 — Trust strip */}
-        <ul className="mt-14 grid grid-cols-1 gap-3 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-4">
-          {trust.map(({ icon: Icon, t }) => (
-            <li key={t} className="flex items-center gap-3 font-medium">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-pink-100 text-pink-700">
-                <Icon size={20} weight="fill" aria-hidden />
+      {/* 3 — Trust indicators */}
+      <section aria-label="Why landlords trust Rentife" className="border-y border-line bg-white">
+        <ul className="container-x grid gap-px py-2 sm:grid-cols-2 lg:grid-cols-4">
+          {trust.map(({ icon: Icon, t, d }) => (
+            <li key={t} className="flex gap-4 px-1 py-6 lg:px-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-plum-50 text-plum-600 ring-1 ring-plum-100">
+                <Icon size={20} aria-hidden />
               </span>
-              {t}
+              <div>
+                <p className="font-semibold">{t}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-600">{d}</p>
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* 3 — Feature story carousel */}
-      <div className="pt-16 sm:pt-24">
-        <StoryCarousel stories={stories} />
-      </div>
-
-      {/* 4 — Who it's for: zig-zag oval tiles */}
-      <section className="container-x pt-24 sm:pt-36">
-        <Eyebrow>Built for everyone in the building</Eyebrow>
-        <h2 className="mt-4 max-w-4xl text-[clamp(2.75rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.035em] text-balance">
-          Every shilling matched, receipted and recorded
-        </h2>
-        <p className="mt-6 max-w-xl text-lg text-ink-600">One calm system for landlords, agents, caretakers, tenants and owners abroad.</p>
-        <div className="mt-16 sm:mt-24">
-          <OvalTiles tiles={tiles} />
-        </div>
+      {/* 4 — The problem */}
+      <section className="container-x py-20 sm:py-28">
+        <SectionHeading kicker="The problem" title="Collecting rent shouldn't be a second job">
+          Most landlords still reconcile rent the slow way: phone in one hand, notebook in the other.
+        </SectionHeading>
+        <ul className="reveal mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {problems.map(({ icon: Icon, t, d }) => (
+            <li key={t} className="bg-white p-6 sm:p-7">
+              <Icon size={24} className="text-pink-700" aria-hidden />
+              <p className="mt-4 text-lg font-medium">{t}</p>
+              <p className="mt-1.5 text-ink-600">{d}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* 5 — Raised container: the promise in three steps, plus the trust card */}
-      <section className="px-2 pt-24 sm:px-4 sm:pt-36">
-        <div className="rounded-[3rem] bg-cream-50 py-16 sm:rounded-[4rem] sm:py-24">
-          <div className="container-x">
-            <Eyebrow>How it works</Eyebrow>
-            <h2 className="mt-4 max-w-3xl text-[clamp(2.75rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.035em] text-balance">
-              You never chase rent again
-            </h2>
-            <ol className="mt-14 grid gap-4 md:grid-cols-3">
-              {[
-                ["Tenant pays with their unit code", "Into your own Paybill or Till, from any phone."],
-                ["Rentife matches and receipts", "The payment lands on the right unit and the tenant gets a numbered receipt."],
-                ["You see everything", "Collection rate, arrears and your tax figure, always up to date."],
-              ].map(([t, d], i) => (
-                <li key={t} className="rounded-[2rem] border border-line bg-white p-7">
-                  <span className="num flex h-10 w-10 items-center justify-center rounded-full bg-plum-800 text-sm font-semibold text-white">{i + 1}</span>
-                  <p className="mt-5 text-xl font-medium">{t}</p>
-                  <p className="mt-2 text-ink-600">{d}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-6">
-              <StadiumCard
-                title="Rent goes straight to you"
-                text="Tenants pay into your own Paybill, Till or bank. Rentife only reads the confirmations, so every shilling is yours from the first second."
-                href="/how-it-works"
-                cta="See how it works"
-                scene="flow"
-                tone="dusk"
-                photo="/people/card-money.webp"
-                position="40% 40%"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6 — Pricing at a glance */}
-      <section className="container-x pt-24 sm:pt-36">
-        <SplitHeading eyebrow="Pricing" title="Pay only for occupied units">
-          Free until your first payment is matched automatically. Vacant units cost nothing.
-          <div className="mt-6">
-            <Link href="/pricing" className="btn btn-outline">
-              See pricing <ArrowRight size={16} />
+      {/* 5 — How it works */}
+      <section className="bg-white py-20 sm:py-28">
+        <div className="container-x">
+          <SectionHeading kicker="How Rentife works" title="Three steps, then it runs by itself" center>
+            Set up once with our team. After that, every payment takes care of itself.
+          </SectionHeading>
+          <ol className="relative mt-14 grid gap-5 md:grid-cols-3 md:gap-6">
+            <span aria-hidden className="absolute left-[16%] right-[16%] top-7 hidden h-px bg-[linear-gradient(90deg,var(--color-plum-200)_50%,transparent_50%)] bg-[size:10px_1px] md:block" />
+            {steps.map((s) => (
+              <li key={s.n} className="reveal relative rounded-2xl border border-line bg-cream-50 p-7 md:text-center">
+                <span className="num relative flex h-14 w-14 items-center justify-center rounded-2xl bg-plum-800 text-lg font-semibold text-white shadow-soft md:mx-auto">{s.n}</span>
+                <p className="display-3 mt-6">{s.t}</p>
+                <p className="mt-2.5 leading-relaxed text-ink-600">{s.d}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-10 text-center">
+            <Link href="/how-it-works" className="inline-flex items-center gap-1.5 font-semibold text-plum-800 hover:text-pink-700">
+              See the full walkthrough <ArrowRight size={16} weight="bold" />
             </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* 6 — Product showcase */}
+      <section id="product" className="scroll-mt-20 bg-plum-950 py-20 text-white sm:py-28">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <p className="kicker !text-pink-300">Inside Rentife</p>
+            <h2 className="display-2 mt-3 text-balance">One calm place for every shilling, tenant and building</h2>
+            <p className="mt-4 text-lg leading-relaxed text-white/70">Real screens from the Rentife app, shown with our demo organisation.</p>
           </div>
-        </SplitHeading>
-        <div className="mt-12 grid gap-4 sm:grid-cols-3">
-          {plans.map((p) => (
-            <Link key={p.id} href="/pricing" className={`group rounded-[2rem] p-7 transition-colors ${p.id === "growth" ? "bg-plum-800 text-white" : "bg-white shadow-soft hover:bg-cream-50"}`}>
-              <p className={`text-sm font-bold uppercase tracking-[0.12em] ${p.id === "growth" ? "text-pink-300" : "text-pink-700"}`}>{p.name}</p>
-              <p className="num mt-3 flex items-baseline gap-1.5">
-                <span className={`text-base ${p.id === "growth" ? "text-white/70" : "text-ink-600"}`}>KSh</span>
-                <span className="text-5xl font-medium tracking-tight">{p.perUnit}</span>
-                <span className={`text-sm ${p.id === "growth" ? "text-white/70" : "text-ink-600"}`}>/ unit / month</span>
-              </p>
-              <p className={`mt-3 ${p.id === "growth" ? "text-white/85" : "text-ink-600"}`}>{p.for}</p>
+          <div className="mt-10">
+            <ProductShowcase shots={shots} />
+          </div>
+        </div>
+      </section>
+
+      {/* 7 — Solutions */}
+      <section className="container-x py-20 sm:py-28">
+        <SectionHeading kicker="Solutions" title="Built for everyone who manages rent">
+          Whether you own one building, manage dozens for clients or watch your property from abroad.
+        </SectionHeading>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2">
+          {solutions.map((s) => (
+            <Link key={s.who} href={s.href} className="reveal group overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-shadow hover:shadow-float">
+              <div className="relative aspect-[16/9] overflow-hidden">
+                <Image src={s.photo} alt={s.alt} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ objectPosition: s.pos }} />
+              </div>
+              <div className="flex items-end justify-between gap-6 p-6 sm:p-7">
+                <div>
+                  <p className="kicker">{s.who}</p>
+                  <h3 className="display-3 mt-1.5">{s.t}</h3>
+                  <p className="mt-2 text-ink-600">{s.d}</p>
+                </div>
+                <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line text-plum-800 transition-colors group-hover:border-plum-800 group-hover:bg-plum-800 group-hover:text-white">
+                  <ArrowRight size={18} />
+                </span>
+              </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Testimonials: hidden until real ones exist ({{TESTIMONIALS}}). */}
+      {/* 8 — Financial transparency */}
+      <section className="px-3 sm:px-5">
+        <div className="mx-auto max-w-[1320px] overflow-hidden rounded-[28px] bg-plum-50 py-20 ring-1 ring-plum-100 sm:py-24">
+          <div className="container-x">
+            <SectionHeading kicker="Financial transparency" title="Your money stays yours." center>
+              Tenants pay straight into your own Paybill, Till or bank account. Rentife reads the payment confirmation to match, receipt and record it. We never hold, move or delay your rent.
+            </SectionHeading>
+            <ol className="reveal mt-14 grid gap-3 md:grid-cols-4 md:gap-0">
+              {[
+                { icon: DeviceMobile, t: "Tenant", d: "Pays by M-Pesa from any phone" },
+                { icon: Vault, t: "Your Paybill or Till", d: "The money lands in your account, instantly", strong: true },
+                { icon: Swap, t: "Rentife reconciliation", d: "Reads the confirmation and matches it to the unit" },
+                { icon: Receipt, t: "Receipt and reports", d: "Tenant receipt, updated balances and statements" },
+              ].map((n, i, all) => (
+                <li key={n.t} className="relative flex items-center gap-4 md:flex-col md:px-4 md:text-center">
+                  <span className={`relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${n.strong ? "bg-plum-800 text-white shadow-float" : "bg-white text-plum-800 shadow-card ring-1 ring-line"}`}>
+                    <n.icon size={26} aria-hidden />
+                  </span>
+                  {i < all.length - 1 && <span aria-hidden className="absolute left-1/2 right-[-50%] top-8 hidden h-0.5 bg-plum-200 md:block" />}
+                  <div className="md:mt-5">
+                    <p className="font-semibold">{n.t}</p>
+                    <p className="mt-1 text-sm text-ink-600">{n.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="mx-auto mt-12 flex max-w-2xl items-start gap-3 rounded-xl bg-white p-4 text-sm leading-relaxed text-ink-600 ring-1 ring-line sm:p-5">
+              <ShieldCheck size={22} weight="fill" className="shrink-0 text-paid" aria-hidden />
+              <p>
+                <b className="text-ink-900">No money passes through Rentife.</b> Your subscription is the only payment you make to us, and it is billed separately.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      {/* 12 — Final CTA */}
-      <GuideLinks title="Guides for Kenyan landlords, agents and diaspora owners" slugs={["automate-rent-collection-kenya", "m-pesa-rent-reconciliation", "diaspora-monitor-rental-property-kenya"]} />
+      {/* 9 — Pricing */}
+      <section className="container-x py-20 sm:py-28">
+        <SectionHeading kicker="Pricing" title="Pay only for occupied units" center>
+          Free until your first payment is matched automatically. Vacant units cost nothing, and your plan follows your portfolio as it grows.
+        </SectionHeading>
+        <div className="mt-14">
+          <PricingCards compact />
+        </div>
+        <p className="mt-8 text-center text-sm text-ink-600">
+          Prices in Kenyan shillings, excluding VAT. Each plan has a monthly minimum.{" "}
+          <Link href="/pricing" className="font-semibold text-plum-800 underline-offset-4 hover:underline">Compare plans and work out your cost</Link>
+        </p>
+      </section>
 
-      <FinalCta />
+      {/* 10 — Customer trust: real testimonials only; until then, what landlords get on day one. */}
+      <section className="bg-white py-20 sm:py-28">
+        <div className="container-x">
+          {testimonials.length > 0 ? (
+            <>
+              <SectionHeading kicker="Customers" title="What landlords say" />
+              <div className="mt-12 grid gap-5 md:grid-cols-3">
+                {testimonials.map((q) => (
+                  <figure key={q.name} className="rounded-2xl border border-line bg-cream-50 p-7">
+                    <blockquote className="text-lg leading-relaxed">&ldquo;{q.quote}&rdquo;</blockquote>
+                    <figcaption className="mt-5 text-sm"><b>{q.name}</b><span className="text-ink-600"> · {q.role}</span></figcaption>
+                  </figure>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+              <div>
+                <p className="kicker">What changes on day one</p>
+                <h2 className="display-2 mt-3 text-balance">Less chasing. More certainty.</h2>
+                <p className="lead mt-4">Rentife is new, so instead of borrowed quotes, here is exactly what you get from your first matched payment.</p>
+                <Link href="/book-setup" className="btn btn-primary mt-7">Book a free setup <ArrowRight size={16} weight="bold" /></Link>
+              </div>
+              <ul className="grid gap-4">
+                {benefits.map(({ icon: Icon, t, d }) => (
+                  <li key={t} className="reveal flex gap-5 rounded-2xl border border-line bg-cream-50 p-6">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-plum-600 ring-1 ring-line"><Icon size={22} aria-hidden /></span>
+                    <div>
+                      <p className="text-lg font-medium">{t}</p>
+                      <p className="mt-1 text-ink-600">{d}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 11 — Security */}
+      <section className="container-x py-20 sm:py-28">
+        <SectionHeading kicker="Security" title="Careful with your money and your tenants' data">
+          Built in from the start, not added later. Every point below works in Rentife today.
+        </SectionHeading>
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {security.map(({ icon: Icon, t, d }) => (
+            <li key={t} className="reveal rounded-2xl border border-line bg-white p-6 shadow-card">
+              <Icon size={24} className="text-plum-600" aria-hidden />
+              <p className="mt-4 font-semibold">{t}</p>
+              <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-600">{d}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8">
+          <Link href="/security" className="inline-flex items-center gap-1.5 font-semibold text-plum-800 hover:text-pink-700">
+            Read how we protect you <ArrowRight size={16} weight="bold" />
+          </Link>
+        </p>
+      </section>
+
+      {/* 12 — Resources */}
+      <section className="bg-white py-20 sm:py-28">
+        <div className="container-x">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading kicker="Resources" title="Guides for Kenyan landlords" />
+            <Link href="/guides" className="btn btn-outline shrink-0">All guides <ArrowRight size={16} /></Link>
+          </div>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {guides.map((g, i) => (
+              <Link key={g.slug} href={`/guides/${g.slug}`} className="reveal group flex flex-col overflow-hidden rounded-2xl border border-line bg-cream-50 transition-shadow hover:shadow-card">
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <Image src={guideThumbs[i]} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <p className="kicker">{g.audience}</p>
+                  <h3 className="mt-2 text-lg font-medium leading-snug group-hover:text-plum-800">{g.title}</h3>
+                  <p className="mt-auto pt-5 text-sm text-ink-600">
+                    <time dateTime={g.updated}>{new Date(g.updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time> · {g.minutes} min read
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 13 — Final CTA */}
+      <FinalCta text="Spend less time chasing payments and more time growing your property portfolio." />
     </>
-  );
-}
-
-function HeroVisual() {
-  return (
-    <div className="container-x relative flex min-h-[460px] items-end justify-end gap-5 pb-10 sm:min-h-[560px] sm:justify-center sm:pb-20 lg:justify-end">
-      {/* Laptop-style dashboard card */}
-      <div className="hidden w-[480px] rounded-[1.75rem] bg-white/95 p-6 shadow-float backdrop-blur md:block">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm text-ink-600">Mwangaza Homes · December</p>
-            <p className="mt-0.5 text-xl font-medium">Good morning</p>
-          </div>
-          <span className="rounded-full bg-paid/10 px-3 py-1 text-xs font-semibold text-paid">3 new payments</span>
-        </div>
-        <div className="mt-5 grid grid-cols-[auto_1fr] items-center gap-6">
-          <CollectionRing pct={82} size={168} stroke={14} />
-          <dl className="num space-y-3 text-sm">
-            <div className="flex justify-between border-b border-line pb-2"><dt className="text-ink-600">Collected</dt><dd><Money cents={124000000} /></dd></div>
-            <div className="flex justify-between border-b border-line pb-2"><dt className="text-ink-600">Expected</dt><dd><Money cents={151200000} /></dd></div>
-            <div className="flex justify-between border-b border-line pb-2"><dt className="text-ink-600">Auto-matched</dt><dd className="font-medium">57 of 61</dd></div>
-            <div className="flex justify-between"><dt className="text-ink-600">Waiting for review</dt><dd className="font-medium text-pink-700">4</dd></div>
-          </dl>
-        </div>
-      </div>
-      {/* Phone with an M-Pesa style confirmation and a Rentife receipt */}
-      <div className="w-[260px] shrink-0 origin-bottom-right rounded-[2.5rem] border-[6px] border-plum-950 bg-cream-100 p-3 shadow-float max-sm:-mr-2 max-sm:scale-[0.72] sm:w-[280px]">
-        <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-plum-950/80" />
-        <div className="rounded-2xl rounded-bl-md bg-white p-3 text-[12.5px] leading-snug text-ink-900 shadow-soft">
-          <b>Confirmed.</b> <Money cents={1500000} /> sent to Sunrise Court for account SUN-B4 on 3/12/26 at 9:14 AM.
-        </div>
-        <div className="mt-2 overflow-hidden rounded-2xl bg-white shadow-soft">
-          <div className="flex items-center justify-between bg-plum-800 px-3 py-2 text-white">
-            <span className="text-xs font-semibold">Rentife receipt</span>
-            <span className="num text-[10px] text-white/75">RCT-2026-000456</span>
-          </div>
-          <div className="px-3 py-3">
-            <p className="text-[11px] text-ink-600">Wanjiru K. · SUN-B4 · December rent</p>
-            <Money cents={1500000} className="mt-1 block text-2xl" />
-            <p className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-paid">
-              <ShieldCheck size={13} weight="fill" /> Verified by Rentife
-            </p>
-          </div>
-        </div>
-        <div className="mt-2 rounded-2xl bg-white p-3 text-[12px] text-ink-600 shadow-soft">Balance for December: <b className="text-paid">Fully paid</b></div>
-      </div>
-    </div>
   );
 }

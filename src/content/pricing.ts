@@ -34,3 +34,24 @@ export function monthlyPrice(units: number, plan: Plan = planFor(units)): number
 }
 
 export const ksh = (n: number) => `KSh ${n.toLocaleString("en-KE", { maximumFractionDigits: 0 })}`;
+
+/** Included in every plan. */
+export const included = [
+  "Automatic M-Pesa matching and review queue",
+  "Instant numbered receipts",
+  "SMS and WhatsApp reminders",
+  "Tenant portal with no app",
+  "Arrears, statements and tax centre",
+];
+
+export const featured: PlanId = "growth";
+
+export const compare: [string, boolean, boolean, boolean][] = [
+  ["Matching, receipts and reminders", true, true, true],
+  ["Water and power billing", true, true, true],
+  ["Deposits and inspections", true, true, true],
+  ["Multi-property dashboard", false, true, true],
+  ["Owner portfolios and commission", false, false, true],
+  ["Owner portal and monthly owner statements", false, false, true],
+];
+
