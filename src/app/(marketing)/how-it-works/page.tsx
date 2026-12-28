@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { Eyebrow, Placeholder, SplitHeading } from "@/components/primitives";
+import { ArrowRight, CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
+import { Eyebrow, Placeholder, SectionHeading, SplitHeading } from "@/components/primitives";
+import { ProductShowcase, type Shot } from "@/components/home/ProductShowcase";
+import { scopeDoes, scopeDoesnt } from "@/content/trust";
 import { FeatureRows, FinalCta, PageHero, StadiumCard } from "@/components/Sections";
 import { placeholders } from "@/content/site";
 
@@ -17,6 +19,16 @@ const timeline = [
   ["Connect your Paybill or Till", "Rent keeps going to your own account. No Paybill yet? We’ll walk you through getting one."],
   ["Share unit codes with tenants", "Each tenant gets a short code like SUN-B4 to use as the M-Pesa account number."],
   ["Watch the first payment match", "Rentife is free until your first payment is matched automatically."],
+];
+
+const shots: Shot[] = [
+  { id: "payments", label: "M-Pesa reconciliation", title: "Only the unclear payments need you", text: "Most payments match by themselves. When a tenant forgets the account number, Rentife shows its best guesses and remembers your choice for next time.", src: "/product/payments.webp", alt: "Rentife Payments screen: money received this month, share matched automatically, and a review card for an M-Pesa payment with three suggested tenants" },
+  { id: "payment", label: "Payments and receipts", title: "Every payment, fully traceable", text: "See exactly what M-Pesa sent, where the money went and the receipt issued for it, with a public page anyone can use to check a receipt.", src: "/product/payment.webp", alt: "Rentife payment detail: matched automatically, the M-Pesa transaction details, the unit it was applied to and the numbered receipt" },
+  { id: "tenant", label: "Tenant management", title: "A clear statement for every tenant", text: "Balance owed, rent, tenancy dates and a running statement of charges, payments, credits and waivers.", src: "/product/tenant.webp", alt: "Rentife tenant page showing balance owed, unit, monthly rent and a statement of charges and payments" },
+  { id: "statements", label: "Owner statements", title: "Owner statements in one click", text: "Rent collected, commission and approved expenses become a monthly statement, sent as a PDF. Rentife never moves the money.", src: "/product/statements.webp", alt: "Rentife Owners and statements screen with a monthly owner statement, commission and expenses" },
+  { id: "portal", label: "Property dashboard", title: "Property owners see their own buildings", text: "A view-only dashboard for each owner: collection rate, what tenants owe, repairs and recent payments.", src: "/product/ownerportal.webp", alt: "Rentife property owner dashboard with a collection ring, amount owed by tenants and recent payments" },
+  { id: "reports", label: "Reports", title: "Reports you can hand to anyone", text: "Collection rate by month, arrears ageing, occupancy and income by property, ready to print or export as CSV.", src: "/product/reports.webp", alt: "Rentife Reports screen with collection rate by month and arrears ageing tables" },
+  { id: "utilities", label: "Water and power", title: "Meter readings become bills", text: "Caretakers record readings with photos, unusual readings are flagged, and charges are added to each tenant's invoice.", src: "/product/utilities.webp", alt: "Rentife Utilities screen with water and electricity rounds per property and recent meter readings" },
 ];
 
 export default function HowItWorks() {
@@ -135,6 +147,45 @@ export default function HowItWorks() {
         <p className="mt-8 text-sm text-ink-600">
           Demo video: <Placeholder>{placeholders.DEMO_VIDEO_URL}</Placeholder>
         </p>
+      </section>
+
+      {/* Inside Rentife: real screens (demo data) */}
+      <section id="product" className="scroll-mt-20 bg-plum-950 py-20 text-white sm:py-28">
+        <div className="container-x">
+          <div className="max-w-2xl">
+            <p className="kicker !text-pink-300">Inside Rentife</p>
+            <h2 className="display-2 mt-3 text-balance">One calm place for every shilling, tenant and building</h2>
+            <p className="mt-4 text-lg leading-relaxed text-white/70">Real screens from the Rentife app. The names, units and amounts are demo data from our sample organisation, not real customers.</p>
+          </div>
+          <div className="mt-10">
+            <ProductShowcase shots={shots} />
+          </div>
+        </div>
+      </section>
+
+      {/* Honest scope: Rentife tracks and reconciles; it does not make tenants pay. */}
+      <section id="scope" className="scroll-mt-28 container-x py-20 sm:py-24">
+        <SectionHeading kicker="Straight answers" title="What Rentife does, and what it doesn’t" center>
+          Rentife automates the paperwork around rent. Whether a tenant pays is still between you and your tenant.
+        </SectionHeading>
+        <div className="mx-auto mt-12 grid max-w-5xl gap-5 md:grid-cols-2">
+          <div className="reveal rounded-2xl border border-line bg-white p-7 shadow-card">
+            <p className="font-semibold text-plum-800">Rentife does</p>
+            <ul className="mt-4 space-y-3">
+              {scopeDoes.map((t) => (
+                <li key={t} className="flex gap-3 text-ink-600"><CheckCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-paid" aria-hidden />{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="reveal rounded-2xl border border-line bg-cream-50 p-7">
+            <p className="font-semibold text-ink-900">Rentife doesn’t</p>
+            <ul className="mt-4 space-y-3">
+              {scopeDoesnt.map((t) => (
+                <li key={t} className="flex gap-3 text-ink-600"><XCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-ink-400" aria-hidden />{t}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
 
       <FinalCta />
