@@ -1,6 +1,6 @@
 /** The phone walkthrough video on the homepage: a recording of the guided tour in the Arwign Homes demo account. */
 export const WALKTHROUGH = {
-  src: "/video/rentife-phone-tour.mp4",
+  src: "/video/rentife-phone-tour-music.mp4",
   poster: "/video/rentife-phone-tour-poster.webp",
   duration: 122, // seconds
   recorded: "2026-12-28",
