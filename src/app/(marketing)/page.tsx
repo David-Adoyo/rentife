@@ -23,10 +23,12 @@ import {
   WarningCircle,
   XCircle,
 } from "@phosphor-icons/react/dist/ssr";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, SITE } from "@/lib/seo";
 import { GUIDES } from "@/content/guides";
 import { HeroProduct } from "@/components/home/HeroProduct";
 import { ProductShowcase, type Shot } from "@/components/home/ProductShowcase";
+import { PhoneTour } from "@/components/home/PhoneTour";
+import { WALKTHROUGH } from "@/content/walkthrough";
 import { fromRate, ksh, minimum } from "@/content/pricing";
 import { PricingCards } from "@/components/PricingCards";
 import { SectionHeading } from "@/components/primitives";
@@ -130,6 +132,9 @@ export default function Home() {
               Prefer to set up on your own?{" "}
               <Link href="/signup" className="font-semibold text-plum-800 underline underline-offset-4 hover:text-pink-700">Create a free account</Link>
               {" "}and start with one building. No call needed.
+            </p>
+            <p className="mt-2 text-sm text-ink-600">
+              Or <a href="#tour" className="font-semibold text-plum-800 underline underline-offset-4 hover:text-pink-700">watch the two-minute tour on a phone</a>.
             </p>
           </div>
           <ul className="mx-auto mt-8 flex max-w-md flex-col gap-2.5 text-sm text-ink-600 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-7">
@@ -240,6 +245,21 @@ export default function Home() {
             <ProductShowcase shots={shots} />
           </div>
         </div>
+      </section>
+
+      {/* 6b — Phone walkthrough of the guided tour */}
+      <section id="tour" aria-labelledby="tour-title" className="scroll-mt-20 container-x py-20 sm:py-28">
+        <div className="max-w-2xl">
+          <p className="kicker">See it on a phone</p>
+          <h2 id="tour-title" className="display-2 mt-3 text-balance">Take the two-minute tour</h2>
+          <p className="mt-4 text-lg leading-relaxed text-ink-600">Follow one landlord through a month in Rentife, screen by screen: rent matched from M-Pesa, water and electricity worked out from the meter, the itemised bill each tenant receives, repairs, owner statements and reports. Tap any section to jump to it.</p>
+        </div>
+        <div className="mt-12"><PhoneTour /></div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org", "@type": "VideoObject", name: "Rentife guided tour on a phone",
+          description: "A two-minute walkthrough of Rentife's guided tour in a demo account: M-Pesa payment matching, utility billing from meter readings, itemised rent and utility bills, repairs, owner statements, reports and the tenant's view.",
+          thumbnailUrl: `${SITE}${WALKTHROUGH.poster}`, contentUrl: `${SITE}${WALKTHROUGH.src}`, uploadDate: WALKTHROUGH.recorded, duration: `PT${Math.floor(WALKTHROUGH.duration / 60)}M${WALKTHROUGH.duration % 60}S`,
+        }) }} />
       </section>
 
       {/* 7 — Solutions */}

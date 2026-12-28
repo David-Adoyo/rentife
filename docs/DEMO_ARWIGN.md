@@ -16,7 +16,7 @@ caretaker). Every step opens the real screen; a bar at the bottom gives Back / N
   Left for you to try: ARW-B2's water reading is flagged (spike), ARG-3's is waiting to confirm, ARW-A4's December electricity isn't read.
 - Payments: "B3 RENT DEC" (KSh 21,675 from JOHN WAMBUI) needs assigning.
 - Payment plan for ARW-B2; a water-interruption notice to Arwign Homes.
-- Repairs: urgent socket (ARW-A2), window in progress (ARG-2), gate motor KSh 18,000 waiting for Grace's approval, a finished tap repair.
+- Repairs: urgent socket (ARW-A2), window in progress (ARG-2), gate motor KSh 18,000 that needed Grace's approval (since approved), a finished tap repair.
 - Grace's November statement paid out; tax estimates for October and November marked filed.
 - Plan: switched to the current pricing (KSh 120 per occupied unit), in trial until 26 Jan 2027.
 
