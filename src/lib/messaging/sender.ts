@@ -5,6 +5,7 @@ import { withJobsDb, type Sql } from "@/lib/db/short";
 import { portalLink } from "@/lib/portal/link";
 import { siteUrl } from "@/lib/app/safe-next";
 import { sendSms, sendWhatsApp } from "./providers";
+import { buildBill, monthName } from "@/core/bill";
 
 const money = (c: number) => (c / 100).toLocaleString("en-KE", { maximumFractionDigits: 0 });
 const shortDate = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Nairobi" }).format(new Date(`${d}T12:00:00+03:00`));
@@ -77,6 +78,7 @@ async function sendOne(sql: Sql, m: Row, holidays: Set<string>): Promise<Outcome
 
   // Fill in the template
   const v = m.vars as Record<string, string | number>;
+  let billKey: TemplateKey | null = null;
   const vars: Record<string, string> = { first_name: firstName, property, unit: unitCode || unit, unit_code: unitCode, paybill: String(org.shortcode ?? "") };
   if (m.audience === "tenant" && m.tenant_id) vars.link = portalLink(m.tenant_id, Number(tenancy?.portal_link_version ?? 1));
   if (m.template === "receipt" || m.template === "overpayment") {
@@ -84,6 +86,18 @@ async function sendOne(sql: Sql, m: Row, holidays: Set<string>): Promise<Outcome
   } else if (m.kind === "reminder" || m.kind === "reminder_manual") {
     const bal = Number(tenancy?.balance ?? v.balance ?? 0);
     Object.assign(vars, { amount: money(Math.min(Number(v.amount ?? bal), bal)), balance: money(bal), due_date: v.due_date ? shortDate(String(v.due_date)) : "", manager_name: org.name, manager_phone: org.contact_phone ?? "" });
+    // Before and on the due date: send the itemised bill (rent, each utility with units × rate, fixed charges, earlier balance).
+    if (!m.plan_id && v.due_date && (m.template === "reminder_t_minus_3" || m.template === "reminder_t0") && m.tenancy_id) {
+      const due = String(v.due_date).slice(0, 10);
+      const rows = await sql`select cb.charge_type, ct.name type_name, cb.period, cb.outstanding, cb.description, cb.source, cb.due_date::text due_date
+        from public.charge_balances cb left join public.charge_types ct on ct.org_id = cb.org_id and ct.code = cb.charge_type
+        where cb.tenancy_id = ${m.tenancy_id} and cb.outstanding > 0 and cb.due_date <= ${due}::date`;
+      const bill = buildBill(rows.map((r) => ({ charge_type: r.charge_type, type_name: r.type_name, period: r.period, outstanding: Number(r.outstanding), description: r.description, source: r.source, due_date: r.due_date })), due, lang === "sw" ? "sw" : "en");
+      if (bill.lines.length) {
+        Object.assign(vars, { bill: bill.text, month: monthName(due, lang === "sw" ? "sw" : "en"), amount: money(bill.total) });
+        billKey = m.template === "reminder_t0" ? "bill_due_today" : "bill_due_soon";
+      }
+    }
   } else if (m.template === "notice_broadcast") {
     if (m.notice_id) {
       const [n] = await sql`select body_en, body_sw from public.notices where id = ${m.notice_id}`;
@@ -106,7 +120,7 @@ async function sendOne(sql: Sql, m: Row, holidays: Set<string>): Promise<Outcome
   } else {
     for (const [k, val] of Object.entries(v)) vars[k] = String(val);
   }
-  const key = (m.template in TEMPLATES ? m.template : "notice_broadcast") as TemplateKey;
+  const key = billKey ?? ((m.template in TEMPLATES ? m.template : "notice_broadcast") as TemplateKey);
   const body = render(key, lang, vars);
   // Sign-in codes are never stored readable (landlords can see the message log).
   const logged = m.kind === "otp" ? body.replace(/\b\d{6}\b/, "••••••") : body;

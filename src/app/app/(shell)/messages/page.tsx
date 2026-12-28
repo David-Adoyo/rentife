@@ -10,8 +10,8 @@ import { createNotice, saveReminderSettings } from "../../message-actions";
 export const metadata: Metadata = { title: "Messages" };
 
 const STEPS: { off: number; label: string; key: TemplateKey; who: string }[] = [
-  { off: -3, label: "3 days before", key: "reminder_t_minus_3", who: "Tenant" },
-  { off: 0, label: "On the due date", key: "reminder_t0", who: "Tenant" },
+  { off: -3, label: "3 days before: the itemised bill", key: "bill_due_soon", who: "Tenant" },
+  { off: 0, label: "On the due date: the itemised bill", key: "bill_due_today", who: "Tenant" },
   { off: 3, label: "3 days late", key: "reminder_t_plus_3", who: "Tenant" },
   { off: 7, label: "7 days late", key: "reminder_t_plus_7", who: "Tenant, and you get an alert" },
   { off: 14, label: "14 days late", key: "landlord_overdue_summary", who: "You only (summary)" },
@@ -44,7 +44,9 @@ export default async function Messages() {
   const s = sample as unknown as { rent_amount: number; tenants: { full_name: string }; units: { unit_code: string; properties: { name: string } } } | null;
   const vars = {
     first_name: s?.tenants.full_name.split(" ")[0] ?? "Wanjiru", unit: s?.units.unit_code ?? "SUN-B4", unit_code: s?.units.unit_code ?? "SUN-B4", property: s?.units.properties.name ?? "Sunrise Court",
-    amount: ((s?.rent_amount ?? 1500000) / 100).toLocaleString("en-KE"), balance: ((s?.rent_amount ?? 1500000) / 100).toLocaleString("en-KE"), due_date: "5 Dec",
+    // Preview of the itemised bill: rent plus an example water reading and garbage fee (the real message uses each tenant's own charges).
+    month: "December", bill: `Rent ${((s?.rent_amount ?? 1500000) / 100).toLocaleString("en-KE")}, Water 9 units × KSh 150 = 1,350, Garbage collection 300`,
+    amount: ((s?.rent_amount ?? 1500000) / 100 + 1650).toLocaleString("en-KE"), balance: ((s?.rent_amount ?? 1500000) / 100).toLocaleString("en-KE"), due_date: "5 Dec",
     paybill: pay?.shortcode ?? "{paybill}", link: "rentife.co.ke/p/…", manager_name: org.name, manager_phone: o?.contact_phone ?? "", count: "3", total: "45,000", days: "14",
   };
   const counts = (log ?? []).reduce<Record<string, number>>((a, m) => ({ ...a, [m.status]: (a[m.status] ?? 0) + 1 }), {});
@@ -91,7 +93,7 @@ export default async function Messages() {
           <Card>
             <h2 className="text-lg font-medium">English and Kiswahili</h2>
             <p className="mt-1 text-sm text-ink-600">Each tenant gets their chosen language. The Kiswahili is awaiting review by a native speaker.</p>
-            {(["reminder_t0", "receipt"] as TemplateKey[]).map((k) => (
+            {(["bill_due_soon", "receipt"] as TemplateKey[]).map((k) => (
               <div key={k} className="mt-3 grid gap-2 sm:grid-cols-2">
                 <p className="rounded-lg bg-cream-100 p-3 text-xs [overflow-wrap:anywhere]"><b className="block text-[10px] uppercase tracking-wide text-pink-700">EN</b>{render(k, "en", { ...vars, receipt_no: "RCT-2026-000123", link: "rentife.co.ke/r/AB12CD34" })}</p>
                 <p className="rounded-lg bg-cream-100 p-3 text-xs [overflow-wrap:anywhere]"><b className="block text-[10px] uppercase tracking-wide text-pink-700">SW</b>{render(k, "sw", { ...vars, receipt_no: "RCT-2026-000123", link: "rentife.co.ke/r/AB12CD34" })}</p>

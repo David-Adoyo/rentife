@@ -24,6 +24,15 @@ export const TEMPLATES = {
     en: "Hi {first_name}, rent for {unit} (KSh {balance}) is 7 days overdue. Please pay today via {link} or call {manager_name} on {manager_phone} to agree a plan.",
     sw: "Habari {first_name}, kodi ya {unit} (KSh {balance}) imechelewa kwa siku 7. Tafadhali lipa leo kupitia {link} au piga simu kwa {manager_name} {manager_phone} tukubaliane mpango.",
   },
+  // Itemised monthly bill (rent + utilities + fixed charges), sent instead of the plain reminder before and on the due date.
+  bill_due_soon: {
+    en: "Hi {first_name}, your {month} bill for {unit}: {bill}. Total KSh {amount}, due {due_date}. Paybill {paybill}, Acc {unit_code} or tap {link}",
+    sw: "Habari {first_name}, bili yako ya {month} ya {unit}: {bill}. Jumla KSh {amount}, inatakiwa {due_date}. Paybill {paybill}, Akaunti {unit_code} au bofya {link}",
+  },
+  bill_due_today: {
+    en: "Hi {first_name}, your {month} bill for {unit} is due today: {bill}. Total KSh {amount}. Pay in one tap: {link}. Thank you.",
+    sw: "Habari {first_name}, bili yako ya {month} ya {unit} inatakiwa leo: {bill}. Jumla KSh {amount}. Lipa kwa mguso mmoja: {link}. Asante.",
+  },
   receipt: {
     en: "Received KSh {amount} for {unit}. Receipt {receipt_no}. Balance: KSh {balance}. Thank you! {link}",
     sw: "Tumepokea KSh {amount} ya {unit}. Risiti {receipt_no}. Salio: KSh {balance}. Asante! {link}",

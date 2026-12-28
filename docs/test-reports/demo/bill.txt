@@ -1,0 +1,13 @@
+Itemised bill tests — 11 passed, 0 failed
+
+✔ Meter description parsed
+✔ Meter with fixed fee parsed
+✔ Itemised text: rent, meters with units × rate, then fixed charges
+✔ Total is the sum of the lines
+✔ Earlier unpaid charges become one 'Earlier balance' line
+✔ Part-paid charges show only what's still owed
+✔ Paid charges and later charges are left out
+✔ Unknown type falls back to a readable label
+✔ Month name for the message
+✔ Kiswahili month name
+✔ Kiswahili bill lines
