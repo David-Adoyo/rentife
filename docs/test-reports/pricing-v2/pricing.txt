@@ -6,14 +6,14 @@ Rentife pricing v2 unit tests — 55 passed, 0 failed
 ✔ v2 20 occupied units → KSh 2,400
 ✔ v2 30 occupied units → KSh 3,600
 ✔ v2 49 occupied units → KSh 5,880
-✔ v2 50 occupied units → KSh 5,500
-✔ v2 99 occupied units → KSh 10,890
-✔ v2 100 occupied units → KSh 10,000
-✔ v2 199 occupied units → KSh 19,900
+✔ v2 50 occupied units → KSh 5,250
+✔ v2 99 occupied units → KSh 10,395
+✔ v2 100 occupied units → KSh 9,000
+✔ v2 199 occupied units → KSh 17,910
 ✔ v2 200 occupied units → custom quotation
 ✔ v2 350 occupied units → custom quotation
-✔ 49 → 50: fee drops (5,880 → 5,500) because 110 applies to all 50
-✔ 99 → 100: fee drops (10,890 → 10,000) because 100 applies to all 100
+✔ 49 → 50: fee drops (5,880 → 5,250) because 105 applies to all 50
+✔ 99 → 100: fee drops (10,395 → 9,000) because 90 applies to all 100
 ✔ Tiers by size
 ✔ Minimum applies up to 9 units, not from 10
 ✔ Effective per unit: 1 unit pays 1,200; 30 units pay 120
@@ -21,7 +21,7 @@ Rentife pricing v2 unit tests — 55 passed, 0 failed
 ✔ Custom quote: 250 units × KSh 90 agreed = 22,500
 ✔ Custom rate still respects the minimum: 5 × 90 → 1,200
 ✔ Vacant units are free: only occupied units are counted (8 occupied of 20)
-✔ Multiple properties: one portfolio total (12 + 25 + 18 = 55 units → 55 × 110)
+✔ Multiple properties: one portfolio total (12 + 25 + 18 = 55 units → 55 × 105)
 ✔ Fractional or negative input is safe
 ✔ v1 12 units → Starter 960
 ✔ v1 5 units → Starter minimum 800

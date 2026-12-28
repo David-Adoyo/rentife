@@ -6,7 +6,7 @@
  *   v1  Legacy (Nov 2026): Starter / Growth / Agency at KSh 80 / 60 / 40, each with its own minimum.
  *       Kept unchanged for organisations that existed before v2, until an admin schedules a change.
  *   v2  Standard (Dec 2026): one rate for the whole portfolio, set by its size band:
- *       1–49 KSh 120, 50–99 KSh 110, 100–199 KSh 100, 200+ custom quote. Minimum KSh 1,200 a month.
+ *       1–49 KSh 120, 50–99 KSh 105, 100–199 KSh 90, 200+ custom quote. Minimum KSh 1,200 a month.
  *
  * Monthly fee = max(occupied units × the band's rate, minimum). The band's rate applies to every unit,
  * not progressively, so the fee drops when a portfolio crosses into the next band (49 units cost more than 50).
@@ -55,8 +55,8 @@ export const PRICING = {
       prorateFirstInvoice: true,
       tiers: [
         { id: "units_1_49", label: "1–49 units", minUnits: 1, maxUnits: 49, rate: 120, minimum: 1200 },
-        { id: "units_50_99", label: "50–99 units", minUnits: 50, maxUnits: 99, rate: 110, minimum: 1200 },
-        { id: "units_100_199", label: "100–199 units", minUnits: 100, maxUnits: 199, rate: 100, minimum: 1200 },
+        { id: "units_50_99", label: "50–99 units", minUnits: 50, maxUnits: 99, rate: 105, minimum: 1200 },
+        { id: "units_100_199", label: "100–199 units", minUnits: 100, maxUnits: 199, rate: 90, minimum: 1200 },
         { id: "units_200_plus", label: "200+ units", minUnits: 200, maxUnits: null, rate: null, minimum: 1200 },
       ],
     },

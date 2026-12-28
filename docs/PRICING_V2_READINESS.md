@@ -8,8 +8,8 @@ After applying: all 4 existing organisations on v1, new organisations default to
 | Occupied units | Rate per occupied unit / month | Example |
 |---|---|---|
 | 1–49 | KSh 120 | 30 units → KSh 3,600 |
-| 50–99 | KSh 110 | 50 units → KSh 5,500 |
-| 100–199 | KSh 100 | 100 units → KSh 10,000 |
+| 50–99 | KSh 105 | 50 units → KSh 5,250 |
+| 100–199 | KSh 90 | 100 units → KSh 9,000 |
 | 200+ | Custom quotation | agreed by staff in the admin console |
 
 Monthly fee = max(occupied units × the band's rate, KSh 1,200). The band's rate applies to the whole portfolio.

@@ -9,12 +9,12 @@ const eq = (name: string, got: unknown, want: unknown) => {
 };
 
 /* The brief's expected monthly fees (v2, KES, excluding VAT) */
-const expected: [number, number | null][] = [[0, 0], [1, 1200], [10, 1200], [20, 2400], [30, 3600], [49, 5880], [50, 5500], [99, 10890], [100, 10000], [199, 19900], [200, null], [350, null]];
+const expected: [number, number | null][] = [[0, 0], [1, 1200], [10, 1200], [20, 2400], [30, 3600], [49, 5880], [50, 5250], [99, 10395], [100, 9000], [199, 17910], [200, null], [350, null]];
 for (const [u, want] of expected) eq(`v2 ${u} occupied units → ${want == null ? "custom quotation" : `KSh ${want.toLocaleString("en-KE")}`}`, quote(u).monthly, want);
 
 /* Thresholds: the band's rate applies to the whole portfolio */
-eq("49 → 50: fee drops (5,880 → 5,500) because 110 applies to all 50", [quote(49).monthly, quote(50).monthly, quote(50).rate], [5880, 5500, 110]);
-eq("99 → 100: fee drops (10,890 → 10,000) because 100 applies to all 100", [quote(99).monthly, quote(100).monthly, quote(100).rate], [10890, 10000, 100]);
+eq("49 → 50: fee drops (5,880 → 5,250) because 105 applies to all 50", [quote(49).monthly, quote(50).monthly, quote(50).rate], [5880, 5250, 105]);
+eq("99 → 100: fee drops (10,395 → 9,000) because 90 applies to all 100", [quote(99).monthly, quote(100).monthly, quote(100).rate], [10395, 9000, 90]);
 eq("Tiers by size", [1, 49, 50, 99, 100, 199, 200].map((u) => tierFor(u).id), ["units_1_49", "units_1_49", "units_50_99", "units_50_99", "units_100_199", "units_100_199", "units_200_plus"]);
 eq("Minimum applies up to 9 units, not from 10", [quote(9).minimumApplied, quote(10).minimumApplied, quote(11).minimumApplied, quote(11).monthly], [true, false, false, 1320]);
 eq("Effective per unit: 1 unit pays 1,200; 30 units pay 120", [quote(1).effectivePerUnit, quote(30).effectivePerUnit, quote(5).effectivePerUnit], [1200, 120, 240]);
@@ -22,7 +22,7 @@ eq("200+ needs a quote and has no fee", [quote(200).needsQuote, quote(200).month
 eq("Custom quote: 250 units × KSh 90 agreed = 22,500", [quote(250, "v2", 90).monthly, quote(250, "v2", 90).custom, quote(250, "v2", 90).needsQuote], [22500, true, false]);
 eq("Custom rate still respects the minimum: 5 × 90 → 1,200", quote(5, "v2", 90).monthly, 1200);
 eq("Vacant units are free: only occupied units are counted (8 occupied of 20)", quote(8).monthly, 1200);
-eq("Multiple properties: one portfolio total (12 + 25 + 18 = 55 units → 55 × 110)", quote(12 + 25 + 18).monthly, 6050);
+eq("Multiple properties: one portfolio total (12 + 25 + 18 = 55 units → 55 × 105)", quote(12 + 25 + 18).monthly, 5775);
 eq("Fractional or negative input is safe", [quote(30.7).monthly, quote(-3).monthly], [3600, 0]);
 
 /* Legacy v1 is unchanged (existing customers) */
@@ -59,12 +59,12 @@ eq("Job: v2 30 units on the 1st → 3,600.00, no VAT, full month", buildIssue({ 
 eq("Job: legacy customer unchanged (58 units v1 → 3,480, Growth)", [buildIssue({ ...base, units: 58, version: "v1" })?.amount, buildIssue({ ...base, units: 58, version: "v1" })?.plan], [348000, "growth"]);
 eq("Job: legacy first invoice is NOT prorated (existing behaviour kept)", buildIssue({ ...base, units: 58, version: "v1", first: true, today: "2026-12-28", period: "2026-12" })?.amount, 348000);
 eq("Job: v2 first invoice after trial on 28 Dec → 4/31 of 3,600", [buildIssue({ ...base, units: 30, first: true, today: "2026-12-28", period: "2026-12" })?.amount, buildIssue({ ...base, units: 30, first: true, today: "2026-12-28", period: "2026-12" })?.prorated_days], [46452, 4]);
-eq("Job: scheduled migration v1 → v2 prices with v2 and carries the change id", (({ amount, pricing_version, change_id }) => ({ amount, pricing_version, change_id }))(buildIssue({ ...base, units: 58, version: "v1", change: { id: "c1", toVersion: "v2", toCustomUnitPriceCents: null } })!), { amount: 638000, pricing_version: "v2", change_id: "c1" });
+eq("Job: scheduled migration v1 → v2 prices with v2 and carries the change id", (({ amount, pricing_version, change_id }) => ({ amount, pricing_version, change_id }))(buildIssue({ ...base, units: 58, version: "v1", change: { id: "c1", toVersion: "v2", toCustomUnitPriceCents: null } })!), { amount: 609000, pricing_version: "v2", change_id: "c1" });
 eq("Job: 250 units on v2 with no quote → no invoice", buildIssue({ ...base, units: 250 }), null);
 eq("Job: 250 units with an agreed KSh 90 → 22,500", buildIssue({ ...base, units: 250, customUnitPriceCents: 9000 })?.amount, 2250000);
 eq("Job: VAT-registered adds 16%", [buildIssue({ ...base, units: 30, vatRegistered: true })?.subtotal, buildIssue({ ...base, units: 30, vatRegistered: true })?.vat_amount, buildIssue({ ...base, units: 30, vatRegistered: true })?.amount], [360000, 57600, 417600]);
 eq("Job: 0 occupied units → a KSh 0 invoice (marked paid by the database)", buildIssue({ ...base, units: 0 })?.amount, 0);
-eq("Job: occupancy change mid-month only affects the next invoice (Feb 30 units, Mar 52 units)", [buildIssue({ ...base, units: 30 })?.amount, buildIssue({ ...base, units: 52, period: "2027-03", today: "2027-03-01" })?.amount], [360000, 572000]);
+eq("Job: occupancy change mid-month only affects the next invoice (Feb 30 units, Mar 52 units)", [buildIssue({ ...base, units: 30 })?.amount, buildIssue({ ...base, units: 52, period: "2027-03", today: "2027-03-01" })?.amount], [360000, 546000]);
 
 const report = [`Rentife pricing v2 unit tests — ${pass} passed, ${fail} failed`, "", ...out, ""].join("\n");
 require("node:fs").writeFileSync("docs/test-reports/pricing-v2/pricing.txt", report);
