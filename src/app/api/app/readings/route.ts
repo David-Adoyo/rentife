@@ -49,10 +49,12 @@ async function handle(req: Request): Promise<Response> {
     const { error } = await admin.storage.from("meter-photos").upload(photoPath, buf, { contentType: mt });
     if (error) return Response.json({ error: "The photo didn’t upload. Try again." }, { status: 502 });
     if (meterAiEnabled()) {
-      const { data: allowed } = await supabase.rpc("use_ai_quota", { p_org: unit.org_id, p_feature: "meter_photo", p_daily_limit: 500 });
-      if (allowed) {
+      const { data: allowed, error: quotaError } = await supabase.rpc("use_ai_quota", { p_org: unit.org_id, p_feature: "meter_photo", p_daily_limit: 500 });
+      if (quotaError) { console.error("meter photo quota", quotaError.message); note = "Photo reading unavailable; type the reading."; }
+      else if (!allowed) note = "Today's photo-reading limit is used up; type the reading.";
+      if (allowed && !quotaError) {
         try { const r = await readMeter(buf, mt, type as "water" | "electricity"); extracted = r.value; confidence = r.confidence; note = r.note; }
-        catch { note = "Photo reading unavailable; type the reading."; }
+        catch (e) { console.error("meter photo read failed", e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 500) : e); note = "Photo reading unavailable; type the reading."; }
       }
     }
   }
