@@ -11,7 +11,6 @@ const socialMeta: Record<SocialNetwork, { label: string; Icon: typeof XLogo }> =
   tiktok: { label: "TikTok", Icon: TiktokLogo },
   youtube: { label: "YouTube", Icon: YoutubeLogo },
 };
-import { Placeholder } from "./primitives";
 
 const contacts = [
   { icon: Phone, label: "Call", value: placeholders.SUPPORT_PHONE, href: `tel:${placeholders.SUPPORT_PHONE_TEL}` },
@@ -68,8 +67,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-4 border-t border-white/15 pt-8 text-sm text-white/60 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
-            <span>© {new Date().getFullYear()} Rentife. Built in Kenya.</span>
-            <span>Registered with the ODPC: <Placeholder>{placeholders.ODPC_REG_NO}</Placeholder></span>
+            <span>© {new Date().getFullYear()} Rentife. All rights reserved.</span>
             {socials.length > 0 && (
               <ul className="flex gap-2" aria-label="Rentife on social media">
                 {socials.map(({ network, url }) => {

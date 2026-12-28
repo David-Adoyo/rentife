@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
-import { Eyebrow, Placeholder, SectionHeading, SplitHeading } from "@/components/primitives";
+import { Eyebrow, SectionHeading, SplitHeading } from "@/components/primitives";
 import { ProductShowcase, type Shot } from "@/components/home/ProductShowcase";
 import { scopeDoes, scopeDoesnt } from "@/content/trust";
 import { FeatureRows, FinalCta, PageHero, StadiumCard } from "@/components/Sections";
-import { placeholders } from "@/content/site";
 
 export const metadata: Metadata = pageMeta({
   title: "How Automated M-Pesa Rent Collection Works | Rentife",
@@ -145,7 +144,7 @@ export default function HowItWorks() {
           ))}
         </ol>
         <p className="mt-8 text-sm text-ink-600">
-          Demo video: <Placeholder>{placeholders.DEMO_VIDEO_URL}</Placeholder>
+          Prefer to watch? <Link href="/#tour" className="font-semibold text-plum-800 underline underline-offset-4 hover:text-pink-700">Take the two-minute tour on a phone</Link>.
         </p>
       </section>
 
