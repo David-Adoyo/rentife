@@ -4,7 +4,6 @@ import { appContext } from "@/lib/app/context";
 import { ActionForm } from "@/components/app/ActionForm";
 import { Card, Empty, Field, PageHeader, input } from "@/components/app/ui";
 import { ksh } from "@/lib/money";
-import { signed } from "@/lib/storage";
 import { addMonths, label, todayKE } from "@/core/billing";
 import { confirmAllClean, confirmReading, rejectReading, setTariff } from "../../ops-actions";
 
@@ -17,11 +16,10 @@ export default async function Utilities({ searchParams }: { searchParams: Promis
   const period = /^\d{4}-\d{2}$/.test(sp.period ?? "") ? sp.period! : todayKE().slice(0, 7);
   const [{ data: props }, { data: readings }, { data: tariffs }] = await Promise.all([
     supabase.from("properties").select("id, name").eq("org_id", org.id).is("archived_at", null).order("name"),
-    supabase.from("meter_readings").select("id, unit_id, meter_type, reading, previous, consumption, status, flag_reason, photo_path, extracted_value, extraction_confidence, units(unit_code, label, property_id)")
+    supabase.from("meter_readings").select("id, unit_id, meter_type, reading, previous, consumption, status, flag_reason, units(unit_code, label, property_id)")
       .eq("org_id", org.id).eq("period", period).order("status").limit(500),
     can.edit ? supabase.from("tariffs").select("property_id, meter_type, rate_per_unit, fixed_fee, spike_pct, effective_from").eq("org_id", org.id).order("effective_from", { ascending: false }) : Promise.resolve({ data: [] }),
   ]);
-  const photos = await signed("meter-photos", (readings ?? []).map((r) => r.photo_path));
   const propName = new Map((props ?? []).map((p) => [p.id, p.name]));
   const tariffFor = (p: string, t: string) => (tariffs ?? []).find((x) => x.property_id === p && x.meter_type === t);
   const drafts = (readings ?? []).filter((r) => r.status === "draft").length;
@@ -57,17 +55,16 @@ export default async function Utilities({ searchParams }: { searchParams: Promis
           <h2 className="text-lg font-medium">Readings for {label(period)}</h2>
           {can.edit && drafts > 0 && <ActionForm action={confirmAllClean} submit={`Confirm and bill ${drafts} unflagged`} submitClass="btn btn-primary h-10 min-h-10"><input type="hidden" name="period" value={period} /></ActionForm>}
         </div>
-        {!readings?.length ? <div className="mt-4"><Empty title="No readings yet" text="Start a meter round: the caretaker photographs each meter, and readings appear here for you to confirm." /></div> : (
+        {!readings?.length ? <div className="mt-4"><Empty title="No readings yet" text="Start a meter round: the caretaker types each meter’s reading, and readings appear here for you to confirm." /></div> : (
           <ul className="mt-4 divide-y divide-line">
             {readings.map((r) => {
               const u = r.units as unknown as { unit_code: string; label: string; property_id: string };
               const [st, cls] = STATUS[r.status] ?? [r.status, ""];
               return (
                 <li key={r.id} className="flex flex-wrap items-start gap-4 py-3 text-sm sm:flex-nowrap">
-                  {r.photo_path && photos[r.photo_path] ? <a href={photos[r.photo_path]} target="_blank" rel="noopener" className="shrink-0"><img src={photos[r.photo_path]} alt={`Meter photo for ${u.unit_code}`} className="h-16 w-16 rounded-lg object-cover" /></a> : <span className="h-16 w-16 shrink-0 rounded-lg bg-cream-100" aria-hidden />}
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium"><span className="num">{u.unit_code}</span> · {r.meter_type} · {propName.get(u.property_id)}</span>
-                    <span className="num block text-ink-600">{r.previous ?? "—"} → {r.reading}{r.consumption != null ? ` = ${r.consumption} units` : ""}{r.extracted_value != null ? ` · photo read ${r.extracted_value} (${Math.round(Number(r.extraction_confidence) * 100)}% sure)` : ""}</span>
+                    <span className="num block text-ink-600">{r.previous ?? "—"} → {r.reading}{r.consumption != null ? ` = ${r.consumption} units` : ""}</span>
                     {r.flag_reason && <span className="block text-[#8a5c0f]">{r.flag_reason}</span>}
                   </span>
                   <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{st}</span>

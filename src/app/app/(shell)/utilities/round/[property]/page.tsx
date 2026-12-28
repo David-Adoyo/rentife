@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { appContext } from "@/lib/app/context";
 import { MeterRound } from "@/components/app/MeterRound";
-import { meterAiEnabled } from "@/lib/ai/meter";
 import { todayKE } from "@/core/billing";
 
 export const metadata: Metadata = { title: "Meter round" };
@@ -32,10 +31,10 @@ export default async function Round({ params, searchParams }: { params: Promise<
       <div>
         <Link href="/app/utilities" className="text-sm text-ink-600 hover:text-plum-800">‹ Utilities</Link>
         <h1 className="mt-2 text-2xl font-medium">{type === "water" ? "Water" : "Electricity"} round · {prop.name}</h1>
-        <p className="text-sm text-ink-600">{new Date(`${period}-01`).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}. Occupied units, in order. Works without signal.</p>
+        <p className="text-sm text-ink-600">{new Date(`${period}-01`).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}. Occupied units, in order. Type each meter’s reading; works without signal.</p>
         <p className="mt-1 text-sm"><Link href={`?type=${type === "water" ? "electricity" : "water"}&period=${period}`} className="text-plum-800 underline">Switch to {type === "water" ? "electricity" : "water"}</Link></p>
       </div>
-      {list.length ? <MeterRound units={list} meterType={type} period={period} ai={meterAiEnabled()} /> : <p className="text-ink-600">No occupied units here.</p>}
+      {list.length ? <MeterRound units={list} meterType={type} period={period} /> : <p className="text-ink-600">No occupied units here.</p>}
     </div>
   );
 }

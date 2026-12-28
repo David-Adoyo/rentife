@@ -19,7 +19,7 @@ const features: { title: string; text: string; href: string; scene: SceneKind; t
   { title: "Polite reminders", text: "Before, on and after the due date, by SMS and WhatsApp. They stop the moment a tenant pays.", href: "/how-it-works#reminders", scene: "reminder", tone: "plum" },
   { title: "Smart matching", text: "Paid from a spouse’s phone or without the unit code? Rentife still finds the right unit, and learns.", href: "/how-it-works#matching", scene: "match", tone: "pink" },
   { title: "Instant receipts", text: "A numbered receipt for every payment, with a QR code anyone can check.", href: "/how-it-works#receipts", scene: "receipt", tone: "dusk" },
-  { title: "Water and power billing", text: "Meter photos become charges, with the photo attached as evidence.", href: "/how-it-works#utilities", scene: "meter", tone: "blush" },
+  { title: "Water and power billing", text: "Caretakers type meter readings; the units used become charges on each bill.", href: "/how-it-works#utilities", scene: "meter", tone: "blush" },
   { title: "Deposits without disputes", text: "Move-in and move-out inspections with timestamped photos.", href: "/how-it-works#deposits", scene: "deposit", tone: "plum" },
   { title: "A tax estimate before the 20th", text: "Gross rent recorded and an estimate of what’s due, for you to check and file. Not tax advice.", href: "/how-it-works#tax", scene: "tax", tone: "pink" },
 ];

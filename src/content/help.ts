@@ -95,9 +95,9 @@ export const ARTICLES: Article[] = [
     slug: "meter-round", group: "Utilities, repairs and inspections", title: "Meter readings and water or electricity bills",
     summary: "Read meters on the caretaker’s phone, even without signal, and bill in one click.",
     body: [
-      { p: "Set a tariff for each property and meter type in Utilities. Then the caretaker opens the meter round (on the web or in the Android app), goes from unit to unit and types each reading or takes a photo." },
-      { p: "In the Android app the round works without signal: readings and photos are kept on the phone and sent automatically when there is a connection, even if the app was closed. A reading that is much higher than usual is flagged for you to check." },
-      { p: "When you confirm a reading it becomes a charge due with the next rent, and the tenant gets an SMS and can see the meter photo in their portal." },
+      { p: "Set a tariff for each property and meter type in Utilities. Then the caretaker opens the meter round (on the web or in the Android app), goes from unit to unit and types each meter’s reading. Rentife shows last month’s reading and the units used before it is saved." },
+      { p: "In the Android app the round works without signal: readings are kept on the phone and sent automatically when there is a connection, even if the app was closed. A reading that is much higher than usual is flagged for you to check." },
+      { p: "When you confirm a reading it becomes a charge due with the next rent, and the tenant gets an SMS and can see the previous and current readings in their portal." },
     ],
   },
   {

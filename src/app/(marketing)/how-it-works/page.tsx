@@ -27,7 +27,7 @@ const shots: Shot[] = [
   { id: "statements", label: "Owner statements", title: "Owner statements in one click", text: "Rent collected, commission and approved expenses become a monthly statement, sent as a PDF. Rentife never moves the money.", src: "/product/statements.webp", alt: "Rentife Owners and statements screen with a monthly owner statement, commission and expenses" },
   { id: "portal", label: "Property dashboard", title: "Property owners see their own buildings", text: "A view-only dashboard for each owner: collection rate, what tenants owe, repairs and recent payments.", src: "/product/ownerportal.webp", alt: "Rentife property owner dashboard with a collection ring, amount owed by tenants and recent payments" },
   { id: "reports", label: "Reports", title: "Reports you can hand to anyone", text: "Collection rate by month, arrears ageing, occupancy and income by property, ready to print or export as CSV.", src: "/product/reports.webp", alt: "Rentife Reports screen with collection rate by month and arrears ageing tables" },
-  { id: "utilities", label: "Water and power", title: "Meter readings become bills", text: "Caretakers record readings with photos, unusual readings are flagged, and charges are added to each tenant's invoice.", src: "/product/utilities.webp", alt: "Rentife Utilities screen with water and electricity rounds per property and recent meter readings" },
+  { id: "utilities", label: "Water and power", title: "Meter readings become bills", text: "Caretakers type each reading, unusual readings are flagged, and charges are added to each tenant's invoice.", src: "/product/utilities.webp", alt: "Rentife Utilities screen with water and electricity rounds per property and recent meter readings" },
 ];
 
 export default function HowItWorks() {
@@ -77,7 +77,7 @@ export default function HowItWorks() {
               title: "Water and power billing without the fights",
               scene: "meter",
               tone: "blush",
-              text: "Your caretaker photographs each meter. The reading is checked and confirmed, and the charge goes on the tenant’s invoice with the photo attached as evidence.",
+              text: "Your caretaker types each meter’s reading and sees the units used straight away. You confirm it, and the charge goes on the tenant’s invoice with last month’s and this month’s readings shown.",
               points: ["Guided meter rounds, unit by unit", "Works offline on site", "Unusual jumps in usage are flagged"],
             },
             {

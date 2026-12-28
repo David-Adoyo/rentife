@@ -5,7 +5,7 @@
  * Regulations, the Consumer Protection Act, 2012, the Kenya Information and Communications Act and the
  * Tax Procedures Act, 2015. Material changes need 30 days' notice to existing customers (Terms clause 18).
  */
-export const LEGAL_VERSION = "2.0";
+export const LEGAL_VERSION = "2.1";
 export const LEGAL_EFFECTIVE = "28 December 2026";
 export const CONTACT = { support: "support@rentife.co.ke", info: "info@rentife.co.ke" } as const;
 
@@ -22,7 +22,7 @@ export const SUBPROCESSORS: { name: string; purpose: string; location: string; w
   { name: "Resend, Inc.", purpose: "Sending emails (sign-in links, statements, alerts)", location: "United States", when: "Always" },
   { name: "Africa’s Talking Ltd", purpose: "Sending SMS receipts, reminders and codes", location: "Kenya", when: "When SMS is switched on" },
   { name: "Meta Platforms (WhatsApp Business Platform)", purpose: "Sending WhatsApp messages to tenants who chose WhatsApp", location: "Global", when: "When WhatsApp is switched on" },
-  { name: "Anthropic, PBC", purpose: "Reading meter photos and imported tenant lists; data is not used to train models", location: "United States", when: "When the customer uses photo reading or photo import" },
+  { name: "Anthropic, PBC", purpose: "Reading photos of tenant registers the customer chooses to import; data is not used to train models", location: "United States", when: "When the customer uses photo import" },
   { name: "650 Industries, Inc. (Expo)", purpose: "Delivering push notifications to the Rentife Android app", location: "United States", when: "When a user turns on notifications" },
 ];
 
@@ -66,7 +66,7 @@ export const DOCS: LegalDoc[] = [
           "The tax centre gives an estimate calculated only from rent recorded in your Rentife account and the rates we publish. It is not tax advice, cannot see your other income or expenses, and does not file anything with the Kenya Revenue Authority. You remain responsible for your tax returns and payments.",
           "Message templates, reminders and notices are tools. You decide what to send and remain responsible for complying with landlord and tenant law.",
         ] },
-        { p: "3.3 Readings suggested from a photo (for example a meter reading) are produced by automated image reading and may be wrong. A person must check and confirm each reading before it is billed, and the confirmed figure is the one that counts." },
+        { p: "3.3 Meter readings are typed by you or your Team Members, and a reading must be confirmed in the Service before it is billed. Tenant details read from a photo of a register you import are produced by automated image reading and may be wrong; you must check them before importing them." },
         { p: "3.4 We may improve and change the Service. We will not remove a core feature you rely on (rent recording, matching, receipts, statements or data export) without at least 30 days’ notice." },
       ] },
       { h: "4. Your account and its security", blocks: [
@@ -223,13 +223,13 @@ export const DOCS: LegalDoc[] = [
           "To send customers service announcements, and occasional product news that they can stop at any time with one click or reply (legitimate interests, in line with section 37 of the Act).",
           "To improve the service using aggregated information that does not identify anyone (legitimate interests).",
         ] },
-        { p: "Rentife suggests which tenant a payment belongs to, and may suggest a meter reading from a photo. When it is not sure, a person decides, and every photo reading is confirmed by a person before it is billed. No decision with legal or similarly significant effects on anyone is made by automated means alone." },
+        { p: "Rentife suggests which tenant a payment belongs to, and can read tenant details from a photo of a register a customer imports. When it is not sure, a person decides, and imported details are checked by a person before they are saved. No decision with legal or similarly significant effects on anyone is made by automated means alone." },
       ] },
       { h: "5. Who we share it with", blocks: [
         { p: "We never sell personal data. We share it only:" },
         { ul: [
           "Within the customer’s account, with team members according to their role (caretakers, for example, never see rent or payments), and with tenants and property owners through their portals, limited to their own records.",
-          "With our service providers listed in Annex 1 of the Data Processing Agreement (hosting, database, email, SMS, WhatsApp, push notifications and photo reading), who may use it only to provide their service to us.",
+          "With our service providers listed in Annex 1 of the Data Processing Agreement (hosting, database, email, SMS, WhatsApp, push notifications and register import), who may use it only to provide their service to us.",
           "With Safaricom, when a customer connects M-Pesa or sends a payment prompt. Safaricom acts under its own agreement with the customer and its own privacy notice.",
           "With our payment provider, when a customer pays a Rentife invoice by card.",
           "With authorities, regulators or courts where the law requires, or where needed to protect the rights, safety or property of others.",
@@ -237,7 +237,7 @@ export const DOCS: LegalDoc[] = [
         ] },
       ] },
       { h: "6. Where your data is stored", blocks: [
-        { p: "Our database and files are stored in the European Union (Ireland), and the service is hosted in Dublin, Ireland. Some providers (for example email, push notifications and photo reading) are in the United States. When data leaves Kenya we follow sections 48 to 50 of the Act: we transfer only what each provider needs, and rely on contractual commitments from each provider to protect the data to a standard at least equivalent to Kenyan law. You can ask us for details of these safeguards." },
+        { p: "Our database and files are stored in the European Union (Ireland), and the service is hosted in Dublin, Ireland. Some providers (for example email, push notifications and register import) are in the United States. When data leaves Kenya we follow sections 48 to 50 of the Act: we transfer only what each provider needs, and rely on contractual commitments from each provider to protect the data to a standard at least equivalent to Kenyan law. You can ask us for details of these safeguards." },
       ] },
       { h: "7. How long we keep it", blocks: [
         { ul: [

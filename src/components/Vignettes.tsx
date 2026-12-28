@@ -220,7 +220,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
       </div>
       <div className="grid grid-cols-[72px_1fr] gap-3">
         <div className="flex aspect-square items-center justify-center rounded-xl bg-[repeating-linear-gradient(45deg,#f0e9f1_0_6px,#f6e8ef_6px_12px)] text-[10px] font-semibold text-plum-800">
-          Meter photo
+          Typed by caretaker
         </div>
         <div className="num text-sm">
           <p className="text-ink-600">Previous <b className="text-ink-900">1,284</b></p>

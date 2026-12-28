@@ -1,41 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Camera, CheckCircle, CloudArrowUp, WarningCircle } from "@phosphor-icons/react";
+import { CheckCircle, CloudArrowUp, WarningCircle } from "@phosphor-icons/react";
 
 export type RoundUnit = { id: string; label: string; code: string; last: number | null; done: { reading: number; status: string; flag: string | null } | null };
-type Queued = { unit_id: string; meter_type: string; period: string; reading: string; photo?: string; at: number };
+type Queued = { unit_id: string; meter_type: string; period: string; reading: string; at: number };
 const KEY = "rentife-meter-queue";
 const load = (): Queued[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } };
 const save = (q: Queued[]) => { try { localStorage.setItem(KEY, JSON.stringify(q)); } catch { /* full: keep in memory */ } };
 
-/** Shrink a photo in the browser (≤ 1280 px JPEG) so it uploads on slow networks and fits the offline queue. */
-async function shrink(file: File): Promise<string> {
-  const img = await createImageBitmap(file);
-  const s = Math.min(1, 1280 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.72);
-}
-const toBlob = async (dataUrl: string) => (await fetch(dataUrl)).blob();
-
 async function send(q: Queued) {
   const f = new FormData();
   f.set("unit_id", q.unit_id); f.set("meter_type", q.meter_type); f.set("period", q.period); f.set("reading", q.reading);
-  if (q.photo) f.set("photo", new File([await toBlob(q.photo)], "meter.jpg", { type: "image/jpeg" }));
   const res = await fetch("/api/app/readings", { method: "POST", body: f });
   return { ok: res.ok, body: await res.json().catch(() => ({})) };
 }
 
 /**
- * Meter round (masterplan §7.8, §10.2): units in walking order; photo → reading (read automatically when
- * photo reading is on) → caretaker confirms. Works offline: readings wait on the phone and send when back online.
+ * Meter round (masterplan §7.8, §10.2): units in walking order; the caretaker types each meter's reading and
+ * sees the units used against last month before saving. Works offline: readings wait on the phone and send when back online.
  */
-export function MeterRound({ units, meterType, period, ai }: { units: RoundUnit[]; meterType: string; period: string; ai: boolean }) {
-  const [state, setState] = useState<Record<string, { status: string; msg: string; reading?: string; suggestion?: number | null }>>(
+export function MeterRound({ units, meterType, period }: { units: RoundUnit[]; meterType: string; period: string }) {
+  const [state, setState] = useState<Record<string, { status: string; msg: string; reading?: string }>>(
     Object.fromEntries(units.filter((u) => u.done).map((u) => [u.id, { status: u.done!.status === "flagged" ? "flagged" : "saved", msg: u.done!.flag ?? "Saved", reading: String(u.done!.reading) }])));
   const [queued, setQueued] = useState(0);
   const [online, setOnline] = useState(true);
+  const [typed, setTyped] = useState<Record<string, string>>({});
 
   const flush = async () => {
     let q = load();
@@ -60,20 +50,17 @@ export function MeterRound({ units, meterType, period, ai }: { units: RoundUnit[
   }, []);
 
   async function submit(u: RoundUnit, form: HTMLFormElement) {
-    const fd = new FormData(form);
-    const reading = String(fd.get("reading") ?? "").trim();
-    const file = fd.get("photo") as File | null;
-    setState((s) => ({ ...s, [u.id]: { status: "busy", msg: file?.size ? "Uploading photo…" : "Saving…" } }));
-    const photo = file && file.size ? await shrink(file) : undefined;
-    const item: Queued = { unit_id: u.id, meter_type: meterType, period, reading, photo, at: Date.now() };
+    const reading = String(new FormData(form).get("reading") ?? "").replace(/[,\s]/g, "");
+    if (!/^\d+(\.\d{1,2})?$/.test(reading)) { setState((s) => ({ ...s, [u.id]: { status: "error", msg: "Type the reading as a number, like 12345 or 12345.5" } })); return; }
+    setState((s) => ({ ...s, [u.id]: { status: "busy", msg: "Saving…" } }));
+    const item: Queued = { unit_id: u.id, meter_type: meterType, period, reading, at: Date.now() };
     if (!navigator.onLine) {
       save([...load(), item]); setQueued(load().length);
       setState((s) => ({ ...s, [u.id]: { status: "queued", msg: "No signal: saved on this phone, sends when you’re back online." } })); return;
     }
     try {
       const r = await send(item);
-      if (r.body?.needsReading) setState((s) => ({ ...s, [u.id]: { status: "need", msg: r.body.note, suggestion: r.body.extracted } }));
-      else if (r.ok && r.body?.ok) setState((s) => ({ ...s, [u.id]: { status: r.body.flag ? "flagged" : "saved", msg: r.body.flag ?? (r.body.extracted != null && reading === "" ? `Read from photo: ${r.body.extracted}` : "Saved"), reading: String(r.body.reading) } }));
+      if (r.ok && r.body?.ok) setState((s) => ({ ...s, [u.id]: { status: r.body.flag ? "flagged" : "saved", msg: r.body.flag ?? "Saved", reading: String(r.body.reading) } }));
       else setState((s) => ({ ...s, [u.id]: { status: "error", msg: r.body?.error ?? "Didn’t save. Try again." } }));
     } catch {
       save([...load(), item]); setQueued(load().length);
@@ -81,6 +68,7 @@ export function MeterRound({ units, meterType, period, ai }: { units: RoundUnit[
     }
   }
 
+  const unitWord = meterType === "electricity" ? "Electricity" : "Water";
   const done = units.filter((u) => ["saved", "flagged"].includes(state[u.id]?.status ?? "")).length;
   return (
     <div className="space-y-4">
@@ -102,20 +90,28 @@ export function MeterRound({ units, meterType, period, ai }: { units: RoundUnit[
                   <span className="text-lg font-semibold">{u.label} <span className="num text-sm font-normal text-ink-600">{u.code}</span></span>
                   <span className="num text-sm text-ink-600">Last: {u.last ?? "—"}</span>
                 </div>
-                <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-plum-300 text-sm font-medium text-plum-800">
-                  <Camera size={20} aria-hidden /> Photo of the meter{ai ? " (we read it for you)" : ""}
-                  <input name="photo" type="file" accept="image/*" capture="environment" className="sr-only" />
-                </label>
                 <div className="flex gap-2">
-                  <label className="min-w-0 flex-1 text-sm font-medium"><span className="sr-only">Reading for {u.label}</span>
-                    <input name="reading" inputMode="decimal" placeholder={s?.suggestion != null ? String(s.suggestion) : ai ? "Reading (optional with a photo)" : "Reading"}
-                      defaultValue={s?.reading ?? (s?.suggestion != null ? String(s.suggestion) : "")}
+                  <label className="min-w-0 flex-1 text-sm font-medium"><span className="sr-only">{unitWord} reading for {u.label}</span>
+                    <input name="reading" inputMode="decimal" autoComplete="off" placeholder={`This month’s reading${u.last != null ? ` (last ${u.last})` : ""}`}
+                      defaultValue={s?.reading ?? ""} onChange={(e) => setTyped((t) => ({ ...t, [u.id]: e.target.value }))}
                       className="block h-12 w-full rounded-[8px] border border-line px-3 text-[17px] num outline-none focus:border-plum-800" />
                   </label>
                   <button disabled={s?.status === "busy"} className="btn btn-primary h-12 min-h-12 shrink-0">{s?.status === "busy" ? "…" : "Save"}</button>
                 </div>
+                {(() => {
+                  const v = Number((typed[u.id] ?? "").replace(/[,\s]/g, ""));
+                  if (!typed[u.id] || !Number.isFinite(v) || u.last == null) return null;
+                  const used = Math.round((v - u.last) * 100) / 100;
+                  return (
+                    <div className={`num grid grid-cols-3 gap-2 rounded-xl px-3 py-2 text-sm ${used < 0 ? "bg-[#fdecec] text-overdue" : "bg-cream-100 text-ink-900"}`} aria-live="polite">
+                      <span><span className="block text-xs text-ink-600">Last month</span>{u.last}</span>
+                      <span><span className="block text-xs text-ink-600">This month</span>{v}</span>
+                      <span><span className="block text-xs text-ink-600">Used</span><b>{used < 0 ? "Lower than last month: check it" : `${used} units`}</b></span>
+                    </div>
+                  );
+                })()}
                 {s && s.status !== "busy" && (
-                  <p className={`flex items-start gap-1.5 text-sm ${s.status === "saved" ? "text-paid" : s.status === "queued" || s.status === "need" ? "text-[#8a5c0f]" : "text-overdue"}`}>
+                  <p className={`flex items-start gap-1.5 text-sm ${s.status === "saved" ? "text-paid" : s.status === "queued" ? "text-[#8a5c0f]" : "text-overdue"}`}>
                     {s.status === "saved" ? <CheckCircle size={18} weight="fill" className="mt-0.5 shrink-0" /> : <WarningCircle size={18} className="mt-0.5 shrink-0" />}
                     <span>{s.msg}{s.status === "flagged" ? " (sent to the manager to check)" : ""}</span>
                   </p>

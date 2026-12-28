@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Image, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as ImagePicker from "expo-image-picker";
-import * as ImageManipulator from "expo-image-manipulator";
 import type { Round as RoundData, RoundUnit } from "@core/mobile-api";
 import { parseReading, type MeterType } from "@core/sync";
 import { Banner, Button, Empty, Pill, Row, Screen, s } from "@/components/ui";
@@ -15,12 +13,6 @@ import { c, radius, space } from "@/lib/theme";
 
 const CACHE = "rentife.round.v1";
 
-/** Shrink a meter photo before it is queued: ~1280 px JPEG keeps uploads small on 3G and low-end phones. */
-async function shrink(uri: string) {
-  try { return (await ImageManipulator.manipulateAsync(uri, [{ resize: { width: 1280 } }], { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG })).uri; }
-  catch { return uri; }
-}
-
 export function MeterRoundScreen({ back = false }: { back?: boolean }) {
   const { me } = useSession();
   const { queue, add, remove, syncNow, online, syncing, signedOut, counts } = useMeterQueue();
@@ -28,7 +20,6 @@ export function MeterRoundScreen({ back = false }: { back?: boolean }) {
   const [type, setType] = useState<MeterType>("water");
   const [open, setOpen] = useState<string | null>(null);
   const [value, setValue] = useState("");
-  const [photo, setPhoto] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [cached, setCached] = useState(false);
@@ -56,24 +47,14 @@ export function MeterRoundScreen({ back = false }: { back?: boolean }) {
   const units = (round?.units ?? []).filter((u) => !filter || u.unit_code.toLowerCase().includes(filter.toLowerCase()) || u.label.toLowerCase().includes(filter.toLowerCase()));
   const doneCount = (round?.units ?? []).filter((u) => server(u) != null || local(u)).length;
 
-  const openUnit = (u: RoundUnit) => { setOpen(open === u.unit_id ? null : u.unit_id); setValue(local(u)?.reading ?? ""); setPhoto(null); setFormError(null); };
-  const takePhoto = async () => {
-    setFormError(null);
-    if (Platform.OS !== "web") {
-      const p = await ImagePicker.requestCameraPermissionsAsync();
-      if (!p.granted) { setFormError("Allow the camera in your phone’s settings to photograph meters."); return; }
-    }
-    const r = Platform.OS === "web" ? await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.7 })
-                                    : await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.7 });
-    if (!r.canceled && r.assets[0]) setPhoto(await shrink(r.assets[0].uri));
-  };
+  const openUnit = (u: RoundUnit) => { setOpen(open === u.unit_id ? null : u.unit_id); setValue(local(u)?.reading ?? ""); setFormError(null); };
   const save = async (u: RoundUnit) => {
     setFormError(null);
     const n = parseReading(value);
-    if (value.trim() && n == null) { setFormError("Type the reading as a number, like 12345 or 12345.5"); return; }
+    if (n == null) { setFormError("Type the reading as a number, like 12345 or 12345.5"); return; }
     const prev = last(u);
     if (n != null && prev != null && n < prev) { setFormError(`That’s lower than last month (${prev}). Check the meter and type it again.`); return; }
-    try { await add({ unit_id: u.unit_id, unit_code: u.unit_code, meter_type: type, period: round!.period, reading: value.trim() || null, photo_uri: photo }); setOpen(null); }
+    try { await add({ unit_id: u.unit_id, unit_code: u.unit_code, meter_type: type, period: round!.period, reading: value.trim(), photo_uri: null }); setOpen(null); }
     catch (e) { setFormError(e instanceof Error ? e.message : "Couldn’t save."); }
   };
 
@@ -117,10 +98,8 @@ export function MeterRoundScreen({ back = false }: { back?: boolean }) {
                     {formError ? <Banner tone="error">{formError}</Banner> : null}
                     <Text style={s.label}>Reading</Text>
                     <TextInput accessibilityLabel={`Reading for ${u.unit_code}`} value={value} onChangeText={setValue} keyboardType="decimal-pad" placeholder={sv != null ? String(sv) : "e.g. 12345"} placeholderTextColor={c.ink400} style={s.input} />
-                    <Text style={s.hint}>Type it, or take a photo and Rentife reads it for you (you can check it later).</Text>
-                    {photo ? <Image source={{ uri: photo }} style={{ width: 120, height: 90, borderRadius: 10, marginTop: space(1) }} accessibilityLabel="Meter photo" /> : null}
+                    <Text style={s.hint}>{last(u) != null ? (parseReading(value) != null ? `Last month ${last(u)} · used ${Math.round((parseReading(value)! - last(u)!) * 100) / 100} units` : `Last month: ${last(u)}`) : "Type the number shown on the meter."}</Text>
                     <Row style={{ marginTop: space(1.5) }}>
-                      <View style={{ flex: 1 }}><Button kind="secondary" title={photo ? "Retake photo" : "Photo"} onPress={takePhoto} /></View>
                       <View style={{ flex: 1 }}><Button title="Save" onPress={() => save(u)} /></View>
                     </Row>
                     {q ? <Button kind="quiet" title="Discard the saved reading" onPress={() => { remove(q.key); setOpen(null); }} /> : null}

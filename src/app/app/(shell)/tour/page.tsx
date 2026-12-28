@@ -103,7 +103,7 @@ export default async function Tour({ searchParams }: { searchParams: Promise<{ t
           <p className="mt-2 max-w-xl rounded-2xl rounded-tl-sm bg-cream-100 px-4 py-3 text-sm text-ink-800 [overflow-wrap:anywhere]">
             {example.message ?? `Hi ${example.name.split(" ")[0]}, your ${monthName(example.due)} bill for ${example.unit}: ${example.bill.text}. Total KSh ${(example.bill.total / 100).toLocaleString("en-KE")}, due …`}
           </p>
-          <p className="mt-2 text-xs text-ink-600">The same bill is in the tenant's rent account, with the meter readings{demo ? "" : " and photos"}. They can pay from there in one tap.</p>
+          <p className="mt-2 text-xs text-ink-600">The same bill is in the tenant's rent account, with the meter readings. They can pay from there in one tap.</p>
           {demo && (
             <p className="mt-4 text-sm"><a className="text-plum-800 underline" href={`https://${portalLink(example.tenantId, example.version)}`} target="_blank" rel="noopener">Open {example.name.split(" ")[0]}'s rent account as the tenant sees it</a> <span className="text-ink-600">(no sign-in needed; the link in every SMS works the same way)</span></p>
           )}

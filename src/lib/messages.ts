@@ -54,7 +54,7 @@ export const TEMPLATES = {
     sw: "{count} tenants are 7+ days overdue (KSh {total}). Review: {link}",
   },
   meter_bill: {
-    en: "{unit} {meter} reading: {reading} ({consumption} units) = KSh {amount}, added to your {period} bill. Photo: {link}",
+    en: "{unit} {meter} reading: {reading} ({consumption} units) = KSh {amount}, added to your {period} bill. Details: {link}",
     sw: "Kipimo cha {meter} {unit}: {reading} (vipimo {consumption}) = KSh {amount}, kimeongezwa kwenye bili ya {period}. Picha: {link}",
   },
   ticket_update: {
