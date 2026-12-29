@@ -6,7 +6,7 @@ export async function portalData(tenantId: string) {
   return withJobsDb(async (sql) => {
     const [tenant] = await sql`select id, org_id, full_name, phones, email, preferred_language::text lang, consent_sms, consent_whatsapp, portal_link_version from public.tenants where id = ${tenantId}`;
     if (!tenant) return null;
-    const tenancies = await sql`select t.id, t.status, t.start_date::text, t.end_date::text, t.rent_amount, t.due_day, u.unit_code, u.label, u.property_id, p.name property,
+    const tenancies = await sql`select t.id, t.status, t.start_date::text, t.end_date::text, t.rent_amount, t.due_day, u.unit_code, u.label, u.property_id, p.name property, p.logo_path, p.brand_color,
         coalesce(b.balance, 0)::bigint balance
       from public.tenancies t join public.units u on u.id = t.unit_id join public.properties p on p.id = u.property_id
       left join public.tenancy_balances b on b.tenancy_id = t.id where t.tenant_id = ${tenantId}

@@ -8,7 +8,9 @@ import { appContext } from "@/lib/app/context";
 import { ActionForm } from "@/components/app/ActionForm";
 import { Card, Empty, Field, PageHeader, StatusPill, input } from "@/components/app/ui";
 import { ksh } from "@/lib/money";
-import { addAlias, createUnits, updateUnit } from "../../../actions";
+import { addAlias, createUnits, saveBranding, updateUnit } from "../../../actions";
+import { BrandingFields } from "@/components/app/BrandingFields";
+import { logoUrl } from "@/lib/branding";
 
 export const metadata: Metadata = { title: "Property" };
 
@@ -17,7 +19,7 @@ const TYPES = [["bedsitter", "Bedsitter"], ["studio", "Studio"], ["1br", "1 bedr
 export default async function Property({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, org, can } = await appContext();
-  const { data: p } = await supabase.from("properties").select("id, name, estate, county, code_prefix, default_due_day, default_grace_days").eq("id", id).eq("org_id", org.id).maybeSingle();
+  const { data: p } = await supabase.from("properties").select("id, name, estate, county, code_prefix, default_due_day, default_grace_days, logo_path, brand_color").eq("id", id).eq("org_id", org.id).maybeSingle();
   if (!p) notFound();
 
   const [{ data: board }, { data: units }, { data: codes }] = await Promise.all([
@@ -32,12 +34,29 @@ export default async function Property({ params }: { params: Promise<{ id: strin
   return (
     <div className="space-y-8">
       <Link href="/app/properties" className="inline-flex items-center gap-1.5 text-sm text-ink-600 hover:text-pink-700"><ArrowLeft size={14} /> Properties</Link>
+      {p.logo_path && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logoUrl(p.logo_path)!} alt={`${p.name} logo`} className="h-14 w-auto max-w-[200px] rounded-xl border border-line bg-white object-contain p-1.5" />
+      )}
       <PageHeader eyebrow={[p.estate, p.county].filter(Boolean).join(", ") || "Property"} title={p.name}>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <p className="text-sm text-ink-600">Rent due on day {p.default_due_day} · {p.default_grace_days} days’ grace · codes {p.code_prefix}-…</p>
           {!!sorted.length && <a href={`/app/properties/${p.id}/notice`} target="_blank" rel="noopener" className="btn btn-outline h-10 min-h-10"><FilePdf size={16} /> How-to-pay notice</a>}
         </div>
       </PageHeader>
+
+      {can.edit && (
+        <details className="rounded-[1.5rem] bg-white p-5 shadow-soft sm:p-6">
+          <summary className="cursor-pointer text-lg font-medium">Logo and branding</summary>
+          <p className="mt-1 text-sm text-ink-600">Shown on rent receipts, the how-to-pay notice and the tenant portal for this property.</p>
+          <div className="mt-5 max-w-lg">
+            <ActionForm action={saveBranding} submit="Save branding" resetOnSuccess={false}>
+              <input type="hidden" name="property_id" value={p.id} />
+              <BrandingFields name={p.name} logo={logoUrl(p.logo_path)} color={p.brand_color} idPrefix={`p-${p.id.slice(0, 6)}`} />
+            </ActionForm>
+          </div>
+        </details>
+      )}
 
       {can.edit && (
         <details className="rounded-[1.5rem] bg-white p-5 shadow-soft sm:p-6" open={!sorted.length}>

@@ -5,17 +5,19 @@ import { siteUrl } from "@/lib/app/safe-next";
 import type { Party, StatementData } from "@/lib/pdf/billing";
 import type { ReceiptData } from "@/lib/pdf/receipt";
 import { todayKE } from "@/core/billing";
+import { brandColor, logoUrl, onBrand } from "@/lib/branding";
 
 const logo = () => `${siteUrl()}/brand/rentife-wordmark-white.png`;
 
 async function party(sql: Sql, tenancyId: string): Promise<Party | null> {
-  const [r] = await sql`select o.name org, o.contact_phone, tn.full_name, tn.phones, u.unit_code, u.label, p.name property, ps.method, ps.shortcode, ps.bank_account_hint
+  const [r] = await sql`select o.name org, o.contact_phone, tn.full_name, tn.phones, u.unit_code, u.label, p.name property, p.logo_path, p.brand_color, ps.method, ps.shortcode, ps.bank_account_hint
     from public.tenancies t join public.organisations o on o.id = t.org_id join public.tenants tn on tn.id = t.tenant_id
     join public.units u on u.id = t.unit_id join public.properties p on p.id = u.property_id left join public.payment_settings ps on ps.org_id = t.org_id
     where t.id = ${tenancyId}`;
   if (!r) return null;
   return { org: r.org, orgPhone: r.contact_phone, tenant: r.full_name, phone: r.phones?.[0] ?? null, unitCode: r.unit_code, unitLabel: r.label, property: r.property,
-    pay: r.method ? { method: r.method, shortcode: r.shortcode, bankAccountHint: r.bank_account_hint ?? "" } : null, logoUrl: logo() };
+    pay: r.method ? { method: r.method, shortcode: r.shortcode, bankAccountHint: r.bank_account_hint ?? "" } : null, logoUrl: logo(),
+    brand: brandColor(r.brand_color), brandText: onBrand(brandColor(r.brand_color)), propertyLogo: logoUrl(r.logo_path) };
 }
 
 /** Statement for a tenancy that belongs to this tenant (checked here). */
@@ -43,7 +45,7 @@ export async function portalReceipt(tenantId: string, receiptId: string): Promis
     const [bal] = entry ? await sql`select running_balance from public.statement_lines where id = ${entry.id}` : [];
     const used = allocs.reduce((s, a) => s + Number(a.amount), 0);
     const verifyUrl = `${siteUrl()}/r/${r.verify_code}`;
-    return { org: pt!.org, orgPhone: pt!.orgPhone, logoUrl: logo(), number: r.number, paidAt: r.paid_at, amount: Number(r.amount), ref: r.provider_ref,
+    return { org: pt!.org, orgPhone: pt!.orgPhone, logoUrl: pt!.brandText === "#ffffff" ? logo() : logo().replace("-white", ""), brand: pt!.brand, brandText: pt!.brandText, propertyLogo: pt!.propertyLogo, number: r.number, paidAt: r.paid_at, amount: Number(r.amount), ref: r.provider_ref,
       channel: ["c2b", "stk", "ratiba"].includes(r.channel) ? "M-Pesa" : r.channel === "import" ? "M-Pesa (statement)" : r.channel,
       tenant: pt!.tenant, unitCode: pt!.unitCode, property: pt!.property, payer: r.payer_name, applied: allocs.map((a) => ({ description: a.description, amount: Number(a.amount) })),
       credit: Math.max(0, Number(r.amount) - used), balanceAfter: Number(bal?.running_balance ?? 0),

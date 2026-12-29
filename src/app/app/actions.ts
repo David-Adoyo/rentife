@@ -10,6 +10,7 @@ import { kePhone, toCents } from "@/lib/money";
 import { moveOutCredit, periodOf, todayKE } from "@/core/billing";
 import { siteUrl } from "@/lib/app/safe-next";
 import type { ActionResult } from "@/components/app/ActionForm";
+import { createClient } from "@supabase/supabase-js";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const int = (f: FormData, k: string) => Number.parseInt(str(f, k), 10);
@@ -44,6 +45,60 @@ export async function switchOrg(f: FormData) {
   redirect("/app");
 }
 
+/* ── Property branding ────────────────────────────────────────────────────── */
+type LogoFile = { buf: Buffer; ext: "png" | "jpg"; type: "image/png" | "image/jpeg" };
+/** Checks an uploaded logo by its bytes, not its name: PNG or JPEG, at most 2 MB. */
+async function readLogo(f: FormData): Promise<LogoFile | null | string> {
+  const file = f.get("logo");
+  if (!(file instanceof File) || !file.size) return null;
+  if (file.size > 2_097_152) return "The logo must be smaller than 2 MB.";
+  const buf = Buffer.from(await file.arrayBuffer());
+  if (buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return { buf, ext: "png", type: "image/png" };
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { buf, ext: "jpg", type: "image/jpeg" };
+  return "Upload the logo as a PNG or JPEG image.";
+}
+function readColor(f: FormData): string | null | false {
+  const c = str(f, "brand_color").toLowerCase();
+  if (!c) return null;
+  return /^#[0-9a-f]{6}$/.test(c) ? c : false;
+}
+async function storeLogo(orgId: string, propertyId: string, logo: LogoFile): Promise<string | null> {
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const path = `${orgId}/${propertyId}-${Date.now()}.${logo.ext}`;
+  const { error } = await admin.storage.from("property-logos").upload(path, logo.buf, { contentType: logo.type, cacheControl: "31536000" });
+  return error ? null : path;
+}
+async function dropLogo(path: string | null | undefined) {
+  if (!path) return;
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  await admin.storage.from("property-logos").remove([path]);
+}
+
+export async function saveBranding(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { supabase, org, can } = await appContext();
+  if (!can.edit) return fail("Only owners and managers can change a property’s branding.");
+  const id = str(f, "property_id");
+  // RLS: only properties this person may manage are returned.
+  const { data: prop } = await supabase.from("properties").select("id, logo_path").eq("id", id).eq("org_id", org.id).maybeSingle();
+  if (!prop) return fail("You don’t have permission to change this property.");
+  const logo = await readLogo(f);
+  if (typeof logo === "string") return fail(logo);
+  const color = readColor(f);
+  if (color === false) return fail("Pick a colour from the list or the colour picker.");
+  const patch: Record<string, unknown> = { brand_color: color };
+  if (logo) {
+    const path = await storeLogo(org.id, id, logo);
+    if (!path) return fail("The logo didn’t upload. Try again.");
+    patch.logo_path = path;
+  } else if (str(f, "remove_logo") === "1") patch.logo_path = null;
+  const { data, error } = await supabase.from("properties").update(patch).eq("id", id).select("id");
+  if (error) return dbError(error, "Could not save the branding.");
+  if (!data?.length) return fail("You don’t have permission to change this property.");
+  if ("logo_path" in patch && prop.logo_path) await dropLogo(prop.logo_path);
+  revalidatePath("/app/properties"); revalidatePath(`/app/properties/${id}`);
+  return { ok: true, message: "Branding saved. Receipts, the how-to-pay notice and the tenant portal now use it." };
+}
+
 /* ── Properties and units ─────────────────────────────────────────────────── */
 export async function createProperty(_: ActionResult, f: FormData): Promise<ActionResult> {
   const { supabase, org } = await appContext();
@@ -57,11 +112,16 @@ export async function createProperty(_: ActionResult, f: FormData): Promise<Acti
   }
   if (!/^[A-Z]{2,5}$/.test(prefix)) return fail("The unit-code prefix must be 2 to 5 letters, like SUN.");
   const dueDay = int(f, "default_due_day") || 5;
-  const { data, error } = await supabase.from("properties").insert({
+  const logo = await readLogo(f);
+  if (typeof logo === "string") return fail(logo);
+  const color = readColor(f);
+  if (color === false) return fail("Pick a colour from the list or the colour picker.");
+  const { data, error } = await supabase.from("properties").insert({ brand_color: color,
     org_id: org.id, name, code_prefix: prefix, estate: str(f, "estate"), county: str(f, "county"),
     type: str(f, "type") || "residential", default_due_day: dueDay, owner_id: str(f, "owner_id") || null,
   }).select("id").single();
   if (error) return dbError(error, "Could not add the property.");
+  if (logo) { const path = await storeLogo(org.id, data.id, logo); if (path) await supabase.from("properties").update({ logo_path: path }).eq("id", data.id); }
   revalidatePath("/app", "layout");
   if (str(f, "then") === "onboarding") {
     await supabase.rpc("set_onboarding_step", { p_org: org.id, p_step: 3, p_done: false });

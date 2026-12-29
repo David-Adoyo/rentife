@@ -5,6 +5,7 @@ import { dateKE, ksh } from "@/lib/money";
 export type Party = {
   org: string; orgPhone: string | null; tenant: string; phone: string | null; unitCode: string; unitLabel: string; property: string;
   pay: { method: string; shortcode: string | null; bankAccountHint: string } | null; logoUrl: string;
+  brand?: string; brandText?: string; propertyLogo?: string | null;
 };
 export type InvoiceData = Party & {
   number: string; issuedOn: string; dueDate: string; period: string;

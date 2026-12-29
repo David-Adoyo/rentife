@@ -33,7 +33,7 @@ export default async function Portal({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <PortalHeader lang={lang} org={d.org?.name} />
+      <PortalHeader lang={lang} org={d.org?.name} property={ten?.property} logo={ten?.logo_path} color={ten?.brand_color} />
       <main className="mx-auto max-w-xl space-y-4 px-4 py-5">
         <p className="text-sm text-ink-600">{lang === "sw" ? "Habari" : "Hello"} {String(d.tenant.full_name).split(" ")[0]}{ten ? ` · ${ten.unit_code} · ${ten.property}` : ""}</p>
         {sp.msg && <p role="status" className="rounded-xl bg-paid/10 px-4 py-3 text-paid">{sp.msg}</p>}

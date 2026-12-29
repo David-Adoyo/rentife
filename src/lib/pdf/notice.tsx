@@ -8,6 +8,9 @@ export type NoticeData = {
   bankAccountHint: string;
   units: { label: string; code: string }[];
   logoUrl: string;
+  brand?: string;
+  brandText?: string;
+  propertyLogo?: string | null;
 };
 
 const plum = "#4a2052", pink = "#b0236c", ink = "#1a1219", grey = "#6b5c68", cream = "#f5f1f0";
@@ -78,10 +81,10 @@ export function NoticeDocument(d: NoticeData) {
   return (
     <Document title={`How to pay rent - ${d.property}`} author="Rentife" language="en-GB">
       <Page size="A4" style={s.page}>
-        <View style={s.band}>
+        <View style={[s.band, d.brand ? { backgroundColor: d.brand } : {}]}>
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
-          <Image src={d.logoUrl} style={s.logo} />
-          <Text style={s.bandText}>Rent notice · Tangazo la kodi</Text>
+          {d.propertyLogo ? <View style={{ backgroundColor: "#ffffff", borderRadius: 8, padding: 4 }}><Image src={d.propertyLogo} style={{ width: 72, height: 44, objectFit: "contain" }} /></View> : <Image src={d.logoUrl} style={s.logo} />}
+          <Text style={[s.bandText, d.brandText ? { color: d.brandText } : {}]}>Rent notice · Tangazo la kodi</Text>
         </View>
         <Text style={s.title}>How to pay rent at {d.property}</Text>
         <Text style={s.sub}>Jinsi ya kulipa kodi – {d.property}</Text>

@@ -3,7 +3,7 @@ import { ksh } from "@/lib/money";
 
 /** Payment receipt (masterplan §7.4): number, amount, what it paid, balance, and a QR to the public check page. */
 export type ReceiptData = {
-  org: string; orgPhone: string | null; logoUrl: string; number: string; paidAt: string; amount: number; ref: string; channel: string;
+  org: string; orgPhone: string | null; logoUrl: string; brand?: string; brandText?: string; propertyLogo?: string | null; number: string; paidAt: string; amount: number; ref: string; channel: string;
   tenant: string; unitCode: string; property: string; payer: string;
   applied: { description: string; amount: number }[]; credit: number; balanceAfter: number; qr: string; verifyUrl: string; voided: boolean;
 };
@@ -13,6 +13,8 @@ const s = StyleSheet.create({
   page: { padding: 36, fontSize: 10, color: "#1a1219", fontFamily: "Helvetica" },
   band: { backgroundColor: plum, borderRadius: 14, padding: 18, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   logo: { width: 104, height: 26 },
+  logoBox: { backgroundColor: "#ffffff", borderRadius: 8, padding: 4 },
+  propLogo: { width: 64, height: 40, objectFit: "contain" },
   org: { color: "#fff", fontSize: 12, fontFamily: "Helvetica-Bold", textAlign: "right" },
   orgSub: { color: "#fff", fontSize: 9, opacity: 0.85, textAlign: "right", marginTop: 2 },
   kind: { fontSize: 9, fontFamily: "Helvetica-Bold", color: pink, letterSpacing: 1.2, marginTop: 22 },
@@ -36,10 +38,13 @@ export function ReceiptDocument(d: ReceiptData) {
   return (
     <Document title={`Receipt ${d.number}`} author={d.org} creator="Rentife">
       <Page size="A5" style={s.page}>
-        <View style={s.band}>
+        <View style={[s.band, d.brand ? { backgroundColor: d.brand } : {}]}>
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
-          <Image src={d.logoUrl} style={s.logo} />
-          <View><Text style={s.org}>{d.org}</Text>{d.orgPhone && <Text style={s.orgSub}>{d.orgPhone}</Text>}</View>
+          {d.propertyLogo ? <View style={s.logoBox}><Image src={d.propertyLogo} style={s.propLogo} /></View> : <Image src={d.logoUrl} style={s.logo} />}
+          <View>
+            <Text style={[s.org, d.brandText ? { color: d.brandText } : {}]}>{d.propertyLogo ? d.property : d.org}</Text>
+            <Text style={[s.orgSub, d.brandText ? { color: d.brandText } : {}]}>{d.propertyLogo ? d.org : ""}{d.propertyLogo && d.orgPhone ? " · " : ""}{d.orgPhone ?? ""}</Text>
+          </View>
         </View>
         <Text style={s.kind}>RECEIPT {d.number}</Text>
         <Text style={s.amount}>{ksh(d.amount)}</Text>
