@@ -43,6 +43,11 @@ export async function middleware(request: NextRequest) {
     }
     if (now - seen > 300) response.cookies.set(SEEN, String(now), { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
   }
+  // Referral link (rentife.co.ke/signup?ref=CODE): remember the code for 30 days until the organisation is created.
+  const ref = request.nextUrl.searchParams.get("ref")?.toUpperCase();
+  if (request.nextUrl.pathname === "/signup" && ref && /^[A-Z0-9]{8}$/.test(ref)) {
+    response.cookies.set("rentife_ref", ref, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  }
   return response;
 }
 

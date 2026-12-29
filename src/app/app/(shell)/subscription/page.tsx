@@ -7,6 +7,8 @@ import { dateKE, ksh } from "@/lib/money";
 import { isVersion, PRICING, quote, schedule, tierLabel, type PricingVersion } from "@/core/pricing";
 import { paystackEnabled } from "@/lib/paystack";
 import { payByCard, setSupportAccess } from "../../subscription-actions";
+import { ReferralShare } from "@/components/app/ReferralShare";
+import { siteUrl } from "@/lib/app/safe-next";
 
 export const metadata: Metadata = { title: "Your Rentife plan" };
 const LABEL: Record<string, string> = { free: "Free until your first matched payment", trial: "Free trial", active: "Active", past_due: "Payment overdue", read_only: "Read-only (unpaid)" };
@@ -27,8 +29,14 @@ export default async function Subscription({ searchParams }: { searchParams: Pro
     supabase.from("subscriptions").select("pricing_version, custom_unit_price").eq("org_id", org.id).maybeSingle(),
     supabase.from("pricing_changes").select("to_version, to_custom_unit_price, effective_period").eq("org_id", org.id).eq("status", "scheduled").maybeSingle(),
     supabase.from("platform_settings").select("value").eq("key", "vat_registered").maybeSingle(),
-    supabase.from("rentife_invoices").select("id, pricing_version, subtotal, vat_amount, prorated_days, period_days").eq("org_id", org.id),
+    supabase.from("rentife_invoices").select("id, pricing_version, subtotal, vat_amount, prorated_days, period_days, referral_credit").eq("org_id", org.id),
   ]);
+  // Referral programme (db/034): owners see their link and the businesses they referred.
+  const [{ data: refOrg }, { data: refs }] = role === "owner" ? await Promise.all([
+    supabase.from("organisations").select("referral_code").eq("id", org.id).maybeSingle(),
+    supabase.from("referrals").select("id, status, created_at, earned_at, applied_invoice, credit_amount").eq("referrer_org", org.id).order("created_at", { ascending: false }),
+  ]) : [{ data: null }, { data: null }];
+  const REF: Record<string, string> = { pending: "Signed up: free month once they pay their first invoice", earned: "Free month earned: it will be applied to your next full monthly invoice", applied: "Free month used", void: "Not eligible" };
   const version: PricingVersion = isVersion(pr?.pricing_version) ? pr.pricing_version : "v1";
   const units = count ?? 0;
   const q = quote(units, version, pr?.custom_unit_price != null ? Number(pr.custom_unit_price) / 100 : null);
@@ -68,7 +76,8 @@ export default async function Subscription({ searchParams }: { searchParams: Pro
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span><span className="num font-medium">{i.number}</span> · {i.period} · {i.units} units · {tierLabel(i.plan, detail.get(i.id)?.pricing_version)}
                   {detail.get(i.id)?.prorated_days ? <> · {detail.get(i.id)!.prorated_days} of {detail.get(i.id)!.period_days} days</> : null}
-                  {Number(detail.get(i.id)?.vat_amount ?? 0) > 0 ? <> · incl. VAT {ksh(Number(detail.get(i.id)!.vat_amount))}</> : null}<br />
+                  {Number(detail.get(i.id)?.vat_amount ?? 0) > 0 ? <> · incl. VAT {ksh(Number(detail.get(i.id)!.vat_amount))}</> : null}
+                  {Number(detail.get(i.id)?.referral_credit ?? 0) > 0 ? <> · <span className="font-medium text-paid">referral free month −{ksh(Number(detail.get(i.id)!.referral_credit))}</span></> : null}<br />
                   <span className="text-ink-600">{i.status === "paid" ? `Paid ${i.paid_at ? dateKE(i.paid_at) : ""} ${i.reference ? `· ${i.reference}` : ""}` : `Due ${dateKE(i.due_date)}`}</span></span>
                 <span className="flex items-center gap-3">
                   <span className="num font-semibold">{ksh(i.amount)}</span>
@@ -92,6 +101,25 @@ export default async function Subscription({ searchParams }: { searchParams: Pro
           <li>If an invoice stays unpaid, your account becomes read-only after the grace period. Tenant payments, matching and receipts keep working, and paying restores it at once.</li>
         </ul>
       </Card>
+      {role === "owner" && refOrg?.referral_code && (
+        <Card>
+          <h2 className="text-lg font-medium">Refer a landlord, get a month free</h2>
+          <p className="mt-1 text-sm text-ink-600">Share your link with another landlord, agency or property owner. When the business you refer pays its first Rentife invoice, your next full monthly invoice is free. There’s no limit on how many you refer.</p>
+          <ReferralShare link={`${siteUrl()}/signup?ref=${refOrg.referral_code}`} />
+          {!!refs?.length && (
+            <ul className="mt-5 divide-y divide-line text-sm">
+              {refs.map((r, n) => (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <span>Referral {refs.length - n} · joined {dateKE(r.created_at)}</span>
+                  <span className={r.status === "earned" || r.status === "applied" ? "font-medium text-paid" : "text-ink-600"}>{REF[r.status]}{r.status === "applied" && r.applied_invoice ? ` (${r.applied_invoice}, ${ksh(Number(r.credit_amount))})` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-4 text-xs text-ink-600">Free months apply to full monthly invoices, one per referral, and have no cash value. You can’t refer a business you already belong to. <a href="/legal/terms#8-fees-and-payment" className="underline">Referral terms</a>.</p>
+        </Card>
+      )}
+
       {role === "owner" && (
         <Card>
           <h2 className="text-lg font-medium">Support access</h2>

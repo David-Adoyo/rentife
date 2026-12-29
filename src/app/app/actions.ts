@@ -34,7 +34,11 @@ export async function createOrganisation(_: ActionResult, f: FormData): Promise<
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("create_organisation", { p_name: name, p_type: type, p_full_name: fullName });
   if (error) return dbError(error, "Could not create your organisation.");
-  (await cookies()).set(ORG_COOKIE, data as string, { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 365 });
+  const jar = await cookies();
+  jar.set(ORG_COOKIE, data as string, { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 365 });
+  // Signed up through a referral link: record it (the database checks the code and refuses self-referrals).
+  const ref = jar.get("rentife_ref")?.value;
+  if (ref) { await supabase.rpc("claim_referral", { p_org: data as string, p_code: ref }); jar.delete("rentife_ref"); }
   const phoneRaw = str(f, "phone"), phone = phoneRaw ? kePhone(phoneRaw) : null;
   if (phone) await supabase.from("organisations").update({ contact_phone: phone }).eq("id", data as string);
   redirect("/app/onboarding?step=2");

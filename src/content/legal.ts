@@ -5,8 +5,8 @@
  * Regulations, the Consumer Protection Act, 2012, the Kenya Information and Communications Act and the
  * Tax Procedures Act, 2015. Material changes need 30 days' notice to existing customers (Terms clause 18).
  */
-export const LEGAL_VERSION = "2.1";
-export const LEGAL_EFFECTIVE = "28 December 2026";
+export const LEGAL_VERSION = "2.2";
+export const LEGAL_EFFECTIVE = "29 December 2026";
 export const CONTACT = { support: "support@rentife.co.ke", info: "info@rentife.co.ke" } as const;
 
 export type LBlock = { p: string } | { ul: string[] };
@@ -106,6 +106,7 @@ export const DOCS: LegalDoc[] = [
           "Fees already paid are not refundable, except where these Terms or Kenyan law say otherwise or where we end the agreement without cause, in which case we refund fees paid for the period after termination.",
           "If you dispute an invoice, tell us in writing within 14 days of receiving it. Undisputed amounts remain payable.",
         ] },
+        { p: "8.3 Referrals. Each account has a referral link. If a business that has never had a Rentife account signs up through your link and pays its first Rentife invoice, you receive one free month: your next full monthly invoice is credited in full. The credit applies to full monthly invoices only (not a shortened first invoice), one per referred business, has no cash value and cannot be transferred, refunded or exchanged. A business you already belong to, or that you control, cannot be referred. We may cancel credits obtained through misuse and may change or end the referral programme with 30 days’ written notice; credits already earned will still be applied." },
       ] },
       { h: "9. Our commitments to you", blocks: [
         { ul: [

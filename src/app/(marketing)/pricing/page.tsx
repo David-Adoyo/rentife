@@ -29,6 +29,7 @@ export default function Pricing() {
             { q: "Does Rentife take a cut of my rent?", a: "No. Rent goes straight to your own Paybill, Till or bank. Rentife never receives or holds it." },
             { q: "Does Rentife guarantee my rent?", a: "No. Rentife tracks and matches the payments tenants make, sends receipts and reminders, and shows who owes what. It can’t make a tenant pay, and it never advances or insures rent." },
             { q: "Do I have to book a call?", a: "No. You can create a free account and set up on your own. Booking a setup is optional: our team imports your tenants and connects your Paybill with you, at no cost." },
+            { q: "Do you have a referral programme?", a: "Yes. Every account has a referral link on its Plan page. When a business you refer pays its first Rentife invoice, your next full monthly invoice is free, with no limit on how many you refer." },
             { q: "What happens if I stop paying for Rentife?", a: "Rent keeps flowing into your own account. Your records stay available to view and export." },
           ];
   const pricingOffers = {

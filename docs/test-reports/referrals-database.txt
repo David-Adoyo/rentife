@@ -1,0 +1,3 @@
+db/034 + db/tests/rls.sql + db/tests/pricing_v2.sql + db/tests/referrals.sql in one transaction on production, rolled back (29 Dec 2026): 218 passed, 1 failed
+FAIL Pricing: every organisation that existed before stays on legacy v1 — expected: the Arwign Homes demo was moved to v2 on request before this change; fails with or without db/034.
+Referral checks: 17 of 17 passed.

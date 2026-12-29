@@ -146,6 +146,7 @@ export const ARTICLES: Article[] = [
     body: [
       { p: "Rentife is free until it matches your first payment automatically. That starts a free trial; after it, Rentife sends a monthly invoice for your occupied units at the price on the Pricing page. Pay by card or as shown on the invoice." },
       { p: "If an invoice stays unpaid well past its due date, your account becomes read-only until it is paid. Tenant payments, receipts and the tenant portal keep working throughout, and paying restores everything at once." },
+      { p: "Refer a landlord, get a month free: your Plan page has a referral link to copy or share on WhatsApp. When a business you refer pays its first Rentife invoice, your next full monthly invoice is free. The Plan page shows each referral and when its free month is used." },
     ],
   },
   {
