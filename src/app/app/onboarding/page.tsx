@@ -145,7 +145,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
                 </div>
                 <aside className="h-fit space-y-4 rounded-[1.5rem] bg-plum-800 p-6 text-white">
                   <p className="font-medium">Automatic matching</p>
-                  <p className="text-sm text-white/80">To receive M-Pesa confirmations, we’ll connect your Paybill to Safaricom (Daraja) with a “Test connection” step. That part is being built; your settings here carry straight over.</p>
+                  <p className="text-sm text-white/80">Once your Paybill is saved, connect it to Safaricom (Daraja) under Payments → <Link href="/app/payments/connect" className="font-semibold underline">M-Pesa connection</Link>. Payments then match automatically. Without it, you can import your M-Pesa statement instead.</p>
                   <p className="font-medium">Don’t have a Paybill yet?</p>
                   <ol className="list-decimal space-y-1.5 pl-5 text-sm text-white/85">
                     <li>Have your KRA PIN and ID ready (and business registration, if you have one).</li>

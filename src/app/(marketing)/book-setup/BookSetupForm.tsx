@@ -6,7 +6,7 @@ import { track } from "@/lib/track";
 
 type Errors = Partial<Record<"name" | "phone" | "units" | "area" | "time" | "form", string>>;
 
-export function BookSetupForm() {
+export function BookSetupForm({ source = "book-setup" }: { source?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [errors, setErrors] = useState<Errors>({});
 
@@ -14,7 +14,10 @@ export function BookSetupForm() {
     e.preventDefault();
     setState("sending");
     setErrors({});
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+    const data: Record<string, unknown> = Object.fromEntries(new FormData(e.currentTarget));
+    // Where the request came from: the page, plus any campaign tag in the link (utm_source / utm_campaign).
+    const q = new URLSearchParams(window.location.search);
+    data.source = [source, q.get("utm_source"), q.get("utm_campaign")].filter(Boolean).join(" / ").slice(0, 120);
     try {
       const res = await fetch("/api/book-setup", {
         method: "POST",

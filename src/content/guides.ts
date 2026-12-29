@@ -65,7 +65,7 @@ export const GUIDES: Guide[] = [
       { p: "Collecting rent, matching payments, receipts and reminders are repetitive and rule-based, which makes them ideal to automate. Conversations with tenants, decisions on arrears and choosing who to let to are where your judgement matters. Property management software for landlords takes the first group off your plate so you have time for the second." },
       { tip: "Whatever tools you use, the rent should go straight into your own Paybill, Till or bank account. Be cautious of any service that asks tenants to pay into its account instead." },
     ],
-    related: ["automate-rent-collection-kenya", "track-rent-payments-and-arrears", "monthly-rental-income-tax-kenya"],
+    related: ["automate-rent-collection-kenya", "track-rent-payments-and-arrears", "manage-rental-properties-nairobi"],
     product: [{ href: "/for-landlords", label: "Rentife for landlords" }, { href: "/how-it-works", label: "How Rentife works" }],
   },
   {
@@ -107,7 +107,7 @@ export const GUIDES: Guide[] = [
       ] },
       { cta: { text: "Rentife sets all of this up with you, free until your first payment is matched automatically.", href: "/book-setup", label: "Book a free setup" } },
     ],
-    related: ["m-pesa-rent-reconciliation", "property-management-software-vs-manual-rent-collection", "how-to-manage-rental-properties-in-kenya"],
+    related: ["m-pesa-rent-reconciliation", "property-management-software-vs-manual-rent-collection", "how-to-choose-property-management-software-kenya"],
     product: [{ href: "/how-it-works", label: "How Rentife works" }, { href: "/for-landlords", label: "Rentife for landlords" }, { href: "/pricing", label: "Pricing" }],
   },
   {
@@ -185,7 +185,7 @@ export const GUIDES: Guide[] = [
       { h2: "Too many spreadsheets" },
       { p: "Most of the problems above come back to one: information scattered across M-Pesa messages, notebooks and spreadsheets. One record per tenant, updated the moment a payment arrives, is what makes everything else manageable." },
     ],
-    related: ["how-to-manage-rental-properties-in-kenya", "track-rent-payments-and-arrears", "managing-multiple-rental-properties"],
+    related: ["how-to-manage-rental-properties-in-kenya", "track-rent-payments-and-arrears", "reduce-rental-arrears-kenya"],
     product: [{ href: "/for-landlords", label: "Rentife for landlords" }, { href: "/how-it-works", label: "How it works" }],
   },
   {
@@ -271,7 +271,7 @@ export const GUIDES: Guide[] = [
       { p: "Agree a regular rhythm: a monthly statement on a fixed date, alerts for anything urgent, and a short call when something needs a decision. Written records of decisions avoid misunderstandings across distance." },
       { cta: { text: "Rentife gives diaspora owners their own view of collections, statements and approvals.", href: "/for-diaspora-owners", label: "Rentife for diaspora owners" } },
     ],
-    related: ["managing-multiple-rental-properties", "accurate-rental-income-records", "property-agents-rental-management-efficiency"],
+    related: ["managing-multiple-rental-properties", "accurate-rental-income-records", "manage-rental-properties-nairobi"],
     product: [{ href: "/for-diaspora-owners", label: "Rentife for diaspora owners" }, { href: "/security", label: "How Rentife keeps data safe" }],
   },
   {
@@ -340,7 +340,7 @@ export const GUIDES: Guide[] = [
       { p: "Store records somewhere backed up, limit who can see tenant details, and keep only the personal information you need, in line with the Data Protection Act. Ask a tax adviser how long to keep financial records for your situation." },
       { cta: { text: "Rentife keeps an unchangeable record of every charge, payment and adjustment, ready to export.", href: "/security", label: "Records that can’t be rewritten" } },
     ],
-    related: ["monthly-rental-income-tax-kenya", "track-rent-payments-and-arrears", "m-pesa-rent-reconciliation"],
+    related: ["monthly-rental-income-tax-kenya", "track-rent-payments-and-arrears", "reduce-rental-arrears-kenya"],
     product: [{ href: "/security", label: "Security and records" }, { href: "/for-landlords", label: "Rentife for landlords" }],
   },
   {

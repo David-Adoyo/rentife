@@ -72,7 +72,7 @@ export default function ForDiaspora() {
         ]}
       />
 
-      <GuideLinks title="Guides for diaspora owners" slugs={["diaspora-monitor-rental-property-kenya", "accurate-rental-income-records", "managing-multiple-rental-properties"]} />
+      <GuideLinks title="Guides for diaspora owners" slugs={["diaspora-monitor-rental-property-kenya", "accurate-rental-income-records", "managing-multiple-rental-properties", "monthly-rental-income-tax-kenya", "how-to-choose-property-management-software-kenya", "manage-rental-properties-nairobi"]} />
 
       <FinalCta title="Know exactly what your property earns." />
     </>

@@ -11,6 +11,7 @@ export type Lead = {
   units: number;
   area: string;
   best_time: string;
+  source: string | null;
   status: "new" | "contacted" | "booked" | "closed";
   notes: string;
   created_at: Date;
@@ -67,6 +68,7 @@ export function LeadRow({ lead }: { lead: Lead }) {
               <div className="col-span-2"><dt className="text-ink-600">Received</dt><dd>{when(lead.created_at)}</dd></div>
             </dl>
             <p className="text-sm"><span className="text-ink-600">Best time to call:</span> {timeLabel[lead.best_time] ?? lead.best_time}</p>
+            {lead.source && <p className="text-sm"><span className="text-ink-600">Came from:</span> {lead.source}</p>}
             <div className="flex flex-wrap gap-2">
               <a href={`tel:${lead.phone}`} className="btn btn-primary"><Phone size={16} weight="fill" /> Call</a>
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline"><ChatCircleText size={16} /> WhatsApp</a>

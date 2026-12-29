@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { GuideLinks } from "@/components/SeoBlocks";
 import { breadcrumbs, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
@@ -189,6 +190,7 @@ export default function HowItWorks() {
         </div>
       </section>
 
+      <GuideLinks title="Guides on M-Pesa rent collection" slugs={["m-pesa-rent-reconciliation", "automate-rent-collection-kenya", "track-rent-payments-and-arrears"]} />
       <FinalCta />
     </>
   );

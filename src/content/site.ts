@@ -44,6 +44,7 @@ export const nav: TopNav[] = [
     { label: "Landlords", href: "/for-landlords", description: "Know who has paid, at a glance" },
     { label: "Agents and property managers", href: "/for-agents", description: "Manage properties professionally" },
     { label: "Diaspora owners", href: "/for-diaspora-owners", description: "Stay in control from anywhere" },
+    { label: "Institutional landlords", href: "/for-institutional-landlords", description: "Large portfolios, controls and audit trail" },
   ] },
   { label: "Pricing", href: "/pricing" },
   { label: "Resources", href: "/guides", items: [
@@ -72,6 +73,7 @@ export const footerColumns: NavGroup[] = [
       { label: "Landlords", href: "/for-landlords" },
       { label: "Agents and property managers", href: "/for-agents" },
       { label: "Diaspora owners", href: "/for-diaspora-owners" },
+      { label: "Institutional landlords", href: "/for-institutional-landlords" },
       { label: "Caretakers and tenants", href: "/how-it-works#people" },
     ],
   },

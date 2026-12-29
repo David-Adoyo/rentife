@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { GuideLinks } from "@/components/SeoBlocks";
 import { SITE, breadcrumbs, faqPage, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Check } from "@phosphor-icons/react/dist/ssr";
@@ -51,6 +52,7 @@ export default function Pricing() {
         <SplitHeading as="h1" size="display-1" eyebrow={`From KSh ${fromRate} per occupied unit/month`} title="Professional Property Management. One Simple Price.">
           Manage rent collection, payment reconciliation, tenant communication and property operations from one platform. Every feature in every band: your portfolio size sets one rate for all your occupied units.
           <a href="#calculator" className="mt-4 block font-semibold text-plum-800 underline underline-offset-4 hover:text-pink-700">Work out your cost in 10 seconds &darr;</a>
+          <span className="mt-3 block text-base">Built for <Link href="/for-landlords" className="font-medium text-plum-800 underline">landlords</Link>, <Link href="/for-agents" className="font-medium text-plum-800 underline">agents and property managers</Link> and <Link href="/for-diaspora-owners" className="font-medium text-plum-800 underline">diaspora owners</Link>.</span>
         </SplitHeading>
       </section>
 
@@ -89,6 +91,7 @@ export default function Pricing() {
         <Faq items={pricingFaqs} />
       </section>
 
+      <GuideLinks title="Choosing property management software" slugs={["how-to-choose-property-management-software-kenya", "property-management-software-vs-manual-rent-collection", "managing-multiple-rental-properties"]} />
       <FinalCta />
     </>
   );

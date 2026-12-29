@@ -27,7 +27,7 @@ export default async function AdminLeads({ searchParams }: { searchParams: Promi
   // Sequential on purpose: one pooled connection, one query at a time.
   const counts = await sql<{ status: string; n: number }[]>`select status, count(*)::int as n from rentife.leads group by status`;
   const leads = await sql<Lead[]>`
-      select id, name, phone, units, area, best_time, status, notes, created_at
+      select id, name, phone, units, area, best_time, source, status, notes, created_at
       from rentife.leads
       where (${filter} = '' or status = ${filter})
         and (${query} = '' or name ilike ${"%" + query + "%"} or phone ilike ${"%" + query + "%"} or area ilike ${"%" + query + "%"})

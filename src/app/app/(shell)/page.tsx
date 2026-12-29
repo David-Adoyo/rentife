@@ -24,6 +24,11 @@ export default async function Home() {
     supabase.from("inspections").select("id, kind, scheduled_for, status").eq("org_id", org.id).neq("status", "completed").limit(20),
   ]);
   const { data: me } = await supabase.auth.getUser();
+  const [{ data: paySet }, { data: integ }, { data: sub }] = can.edit ? await Promise.all([
+    supabase.from("payment_settings").select("shortcode").eq("org_id", org.id).maybeSingle(),
+    supabase.from("payment_integrations").select("status").eq("org_id", org.id).maybeSingle(),
+    supabase.from("subscriptions").select("first_match_at").eq("org_id", org.id).maybeSingle(),
+  ]) : [{ data: null }, { data: null }, { data: null }];
   const mine = (openTickets ?? []).filter((k) => k.assigned_to === me.user?.id || k.status === "new");
   const read = new Set((monthReadings ?? []).map((r) => r.unit_id));
   const occupied = units.filter((u) => u.status === "occupied" || u.status === "notice").length;
@@ -37,8 +42,12 @@ export default async function Home() {
     { done: byProperty.length > 0, label: "Add your first property", href: "/app/properties" },
     { done: units.length > 0, label: "Add units", href: byProperty[0] ? `/app/properties/${byProperty[0].id}` : "/app/properties" },
     { done: (tenantCount ?? 0) > 0, label: "Add tenants and move them in", href: "/app/tenants" },
+    { done: !!paySet?.shortcode, label: "Add your Paybill or Till", href: "/app/onboarding?step=4" },
+    { done: integ?.status === "connected" || integ?.status === "registered", label: "Connect M-Pesa for automatic matching", href: "/app/payments/connect" },
     { done: (memberCount ?? 0) > 1, label: "Invite your caretaker or team", href: "/app/team" },
+    { done: !!sub?.first_match_at, label: "See your first payment matched", href: "/app/payments" },
   ];
+  const doneCount = steps.filter((s) => s.done).length;
 
   return (
     <div className="space-y-8">
@@ -73,7 +82,11 @@ export default async function Home() {
 
       {can.edit && org.onboarding_completed_at && steps.some((s) => !s.done) && (
         <Card>
-          <p className="font-medium">Getting started</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-medium">Getting started</p>
+            <p className="text-sm text-ink-600">{doneCount} of {steps.length} done</p>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream-100" aria-hidden><div className="h-full rounded-full bg-paid" style={{ width: `${Math.round((doneCount / steps.length) * 100)}%` }} /></div>
           <ol className="mt-3 grid gap-2 sm:grid-cols-2">
             {steps.map((s) => (
               <li key={s.label}>

@@ -124,7 +124,7 @@ export default function ForLandlords() {
         ]}
       />
 
-      <GuideLinks title="Guides for landlords" slugs={["how-to-manage-rental-properties-in-kenya", "track-rent-payments-and-arrears", "monthly-rental-income-tax-kenya"]} />
+      <GuideLinks title="Guides for landlords" slugs={["how-to-manage-rental-properties-in-kenya", "manage-rental-properties-nairobi", "reduce-rental-arrears-kenya", "track-rent-payments-and-arrears", "how-to-choose-property-management-software-kenya", "monthly-rental-income-tax-kenya"]} />
 
       <FinalCta />
     </>

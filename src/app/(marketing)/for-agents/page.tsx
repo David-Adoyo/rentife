@@ -87,7 +87,7 @@ export default function ForAgents() {
         ]}
       />
 
-      <GuideLinks title="Guides for agents" slugs={["property-agents-rental-management-efficiency", "managing-multiple-rental-properties", "accurate-rental-income-records"]} />
+      <GuideLinks title="Guides for agents" slugs={["property-agents-rental-management-efficiency", "managing-multiple-rental-properties", "m-pesa-rent-reconciliation", "how-to-choose-property-management-software-kenya", "accurate-rental-income-records", "reduce-rental-arrears-kenya"]} />
 
       <FinalCta title="Run every owner’s buildings from one place." />
     </>
