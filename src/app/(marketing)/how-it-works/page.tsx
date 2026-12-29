@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow, SectionHeading, SplitHeading } from "@/components/primitives";
@@ -8,8 +9,8 @@ import { scopeDoes, scopeDoesnt } from "@/content/trust";
 import { FeatureRows, FinalCta, PageHero, StadiumCard } from "@/components/Sections";
 
 export const metadata: Metadata = pageMeta({
-  title: "How Automated M-Pesa Rent Collection Works | Rentife",
-  description: "How Rentife tracks rent paid by M-Pesa, matches each payment to the right tenant, sends receipts and reminders, and estimates rental income tax.",
+  title: "Automated M-Pesa Rent Collection & Payment Tracking | Rentife",
+  description: "How automated M-Pesa rent collection works: rental payment tracking that matches each payment to the right tenant, sends receipts and reminders.",
   path: "/how-it-works",
 });
 
@@ -33,8 +34,9 @@ const shots: Shot[] = [
 export default function HowItWorks() {
   return (
     <>
+      <JsonLd data={breadcrumbs([["How it works", "/how-it-works"]])} />
       <PageHero
-        eyebrow="How automated M-Pesa rent collection works"
+        eyebrow="Automated M-Pesa rent collection and rental payment tracking"
         title="Pay, match, receipt, record"
         scene="feed"
         tone="plum"

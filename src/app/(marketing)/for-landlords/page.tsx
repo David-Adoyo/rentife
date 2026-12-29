@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs, faqPage, pageMeta } from "@/lib/seo";
 import { GuideLinks, inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
@@ -10,8 +11,8 @@ import { AllPaidPanel, BeforeAfter, faqs } from "@/components/LandlordBlocks";
 import { Scene, type SceneKind, type SceneTone } from "@/components/Vignettes";
 
 export const metadata: Metadata = pageMeta({
-  title: "Property Management Software for Landlords in Kenya | Rentife",
-  description: "Rent collection software for Kenyan landlords: automatic M-Pesa reconciliation, digital receipts, arrears tracking and reminders. Rent goes to your own Paybill.",
+  title: "Rental Management Software for Landlords in Kenya | Rentife",
+  description: "Rental management software for Kenyan landlords: automatic M-Pesa reconciliation, digital receipts, arrears tracking and reminders. Rent goes to your own Paybill.",
   path: "/for-landlords",
 });
 
@@ -27,8 +28,9 @@ const features: { title: string; text: string; href: string; scene: SceneKind; t
 export default function ForLandlords() {
   return (
     <>
+      <JsonLd data={[breadcrumbs([["For landlords", "/for-landlords"]]), faqPage(faqs)]} />
       <PageHero
-        eyebrow="Property management software for landlords in Kenya"
+        eyebrow="Rental management software for landlords in Kenya"
         title="Know who has paid, without asking"
         scene="ring"
         tone="pink"

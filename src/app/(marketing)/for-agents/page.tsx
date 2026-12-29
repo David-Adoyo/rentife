@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs, pageMeta } from "@/lib/seo";
 import { GuideLinks, inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { FeatureRows, FinalCta, PageHero } from "@/components/Sections";
 
 export const metadata: Metadata = pageMeta({
-  title: "Property Management Software for Agents in Kenya | Rentife",
-  description: "Software for Kenyan letting agents: owner portfolios, M-Pesa rent collection and reconciliation, automatic commission, owner statements and staff roles.",
+  title: "Property Management System for Agents in Kenya | Rentife",
+  description: "A property management system for Kenyan letting agents: owner portfolios, M-Pesa reconciliation, automatic commission, owner statements and staff roles.",
   path: "/for-agents",
 });
 
 export default function ForAgents() {
   return (
     <>
+      <JsonLd data={breadcrumbs([["For agents and property managers", "/for-agents"]])} />
       <PageHero
-        eyebrow="Property management software for agents in Kenya"
+        eyebrow="Property management system for agents in Kenya"
         title="Many owners, one calm desk"
         scene="statement"
         tone="dusk"

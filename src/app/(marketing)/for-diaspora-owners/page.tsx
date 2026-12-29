@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs, pageMeta } from "@/lib/seo";
 import { GuideLinks, inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { FeatureRows, FinalCta, PageHero } from "@/components/Sections";
 
 export const metadata: Metadata = pageMeta({
-  title: "Property Management for Kenyans in Diaspora | Rentife",
-  description: "Manage rental property in Kenya from abroad: rent paid by M-Pesa into your own account, every payment visible in real time, monthly statements and expense approvals.",
+  title: "Diaspora Property Management in Kenya | Rentife",
+  description: "Diaspora property management in Kenya: rent paid by M-Pesa into your own account, every payment visible in real time, monthly statements and expense approvals.",
   path: "/for-diaspora-owners",
 });
 
 export default function ForDiaspora() {
   return (
     <>
+      <JsonLd data={breadcrumbs([["For diaspora owners", "/for-diaspora-owners"]])} />
       <PageHero
-        eyebrow="Property management for Kenyans in the diaspora"
+        eyebrow="Diaspora property management in Kenya"
         title="See every shilling from anywhere"
         scene="ring"
         tone="pink"

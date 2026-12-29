@@ -153,11 +153,9 @@ export function PageHero({
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[linear-gradient(to_right,rgba(53,24,61,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(53,24,61,0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_80%_at_30%_0%,black,transparent)]" />
       <div className="container-x grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div>
-          {/* One H1 holding the topic (eyebrow) and the headline: same look, clearer to search engines. */}
-          <h1>
-            <Eyebrow as="span">{eyebrow}</Eyebrow>
-            <span className="display-1 mt-4 block text-balance text-plum-800">{title}</span>
-          </h1>
+          {/* The page's H1 is the keyword topic (styled as the eyebrow); the large headline is a separate paragraph. */}
+          <Eyebrow as="h1">{eyebrow}</Eyebrow>
+          <p className="display-1 mt-4 text-balance text-plum-800">{title}</p>
           <div className="lead mt-5 max-w-xl">{text}</div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             {children ?? (

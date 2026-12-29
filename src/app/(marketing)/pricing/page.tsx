@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE, breadcrumbs, faqPage, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Check } from "@phosphor-icons/react/dist/ssr";
 import { SplitHeading } from "@/components/primitives";
@@ -17,8 +18,35 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function Pricing() {
+  const pricingFaqs = [
+            { q: "When do I start paying?", a: "Setup is free, and Rentife is free until your first payment is matched automatically. That starts a 30-day trial. Your first invoice after the trial covers only the days left in that month; after that, you get one invoice on the 1st of each month." },
+            { q: "Do vacant units count?", a: "No. You pay only for occupied units, counted across all your properties on the day each invoice is issued. Units let or vacated during a month show on the next invoice." },
+            { q: "How is my rate worked out?", a: `Your total occupied units set your band, and that band’s rate applies to every unit: ${bands}. So 50 units cost ${ksh(monthlyPrice(50) ?? 0)}, less than 49 units at ${ksh(monthlyPrice(49) ?? 0)}. From ${quoteFrom} units, we agree a custom rate with you.` },
+            { q: "Is there a minimum?", a: `Yes, ${ksh(minimum)} a month, which covers up to ${Math.floor(minimum / fromRate)} occupied units. With no occupied units there’s nothing to pay.` },
+            { q: "What about VAT?", a: "Prices exclude VAT. Where VAT applies, 16% is added and shown separately on your invoice." },
+            { q: "I joined before these prices. Does my price change?", a: "No. Customers who joined before this pricing keep their original prices. We will never change your price without telling you in writing first, and any change starts from a future month’s invoice." },
+            { q: "Does Rentife take a cut of my rent?", a: "No. Rent goes straight to your own Paybill, Till or bank. Rentife never receives or holds it." },
+            { q: "Does Rentife guarantee my rent?", a: "No. Rentife tracks and matches the payments tenants make, sends receipts and reminders, and shows who owes what. It can’t make a tenant pay, and it never advances or insures rent." },
+            { q: "Do I have to book a call?", a: "No. You can create a free account and set up on your own. Booking a setup is optional: our team imports your tenants and connects your Paybill with you, at no cost." },
+            { q: "What happens if I stop paying for Rentife?", a: "Rent keeps flowing into your own account. Your records stay available to view and export." },
+          ];
+  const pricingOffers = {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: "Rentife pricing",
+    url: `${SITE}/pricing`,
+    itemListElement: tiers.filter((t) => t.rate != null).map((t) => ({
+      "@type": "Offer",
+      name: `${t.minUnits}${t.maxUnits ? `–${t.maxUnits}` : "+"} occupied units`,
+      priceCurrency: "KES",
+      price: t.rate,
+      priceSpecification: { "@type": "UnitPriceSpecification", price: t.rate, priceCurrency: "KES", unitText: "occupied unit per month", valueAddedTaxIncluded: false },
+      itemOffered: { "@id": `${SITE}/#software` },
+    })),
+  };
   return (
     <>
+      <JsonLd data={[breadcrumbs([["Pricing", "/pricing"]]), faqPage(pricingFaqs), pricingOffers]} />
       <section className="container-x pt-14 sm:pt-20">
         <SplitHeading as="h1" size="display-1" eyebrow={`From KSh ${fromRate} per occupied unit/month`} title="Professional Property Management. One Simple Price.">
           Manage rent collection, payment reconciliation, tenant communication and property operations from one platform. Every feature in every band: your portfolio size sets one rate for all your occupied units.
@@ -58,20 +86,7 @@ export default function Pricing() {
 
       <section className="container-x pt-24 sm:pt-32">
         <h2 className="display-2 mb-10">Pricing questions</h2>
-        <Faq
-          items={[
-            { q: "When do I start paying?", a: "Setup is free, and Rentife is free until your first payment is matched automatically. That starts a 30-day trial. Your first invoice after the trial covers only the days left in that month; after that, you get one invoice on the 1st of each month." },
-            { q: "Do vacant units count?", a: "No. You pay only for occupied units, counted across all your properties on the day each invoice is issued. Units let or vacated during a month show on the next invoice." },
-            { q: "How is my rate worked out?", a: `Your total occupied units set your band, and that band’s rate applies to every unit: ${bands}. So 50 units cost ${ksh(monthlyPrice(50) ?? 0)}, less than 49 units at ${ksh(monthlyPrice(49) ?? 0)}. From ${quoteFrom} units, we agree a custom rate with you.` },
-            { q: "Is there a minimum?", a: `Yes, ${ksh(minimum)} a month, which covers up to ${Math.floor(minimum / fromRate)} occupied units. With no occupied units there’s nothing to pay.` },
-            { q: "What about VAT?", a: "Prices exclude VAT. Where VAT applies, 16% is added and shown separately on your invoice." },
-            { q: "I joined before these prices. Does my price change?", a: "No. Customers who joined before this pricing keep their original prices. We will never change your price without telling you in writing first, and any change starts from a future month’s invoice." },
-            { q: "Does Rentife take a cut of my rent?", a: "No. Rent goes straight to your own Paybill, Till or bank. Rentife never receives or holds it." },
-            { q: "Does Rentife guarantee my rent?", a: "No. Rentife tracks and matches the payments tenants make, sends receipts and reminders, and shows who owes what. It can’t make a tenant pay, and it never advances or insures rent." },
-            { q: "Do I have to book a call?", a: "No. You can create a free account and set up on your own. Booking a setup is optional: our team imports your tenants and connects your Paybill with you, at no cost." },
-            { q: "What happens if I stop paying for Rentife?", a: "Rent keeps flowing into your own account. Your records stay available to view and export." },
-          ]}
-        />
+        <Faq items={pricingFaqs} />
       </section>
 
       <FinalCta />

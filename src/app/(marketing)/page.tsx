@@ -26,8 +26,8 @@ import { FinalCta } from "@/components/Sections";
 import { testimonials } from "@/content/testimonials";
 
 export const metadata: Metadata = pageMeta({
-  title: "Rentife | Property Management & Rent Collection in Kenya",
-  description: "Property management and rent collection software for Kenyan landlords, agents and diaspora owners. Automatic M-Pesa matching, instant receipts and polite reminders.",
+  title: "Property Management & Rent Collection Software Kenya | Rentife",
+  description: "Property management and rent collection software in Kenya for landlords, agents and diaspora owners: automatic M-Pesa matching, instant receipts and reminders.",
   path: "/",
 });
 
@@ -74,12 +74,11 @@ export default function Home() {
         <div aria-hidden className="hero-wash absolute inset-0 -z-10" />
         <div className="container-x">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink-600 shadow-soft">
-              <span className="h-1.5 w-1.5 rounded-full bg-pink-500" aria-hidden />
-              <span className="hidden min-[400px]:inline">Property management and rent collection in Kenya</span>
-              <span className="min-[400px]:hidden">Rent collection for Kenya</span>
-            </p>
-            <h1 className="display-1 mt-6 text-balance text-plum-800">Rent that reconciles itself.</h1>
+            <h1 className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink-600 shadow-soft">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-pink-500" aria-hidden />
+              Property management and rent collection software in Kenya
+            </h1>
+            <p className="display-1 mt-6 text-balance text-plum-800">Rent that reconciles itself.</p>
             <p className="lead mx-auto mt-5 max-w-2xl text-balance">
               Automatic M-Pesa matching, instant receipts and effortless property management. See who has paid, and who hasn’t, without checking messages by hand.
             </p>

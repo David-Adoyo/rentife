@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 /** Small berry label above a heading (the section "kicker"). */
-export function Eyebrow({ children, tone = "dark", as: Tag = "p" }: { children: ReactNode; tone?: "dark" | "light"; as?: "p" | "span" }) {
+export function Eyebrow({ children, tone = "dark", as: Tag = "p" }: { children: ReactNode; tone?: "dark" | "light"; as?: "p" | "span" | "h1" }) {
   return <Tag className={`block text-[0.8125rem] font-semibold tracking-[0.02em] ${tone === "light" ? "text-pink-300" : "text-pink-700"}`}>{children}</Tag>;
 }
 
@@ -40,18 +40,9 @@ export function SplitHeading({
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
       <div>
-        {Tag === "h1" ? (
-          // The page's single H1 carries the topic (eyebrow) and the headline, so search engines read both.
-          <h1>
-            {eyebrow && <Eyebrow as="span">{eyebrow}</Eyebrow>}
-            <span className={`${size} ${eyebrow ? "mt-4" : ""} block text-balance`}>{title}</span>
-          </h1>
-        ) : (
-          <>
-            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-            <Tag className={`${size} ${eyebrow ? "mt-4" : ""} text-balance`}>{title}</Tag>
-          </>
-        )}
+        {/* One clear heading: the eyebrow is a separate paragraph, never part of the H1/H2. */}
+        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        <Tag className={`${size} ${eyebrow ? "mt-4" : ""} text-balance`}>{title}</Tag>
       </div>
       {children && <div className="text-lg leading-relaxed text-ink-600 lg:pb-2">{children}</div>}
     </div>

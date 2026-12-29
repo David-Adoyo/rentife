@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs, pageMeta } from "@/lib/seo";
 import { inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import { Database, Eye, FileLock, HardDrives, Key, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow, SplitHeading } from "@/components/primitives";
@@ -24,6 +25,7 @@ const pillars = [
 export default function Security() {
   return (
     <>
+      <JsonLd data={breadcrumbs([["Security", "/security"]])} />
       <PageHero
         eyebrow="Property management data security"
         title="Your money never touches us"

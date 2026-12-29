@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs, pageMeta } from "@/lib/seo";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow } from "@/components/primitives";
 import { BookSetupForm } from "./BookSetupForm";
@@ -14,6 +15,7 @@ export const metadata: Metadata = pageMeta({
 export default function BookSetup() {
   return (
     <section className="container-x pb-24 pt-14 sm:pt-20">
+      <JsonLd data={breadcrumbs([["Book a free setup", "/book-setup"]])} />
       <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
           <Eyebrow>Book a free setup</Eyebrow>

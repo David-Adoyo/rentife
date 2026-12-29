@@ -26,6 +26,13 @@ export function pageMeta({ title, description, path, type = "website", absolute 
 }
 
 /** BreadcrumbList for a page: [["Guides", "/guides"], ["Title", "/guides/x"]] (Home is added). */
+/** FAQPage data for questions that are visible on the page (answers as plain text). */
+export const faqPage = (items: { q: string; a: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+
 export const breadcrumbs = (items: [string, string][]) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",

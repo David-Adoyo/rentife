@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs, pageMeta } from "@/lib/seo";
 import { CheckCircle, WarningCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
 import { health } from "@/lib/health";
 
@@ -21,6 +22,7 @@ export default async function Status() {
   const checked = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" }).format(new Date(h.checkedAt));
   return (
     <section className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
+      <JsonLd data={breadcrumbs([["System status", "/status"]])} />
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-pink-700">Status</p>
       <h1 className="mt-3 text-4xl font-medium tracking-tight sm:text-5xl">{headline}</h1>
       <p className="mt-4 text-lg text-ink-600">Checked {checked} (Nairobi time). Refresh to check again.</p>
