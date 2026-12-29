@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@react-pdf/renderer", "pdfkit"],
   outputFileTracingIncludes: { "/app/**": ["./node_modules/pdfkit/js/standard-fonts/**", "./node_modules/pdfkit/js/data/**"] },
   experimental: { optimizePackageImports: ["@phosphor-icons/react"] },
+  async redirects() {
+    return [{ source: "/for-property-investment-companies", destination: "/for-institutional-landlords", permanent: true }];
+  },
   async headers() {
     // Site-wide security headers (masterplan §13). The CSP is deliberately narrow (framing, plugins, base and form
     // targets) so it can't break Next.js scripts; script-src hardening needs nonces and is listed in the launch report.

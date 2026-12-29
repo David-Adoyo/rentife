@@ -8,71 +8,92 @@ import { Faq, FeatureRows, FinalCta, PageHero } from "@/components/Sections";
 import { quoteFrom } from "@/content/pricing";
 
 export const metadata: Metadata = pageMeta({
-  title: "Property Management Software for Institutional Landlords | Rentife",
-  description: "Rent collection and portfolio management for Kenyan institutional landlords: M-Pesa reconciliation, role-based access, audit trail, owner reports and exports.",
+  title: "Software for Property Investment Companies in Kenya | Rentife",
+  description: "Portfolio reporting, financial oversight and staff permissions for Kenyan property investment companies, institutional landlords and large portfolios.",
   path: "/for-institutional-landlords",
 });
+
+const who = [
+  { t: "Real estate investment companies", d: "Collections, arrears and occupancy across every asset, reported the same way each month." },
+  { t: "Owners of large residential portfolios", d: "Many buildings and hundreds of units on one screen, without a spreadsheet per building." },
+  { t: "Property investment partnerships", d: "Each partner or owner sees their own properties and statements in the owner portal." },
+  { t: "Commercial property managers", d: "Shops, offices and mixed-use buildings alongside residential, with monthly rent tracked per unit." },
+];
 
 const faqs = [
   { q: "How is a large portfolio priced?", a: `Portfolios of ${quoteFrom ?? 200} or more occupied units get a custom quotation. Setup and data migration are free, and you only ever pay for occupied units.` },
   { q: "Does Rentife hold our rent collections?", a: "No. Tenants pay into your own Paybill, Till or bank account. Rentife reads the payment confirmations, matches them to tenants and keeps the records. It never receives or holds rent." },
-  { q: "Can different teams see different properties?", a: "Yes. A manager can be limited to the properties they look after, accountants get read-only access with exports, and caretakers never see amounts. Only owners can change who has access." },
-  { q: "Can we get our data out?", a: "Yes. Payments, reports and tax figures export as CSV at any time, and statements and receipts download as PDF. If you leave, your records stay available to view and export." },
-  { q: "How do you handle personal data?", a: "Rentife acts as your data processor under the Kenya Data Protection Act, 2019, with a written Data Processing Agreement that every customer accepts. It lists every sub-processor and how breaches are reported." },
-  { q: "Can you help us move from spreadsheets or another system?", a: "Yes. Book a setup and our team imports your properties, units and tenants with you and connects your Paybill, at no cost." },
+  { q: "Can partners or investors see their own properties?", a: "Yes. Each property can belong to an owner. Owners you invite get their own portal showing only their properties, with monthly statements, and can approve expenses above a limit you set." },
+  { q: "Does it work for commercial property?", a: "Properties can be residential, commercial or mixed-use, and each unit has its own monthly rent, charges and statement. Rentife tracks rent and payments; it does not manage service charge budgets or lease accounting." },
+  { q: "Can different teams see different properties?", a: "Yes. Managers can be limited to the properties they run, accountants get read-only access with exports, and caretakers never see amounts. Only owners of the account can change who has access." },
+  { q: "Can we get our data into our own finance systems?", a: "Yes. Every report, payments and tax figures export as CSV at any time, and statements and receipts download as PDF." },
+  { q: "How do you handle personal data?", a: "Rentife acts as your data processor under the Kenya Data Protection Act, 2019, with a written Data Processing Agreement that every customer accepts, listing every sub-processor and how breaches are reported." },
 ];
 
-export default function ForInstitutionalLandlords() {
+export default function ForInvestmentCompanies() {
   return (
     <>
-      <JsonLd data={[breadcrumbs([["For institutional landlords", "/for-institutional-landlords"]]), faqPage(faqs)]} />
+      <JsonLd data={[breadcrumbs([["Property investment companies and institutional landlords", "/for-institutional-landlords"]]), faqPage(faqs)]} />
       <PageHero
-        eyebrow="Property management software for institutional landlords in Kenya"
-        title="Every unit accounted for, every month"
-        scene="audit"
+        eyebrow="Software for property investment companies and institutional landlords in Kenya"
+        title="Your whole portfolio, accounted for every month"
+        scene="grid"
         tone="plum"
         photo="/people/tile-buildings.webp"
         position="50% 40%"
-        text="For pension schemes, SACCOs, developers, estates and organisations with staff housing: collections, arrears and occupancy across every property, with the controls and records your board and auditors expect."
+        text="Portfolio-level reporting, financial oversight and staff permissions for investment companies, partnerships, large residential portfolios and commercial property managers. Rent goes straight to your own accounts."
       >
         <Link href="/book-setup" className="btn btn-primary">Book a free setup <ArrowRight size={16} weight="bold" /></Link>
         <a href="#questions" className="btn btn-outline">Common questions</a>
       </PageHero>
 
-      <section className="container-x pt-16 sm:pt-24">
+      <section aria-labelledby="who" className="container-x pt-16 sm:pt-24">
+        <h2 id="who" className="display-2">Who it’s for</h2>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {who.map((w) => (
+            <li key={w.t} className="rounded-[1.5rem] bg-white p-6 shadow-soft">
+              <p className="text-lg font-medium text-plum-800">{w.t}</p>
+              <p className="mt-2 text-ink-600">{w.d}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="container-x pt-24 sm:pt-32">
         <FeatureRows
           rows={[
-            { id: "control", title: "Collections you can account for", scene: "feed", tone: "plum",
-              text: "Rent goes straight to your institution’s own Paybill, Till or bank account. Rentife matches each M-Pesa payment to the right tenant and unit, receipts it and keeps a running statement, so the books reconcile without a team checking messages by hand." },
-            { id: "access", title: "Access that follows your structure", scene: "audit", tone: "pink",
-              text: "Give each person only what their job needs.",
-              points: ["Managers limited to the properties they run", "Accountants with read-only access and exports", "Caretakers who log readings and repairs but never see amounts", "Two-step sign-in for owners and managers"] },
-            { id: "audit", title: "An audit trail that can’t be edited", scene: "statement", tone: "blush",
-              text: "Payment reassignments, access changes, settings and other important actions are recorded with who did it and when. The record can’t be changed or deleted, which is what auditors look for." },
-            { id: "reporting", title: "Portfolio reporting for management and boards", scene: "grid", tone: "dusk",
-              text: "Collection rate, arrears by age, occupancy, income by property and maintenance costs, across the whole portfolio or one building, each exportable as CSV for your own finance systems." },
-            { id: "operations", title: "Operations with evidence", scene: "tasks", tone: "plum",
-              text: "Repairs with photos and vendor invoices, move-in and move-out inspections, deposits, and water billed from caretakers’ meter readings, all in one place and attached to the unit’s history." },
+            { id: "reporting", title: "Portfolio-level reporting", scene: "grid", tone: "plum",
+              text: "See the whole portfolio or drill into one building, from figures built from matched payments rather than manual entries.",
+              points: ["Collection rate by month", "Arrears ageing, by how late each balance is", "Occupancy and income by property", "Tenant payment punctuality, utilities consumption and maintenance costs", "Every report printable and exportable as CSV"] },
+            { id: "oversight", title: "Financial oversight", scene: "statement", tone: "pink",
+              text: "Know what came in, where it went and who approved what.",
+              points: ["Rent paid straight into your own Paybill, Till or bank account", "Every M-Pesa payment matched to a tenant and unit, with numbered receipts", "Uncertain payments held for review, never guessed", "Owner statements with commission and approved expenses deducted", "Expenses above a limit you set need the owner’s approval", "An audit trail of important actions that can’t be edited"] },
+            { id: "operations", title: "Operational efficiency", scene: "tasks", tone: "blush",
+              text: "Take the routine work off your team so they can manage by exception.",
+              points: ["Automatic payment matching and receipts", "Polite reminders that stop when a tenant pays", "Itemised monthly bills with water from caretakers’ meter readings", "Repairs with photos and invoices, inspections and deposits in one place", "Tenants check balances and receipts in a portal, with no app to install"] },
+            { id: "permissions", title: "Staff permissions", scene: "audit", tone: "dusk",
+              text: "Give each person exactly the access their role needs, and nothing more.",
+              points: ["Managers limited to the properties they run", "Accountants with read-only access and exports", "Caretakers who log readings and repairs but never see amounts", "Owners and partners in their own portal, seeing only their properties", "Two-step sign-in for account owners and managers"] },
           ]}
         />
       </section>
 
       <TopicGrid
         eyebrow="In detail"
-        title="Built for large rental portfolios"
+        title="Built for large and multi-owner portfolios"
         intro={<>How Rentife handles the things that matter at scale. See also {inlineLink("/security", "how Rentife protects your data")} and {inlineLink("/how-it-works", "how payment matching works")}.</>}
         topics={[
           { h: "Many properties, one view", text: "Every building on one screen, with drill-down to a unit and its full payment history." },
-          { h: "One Paybill, every unit traced", text: "Tenants pay one Paybill or Till using their unit code as the account number, so every payment is traced to a property and unit." },
-          { h: "Clear tenant bills", text: "Rent, each utility with its readings and rate, and other charges listed on one monthly bill, with reminders that stop when the tenant pays." },
-          { h: "Tenant self-service", text: "Tenants see their balance, statements and receipts in a secure portal, with no app to install." },
+          { h: "Residential, commercial and mixed-use", text: "Each property is set as residential, commercial or mixed-use, and every unit keeps its own rent, charges and statement." },
+          { h: "Owners and partners", text: "Link each property to its owner. Statements, commission and approvals follow automatically, and each owner sees only their own properties." },
+          { h: "One Paybill, every unit traced", text: "Tenants pay using their unit code as the account number, so every payment is traced to a property and unit." },
           { h: "Data protection", text: <>A Data Processing Agreement under the Kenya Data Protection Act, 2019, with every sub-processor listed. {inlineLink("/legal/dpa", "Read the DPA")}.</> },
-          { h: "Exports and records", text: "CSV exports of payments, reports and tax figures, and PDF statements and receipts, whenever you need them." },
+          { h: "Exports and records", text: "CSV exports of every report, payments and tax figures, and PDF statements and receipts, whenever you need them." },
         ]}
       />
 
       <section id="questions" className="container-x scroll-mt-28 pt-24 sm:pt-32">
-        <h2 className="display-2 mb-10">Questions from institutional landlords</h2>
+        <h2 className="display-2 mb-10">Questions from investment companies and institutional landlords</h2>
         <Faq items={faqs} />
       </section>
 
