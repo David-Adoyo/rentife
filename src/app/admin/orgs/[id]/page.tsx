@@ -34,6 +34,13 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
     if (p) pricing = { version: isVersion(p.pricing_version) ? p.pricing_version : "v1", custom: p.custom_unit_price == null ? null : Number(p.custom_unit_price), note: p.custom_note,
       units: Number(p.units), lastInvoiced: p.last_invoiced_period, changes: changes as unknown as Pricing["changes"] };
   } catch { pricing = null; }
+  // Referrals (db/034): this organisation's code, who referred it, and whom it referred.
+  let refs: { code: string | null; by: { id: string; name: string; status: string } | null; made: { id: string; name: string; status: string; applied_invoice: string | null }[] } | null = null;
+  try {
+    const [by] = await sql`select o.id, o.name, r.status from public.referrals r join public.organisations o on o.id = r.referrer_org where r.referred_org = ${id}`;
+    const made = await sql`select o.id, o.name, r.status, r.applied_invoice from public.referrals r join public.organisations o on o.id = r.referred_org where r.referrer_org = ${id} order by r.created_at desc`;
+    refs = { code: o.referral_code ?? null, by: (by as unknown as { id: string; name: string; status: string }) ?? null, made: made as unknown as { id: string; name: string; status: string; applied_invoice: string | null }[] };
+  } catch { refs = null; }
   const team = await sql`select m.role, p.full_name, p.email from public.memberships m left join public.profiles p on p.user_id = m.user_id where m.org_id = ${id} order by m.role`;
   // Support view: only while the owner has granted access; every view is logged.
   const support = o.support_access_until && new Date(o.support_access_until) > new Date();
@@ -120,6 +127,14 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
             );
           })()}
         </section>
+        {refs && (
+          <section className="rounded-2xl bg-white p-5 shadow-soft">
+            <h2 className="text-lg font-medium">Referrals</h2>
+            <p className="mt-1 text-sm">Code <span className="num font-medium">{refs.code ?? "—"}</span>{refs.by ? <> · referred by <Link className="text-plum-800 underline" href={`/admin/orgs/${refs.by.id}`}>{refs.by.name}</Link> ({({ pending: "signed up", earned: "free month earned", applied: "free month used", void: "voided" } as Record<string, string>)[refs.by.status]})</> : " · not referred"}</p>
+            {refs.made.length ? <ul className="mt-2 text-sm">{refs.made.map((m) => <li key={m.id}><Link className="text-plum-800 underline" href={`/admin/orgs/${m.id}`}>{m.name}</Link> · {({ pending: "signed up", earned: "free month earned", applied: "free month used", void: "voided" } as Record<string, string>)[m.status]}{m.applied_invoice ? ` (${m.applied_invoice})` : ""}</li>)}</ul> : <p className="mt-1 text-sm text-ink-600">Has not referred anyone.</p>}
+            <Link href="/admin/referrals" className="mt-2 inline-block text-sm text-plum-800 underline">All referrals</Link>
+          </section>
+        )}
         <section className="rounded-2xl bg-white p-5 shadow-soft">
           <h2 className="text-lg font-medium">Team</h2>
           <ul className="mt-2 text-sm">{team.map((m, k) => <li key={k}>{m.full_name ?? "—"} · {m.role} · {m.email ?? ""}</li>)}</ul>

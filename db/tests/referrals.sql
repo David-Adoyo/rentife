@@ -54,3 +54,17 @@ begin
   perform pg_temp.ok('Referrals: one referral gives one free month only', inv.amount = 240000 and inv.referral_credit = 0);
   perform pg_temp.ok('Referrals: the referred business pays its own invoices in full', (select amount from public.rentife_invoices where id = inv_b) = 240000);
 end $$;
+
+-- db/035: staff void (runs only when 035 is applied)
+do $$
+declare r uuid; done boolean;
+begin
+  if to_regprocedure('public.admin_void_referral(uuid,text)') is null then return; end if;
+  select id into r from public.referrals where status in ('pending', 'earned') limit 1;
+  if r is null then return; end if;
+  done := public.admin_void_referral(r, 'Test: misuse');
+  perform pg_temp.ok('Referrals: staff can void an unused referral with a reason', done and (select status from public.referrals where id = r) = 'void');
+  perform pg_temp.ok('Referrals: a void referral cannot be voided again', not public.admin_void_referral(r, 'Test: again'));
+  perform pg_temp.ok('Referrals: customers cannot call the void function',
+    not has_function_privilege('authenticated', 'public.admin_void_referral(uuid,text)', 'execute'));
+end $$;

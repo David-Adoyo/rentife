@@ -32,6 +32,25 @@ export async function subscriptionAction(_: ConsoleState, f: FormData): Promise<
   return { ok: "Done." };
 }
 
+/** Void a referral credit obtained through misuse (Terms 8.3). Only unused (pending or earned) referrals. */
+export async function voidReferral(_: ConsoleState, f: FormData): Promise<ConsoleState> {
+  const admin = await requireAdmin();
+  const sql = adminDb();
+  const id = str(f, "referral_id"), reason = str(f, "reason");
+  if (!uuid(id)) return { error: "Bad referral" };
+  if (reason.length < 5) return { error: "Give a reason (at least 5 characters)." };
+  try {
+    const [r] = await sql`select public.admin_void_referral(${id}, ${reason}) done`;
+    if (!r?.done) return { error: "Only an unused referral (signed up or free month earned) can be voided." };
+  } catch (e) {
+    if (String((e as Error).message).includes("admin_void_referral")) return { error: "Voiding isn’t switched on yet: database update db/035 still needs to be applied." };
+    throw e;
+  }
+  await audit(admin.id, "referral_voided", "referral", id, { reason });
+  revalidatePath("/admin/referrals");
+  return { ok: "Voided. No free month will be given for it." };
+}
+
 export async function saveSettings(_: ConsoleState, f: FormData): Promise<ConsoleState> {
   const admin = await requireAdmin();
   const sql = adminDb();
