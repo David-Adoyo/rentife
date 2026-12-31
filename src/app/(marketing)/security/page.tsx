@@ -3,6 +3,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbs, pageMeta } from "@/lib/seo";
 import { inlineLink, TopicGrid } from "@/components/SeoBlocks";
 import { Database, Eye, FileLock, HardDrives, Key, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
+import { placeholders } from "@/content/site";
 import { Eyebrow, SplitHeading } from "@/components/primitives";
 import { FinalCta, PageHero, StadiumCard } from "@/components/Sections";
 import { protectedPlain } from "@/content/trust";
@@ -19,7 +21,16 @@ const pillars = [
   { icon: Eye, t: "Masked by default", d: "Lists show only the last digits of payer phone numbers. We never store full national ID numbers." },
   { icon: FileLock, t: "Records that can’t be rewritten", d: "Payments and statement entries are never edited or deleted. Corrections are made as new, visible adjustments." },
   { icon: ShieldCheck, t: "An audit trail for everything", d: "Who did what, and when, is recorded for every important action, and the trail itself cannot be edited." },
-  { icon: HardDrives, t: "Kenya Data Protection Act", d: "We follow the Kenya Data Protection Act, 2019, and register with the Office of the Data Protection Commissioner." },
+  { icon: HardDrives, t: "Kenya Data Protection Act", d: "Under the Act, you control your tenants’ data and Rentife processes it for you, under a written data processing agreement that lists every sub-processor." },
+];
+
+const trustLinks = [
+  { t: "Privacy notice", href: "/legal/privacy", d: "What we collect, why, who we share it with and your rights." },
+  { t: "Data processing agreement", href: "/legal/dpa", d: "Our duties when handling tenant data for you, with every sub-processor listed." },
+  { t: "Terms of service", href: "/legal/terms", d: "Fees, notice periods, cancelling and what each side is responsible for." },
+  { t: "How payments are handled", href: "/demo#received", d: "Follow one M-Pesa payment from the tenant to your own account." },
+  { t: "System status", href: "/status", d: "Live status of the app, payment processing and messages." },
+  { t: "Help centre", href: "/help", d: "Guides for landlords, agents, caretakers and tenants." },
 ];
 
 export default function Security() {
@@ -77,7 +88,7 @@ export default function Security() {
         <div className="mt-12 space-y-6">
           <StadiumCard
             title="Caretakers can’t touch the money"
-            text="Caretakers see whether a unit has paid, with amounts hidden by default. They cannot record payments at all, so cash never goes missing on their watch."
+            text="Caretakers never see rent or payments, and they cannot record a payment. They log meter readings, repairs and inspections, and can mark a unit vacated."
             href="/how-it-works#people"
             cta="How caretakers work"
             scene="tasks"
@@ -105,9 +116,37 @@ export default function Security() {
           { h: "Payment information", text: "Rent goes straight to your own Paybill, Till or bank account. Your M-Pesa (Daraja) keys are stored encrypted and are never shown again after you save them." },
           { h: "Data protection", text: "Each organisation’s data is kept apart at the database level. Payer phone numbers are shown with only the last three digits, and full ID numbers are never stored." },
           { h: "Privacy and your tenants", text: "Under Kenya’s Data Protection Act, 2019, you control your tenants’ data and Rentife processes it for you. Requests for a copy, correction or deletion are handled with you." },
+          { h: "Keeping and deleting data", text: "You can export your records at any time, and for 30 days after you leave. Personal data is then deleted or anonymised within 90 days, except financial records that Kenyan tax law requires to be kept for five years." },
+          { h: "Rentife staff access", text: "To run your account, our support team can see your plan, unit counts and team list. They can view your properties and payments in our admin console only while you allow it, for a period you choose, and each view is logged." },
           { h: "Platform security practices", text: "HTTPS everywhere with strict transport security, private file storage with links that expire after 10 minutes, an audit trail that can’t be edited, and a public status page." },
         ]}
       />
+
+      <section id="trust-centre" aria-labelledby="trust-title" className="container-x scroll-mt-28 pt-24 sm:pt-32">
+        <SplitHeading eyebrow="Trust centre" title="Documents, status and contacts">
+          Everything you or your adviser may want to check before trusting us with your records.
+        </SplitHeading>
+        <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {trustLinks.map((l) => (
+            <li key={l.t} className="bg-white">
+              <Link href={l.href} className="group block h-full p-6 hover:bg-cream-50">
+                <span className="font-semibold text-plum-800 group-hover:underline">{l.t}</span>
+                <span className="mt-1.5 block text-[0.9375rem] text-ink-600">{l.d}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 grid gap-6 rounded-2xl bg-plum-50 p-7 ring-1 ring-plum-100 sm:p-8 md:grid-cols-2">
+          <div>
+            <h3 className="font-semibold">Report a security concern</h3>
+            <p className="mt-2 text-ink-600">Email <a href={`mailto:${placeholders.SUPPORT_EMAIL}?subject=Security`} className="font-medium text-plum-800 underline">{placeholders.SUPPORT_EMAIL}</a> with “Security” in the subject, or call <a href={`tel:${placeholders.SUPPORT_PHONE_TEL}`} className="font-medium text-plum-800 underline">{placeholders.SUPPORT_PHONE}</a>. Please don’t include passwords or M-Pesa PINs.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold">What we don’t claim</h3>
+            <p className="mt-2 text-ink-600">Rentife has no independent security certification, such as ISO 27001, today. This page describes what is built into the product, and we will say so here if that changes.</p>
+          </div>
+        </div>
+      </section>
 
       <FinalCta />
     </>

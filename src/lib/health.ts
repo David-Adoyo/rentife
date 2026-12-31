@@ -1,5 +1,6 @@
 import "server-only";
 import { withJobsDb } from "@/lib/db/short";
+import { smsConfigured, whatsappConfigured } from "@/lib/messaging/providers";
 
 export type Component = { name: string; status: "operational" | "degraded" | "down"; detail: string };
 
@@ -24,7 +25,9 @@ export async function health(): Promise<{ ok: boolean; components: Component[]; 
     const tick = h.tick_age_s;
     c.push({ name: "Reminders and scheduled jobs", status: tick == null || tick > 1800 ? "down" : tick > 600 ? "degraded" : "operational",
       detail: tick == null ? "No run recorded yet" : tick > 600 ? "Running late" : "Running every 2 minutes" });
-    c.push({ name: "Messages (SMS, WhatsApp, email)", status: Number(h.messages_due ?? 0) > 50 ? "degraded" : "operational",
+    // Never report messages as sending when no provider is connected.
+    if (!smsConfigured() && !whatsappConfigured()) c.push({ name: "Messages (SMS and WhatsApp)", status: "degraded", detail: "Sending isn’t switched on yet. Receipts and balances are available in the app and tenant portal." });
+    else c.push({ name: "Messages (SMS, WhatsApp, email)", status: Number(h.messages_due ?? 0) > 50 ? "degraded" : "operational",
       detail: Number(h.messages_due ?? 0) > 50 ? "Some messages are delayed" : "Sending on time" });
   }
   return { ok: c.every((x) => x.status !== "down"), components: c, checkedAt: new Date().toISOString() };

@@ -43,7 +43,7 @@ export default function ForInvestmentCompanies() {
         position="50% 40%"
         text="Portfolio-level reporting, financial oversight and staff permissions for investment companies, partnerships, large residential portfolios and commercial property managers. Rent goes straight to your own accounts."
       >
-        <Link href="/book-setup" className="btn btn-primary">Book a free setup <ArrowRight size={16} weight="bold" /></Link>
+        <Link href="/book-setup?for=portfolio" className="btn btn-primary">Request a portfolio proposal <ArrowRight size={16} weight="bold" /></Link>
         <a href="#questions" className="btn btn-outline">Common questions</a>
       </PageHero>
 
@@ -99,7 +99,7 @@ export default function ForInvestmentCompanies() {
 
       <GuideLinks title="Guides for large portfolios" slugs={["managing-multiple-rental-properties", "accurate-rental-income-records", "how-to-choose-property-management-software-kenya"]} />
 
-      <FinalCta title="See your whole portfolio in one place." text="Book a free setup and we’ll import your properties with you and connect your Paybill." />
+      <FinalCta title="See your whole portfolio in one place." text="Tell us the size of your portfolio and how you report today. We’ll come back with a quotation and a setup plan." cta="Request a portfolio proposal" href="/book-setup?for=portfolio" />
     </>
   );
 }

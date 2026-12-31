@@ -24,6 +24,7 @@ import { WALKTHROUGH } from "@/content/walkthrough";
 import { SectionHeading } from "@/components/primitives";
 import { FinalCta } from "@/components/Sections";
 import { testimonials } from "@/content/testimonials";
+import { fromRate, ksh, minimum, monthlyPrice, trialLine } from "@/content/pricing";
 
 export const metadata: Metadata = pageMeta({
   title: "Property Management & Rent Collection Software Kenya | Rentife",
@@ -55,6 +56,13 @@ const steps = [
   { n: "03", t: "You see everything", d: "Collection rate, arrears, owner statements and an estimate of your rental income tax to check, always up to date." },
 ];
 
+/** What setting up involves, who does it and what to have ready (the same steps as the in-app guide). */
+const setup = [
+  { t: "Book your free setup", you: "Tell us your units and when to call.", we: "We call to plan it with you." },
+  { t: "Connect your Paybill or Till", you: "Your number and its Daraja keys. No keys yet? We’ll show you how to get them.", we: "We connect it with you and test it. Rent still goes straight to you." },
+  { t: "Bring in your records", you: "Your units, tenants and rents, in Excel or on paper.", we: "We import them and give every unit its payment code." },
+  { t: "Start tracking rent", you: "Share the unit codes with your tenants.", we: "Payments are matched and receipted, and you see who still owes." },
+];
 
 const solutions = [
   { who: "Landlords", t: "Know who has paid, at a glance.", d: "Automate payment tracking, receipts and tenant reminders.", href: "/for-landlords", photo: "/people/tile-landlord.webp", alt: "A Kenyan landlord checking rent payments on her phone", pos: "50% 30%" },
@@ -182,6 +190,7 @@ export default function Home() {
           <p className="mt-4 text-lg leading-relaxed text-ink-600">Follow one landlord through a month in Rentife, screen by screen: rent matched from M-Pesa, water and electricity worked out from the meter, the itemised bill each tenant receives, repairs, owner statements and reports. Tap any section to jump to it.</p>
         </div>
         <div className="mt-12"><PhoneTour /></div>
+        <p className="mt-10"><Link href="/demo" className="inline-flex items-center gap-1.5 font-semibold text-plum-800 hover:text-pink-700">See each step on real screens <ArrowRight size={16} weight="bold" /></Link></p>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org", "@type": "VideoObject", name: "Rentife guided tour on a phone",
           description: "A two-minute walkthrough of Rentife's guided tour in a demo account: M-Pesa payment matching, utility billing from meter readings, itemised rent and utility bills, repairs, owner statements, reports and the tenant's view.",
@@ -244,10 +253,55 @@ export default function Home() {
             <div className="mx-auto mt-12 flex max-w-2xl items-start gap-3 rounded-xl bg-white p-4 text-sm leading-relaxed text-ink-600 ring-1 ring-line sm:p-5">
               <ShieldCheck size={22} weight="fill" className="shrink-0 text-paid" aria-hidden />
               <p>
-                <b className="text-ink-900">No money passes through Rentife.</b> Your subscription is the only payment you make to us, and it is billed separately.
+                <b className="text-ink-900">No money passes through Rentife.</b> Your subscription is the only payment you make to us, and it is billed separately. <Link href="/security" className="font-semibold text-plum-800 underline underline-offset-4">How we protect your data</Link>
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Getting started */}
+      <section aria-labelledby="setup-title" className="container-x py-20 sm:py-28">
+        <div className="max-w-2xl">
+          <p className="kicker">Getting started</p>
+          <h2 id="setup-title" className="display-2 mt-3 text-balance">We set it up with you, free</h2>
+          <p className="mt-4 text-lg leading-relaxed text-ink-600">Four steps, and what each side does. You can also do it all on your own: the app guides you through.</p>
+        </div>
+        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {setup.map((s, i) => (
+            <li key={s.t} className="flex flex-col rounded-2xl border border-line bg-white p-6 shadow-card">
+              <span className="num text-sm font-bold text-pink-700">Step {i + 1}</span>
+              <p className="mt-2 text-lg font-medium">{s.t}</p>
+              <p className="mt-4 text-sm font-semibold text-plum-800">You</p>
+              <p className="mt-0.5 text-ink-600">{s.you}</p>
+              <p className="mt-3 text-sm font-semibold text-plum-800">Rentife</p>
+              <p className="mt-0.5 text-ink-600">{s.we}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Pricing in brief */}
+      <section aria-labelledby="price-title" className="border-y border-line bg-white py-16 sm:py-20">
+        <div className="container-x grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+          <div>
+            <p className="kicker">Pricing</p>
+            <h2 id="price-title" className="display-2 mt-3 text-balance">From KSh {fromRate} per occupied unit a month</h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink-600">Vacant units are free, and the rate drops from 50 units. The minimum is {ksh(minimum)} a month, excluding VAT. {trialLine}.</p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link href="/pricing#calculator" className="btn btn-primary btn-lg">Work out your cost <ArrowRight size={16} weight="bold" /></Link>
+              <Link href="/pricing" className="btn btn-outline btn-lg">See full pricing</Link>
+            </div>
+          </div>
+          <table className="num w-full text-left">
+            <caption className="pb-3 text-left text-sm text-ink-600">Examples, per month excluding VAT</caption>
+            <thead className="sr-only"><tr><th scope="col">Occupied units</th><th scope="col">Cost</th></tr></thead>
+            <tbody>
+              {[10, 30, 60, 120].map((n) => (
+                <tr key={n} className="border-t border-line"><th scope="row" className="py-3.5 font-normal text-ink-600">{n} occupied units</th><td className="py-3.5 text-right text-lg font-semibold">{ksh(monthlyPrice(n) ?? 0)}</td></tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -259,8 +313,9 @@ export default function Home() {
             <div className="mt-12 grid gap-5 md:grid-cols-3">
               {testimonials.map((q) => (
                 <figure key={q.name} className="rounded-2xl border border-line bg-cream-50 p-7">
+                  {q.benefit && <p className="mb-3 font-semibold text-plum-800">{q.benefit}</p>}
                   <blockquote className="text-lg leading-relaxed">&ldquo;{q.quote}&rdquo;</blockquote>
-                  <figcaption className="mt-5 text-sm"><b>{q.name}</b><span className="text-ink-600"> · {q.role}</span></figcaption>
+                  <figcaption className="mt-5 flex items-center gap-3 text-sm">{q.photo && <Image src={q.photo} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />}<span><b>{q.name}</b><span className="text-ink-600"> · {q.role}{q.organisation ? `, ${q.organisation}` : ""}</span></span></figcaption>
                 </figure>
               ))}
             </div>

@@ -4,6 +4,7 @@ import { breadcrumbs, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { ARTICLES, GROUPS } from "@/content/help";
+import { HelpSearch } from "./HelpSearch";
 import { placeholders } from "@/content/site";
 
 export const metadata: Metadata = pageMeta({ title: "Help Centre", description: "How to set up Rentife, connect your M-Pesa Paybill or Till, match payments, send reminders and use the Android app.", path: "/help", absolute: false });
@@ -15,6 +16,7 @@ export default function Help() {
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-pink-700">Help centre</p>
       <h1 className="mt-3 max-w-2xl text-4xl font-medium tracking-tight sm:text-5xl">How can we help?</h1>
       <p className="mt-4 max-w-2xl text-lg text-ink-600">Short guides for landlords, agents, caretakers and tenants.</p>
+      <HelpSearch articles={ARTICLES.map((a) => ({ slug: a.slug, title: a.title, summary: a.summary, text: a.body.map((b) => ("p" in b ? b.p : "tip" in b ? b.tip : b.steps.join(" "))).join(" ") }))} />
       <div className="mt-12 grid gap-10 md:grid-cols-2">
         {GROUPS.map((g) => (
           <div key={g}>

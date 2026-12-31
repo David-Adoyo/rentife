@@ -10,7 +10,7 @@ export const GROUPS = ["Getting started", "Payments", "Reminders and tenants", "
 
 export const ARTICLES: Article[] = [
   {
-    slug: "getting-started", group: "Getting started", title: "Set up Rentife in under an hour",
+    slug: "getting-started", group: "Getting started", title: "Set up Rentife",
     summary: "Add your properties and tenants, connect M-Pesa and invite your caretaker.",
     body: [
       { p: "Sign up, confirm your email and turn on two-step sign-in. The set-up guide on your Home page then takes you through seven short steps." },
@@ -142,9 +142,9 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: "plans-and-billing", group: "Your account", title: "Your Rentife plan",
-    summary: "Free until your first matched payment, then a free trial, then a monthly invoice.",
+    summary: "Free until your first matched payment, then a 30-day free trial, then a monthly invoice.",
     body: [
-      { p: "Rentife is free until it matches your first payment automatically. That starts a free trial; after it, Rentife sends a monthly invoice for your occupied units at the price on the Pricing page. Pay by card or as shown on the invoice." },
+      { p: "Rentife is free until it matches your first payment automatically. That starts a 30-day free trial; after it, Rentife sends a monthly invoice for your occupied units at the price on the Pricing page. Pay by card or as shown on the invoice." },
       { p: "If an invoice stays unpaid well past its due date, your account becomes read-only until it is paid. Tenant payments, receipts and the tenant portal keep working throughout, and paying restores everything at once." },
       { p: "Refer a landlord, get a month free: your Plan page has a referral link to copy or share on WhatsApp. When a business you refer pays its first Rentife invoice, your next full monthly invoice is free. The Plan page shows each referral and when its free month is used." },
     ],

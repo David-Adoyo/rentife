@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
-import { minimum, quote, tiers, vatPercent } from "@/content/pricing";
+import { useId, useRef, useState } from "react";
+import { track } from "@/lib/track";
+import { minimum, quote, tiers, trialLine, vatPercent } from "@/content/pricing";
 
 /**
  * Pricing calculator: what Rentife costs for the visitor's occupied units, worked out in the open.
@@ -11,6 +12,8 @@ import { minimum, quote, tiers, vatPercent } from "@/content/pricing";
 export function CostCalculator() {
   const [units, setUnits] = useState(12);
   const [minutes, setMinutes] = useState(3);
+  const used = useRef(false);
+  const onUse = () => { if (!used.current) { used.current = true; track("calculator_used"); } };
 
   const n = Math.min(Math.max(Math.round(units) || 1, 1), 2000);
   const q = quote(n);
@@ -22,7 +25,7 @@ export function CostCalculator() {
 
   return (
     <div className="grid overflow-hidden rounded-2xl border border-line bg-white shadow-card lg:grid-cols-[1fr_1.05fr]">
-      <form className="space-y-8 p-6 sm:p-10" onSubmit={(e) => e.preventDefault()} aria-label="Pricing calculator">
+      <form onChange={onUse} className="space-y-8 p-6 sm:p-10" onSubmit={(e) => e.preventDefault()} aria-label="Pricing calculator">
         <div>
           <div className="flex items-baseline justify-between gap-4">
             <label htmlFor={unitsId} className="font-medium">Occupied units</label>
@@ -106,7 +109,7 @@ export function CostCalculator() {
         </dl>
 
         <p className="mt-auto text-xs leading-relaxed text-white/65">
-          Your band&rsquo;s rate applies to every occupied unit, so crossing into a bigger band lowers your bill. Free until your first payment is matched automatically, then a 30-day trial; setup is free. The time figure is only your own estimate: Rentife matches most payments by itself, and the few it isn&rsquo;t sure of wait for you in a short review list. It doesn&rsquo;t change whether or when tenants pay.
+          Your band&rsquo;s rate applies to every occupied unit, so crossing into a bigger band lowers your bill. {trialLine}. Setup is free. The time figure is only your own estimate: Rentife matches most payments by itself, and the few it isn&rsquo;t sure of wait for you in a short review list. It doesn&rsquo;t change whether or when tenants pay.
         </p>
       </div>
     </div>

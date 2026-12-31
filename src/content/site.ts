@@ -36,6 +36,7 @@ export const socials: { network: SocialNetwork; url: string }[] = [];
 export const nav: TopNav[] = [
   { label: "Product", href: "/how-it-works", items: [
     { label: "How it works", href: "/how-it-works", description: "From M-Pesa payment to receipt, step by step" },
+    { label: "See the demo", href: "/demo", description: "Real screens, from a payment to an owner statement" },
     { label: "M-Pesa matching", href: "/how-it-works#matching", description: "Payments land on the right unit by themselves" },
     { label: "Receipts and reminders", href: "/how-it-works#receipts", description: "Numbered receipts and reminders that stop on payment" },
     { label: "Owner statements", href: "/for-agents", description: "Commission, expenses and remittance per owner" },
@@ -61,6 +62,7 @@ export const footerColumns: NavGroup[] = [
     title: "Product",
     links: [
       { label: "How it works", href: "/how-it-works" },
+      { label: "Demo", href: "/demo" },
       { label: "M-Pesa matching", href: "/how-it-works#matching" },
       { label: "Receipts", href: "/how-it-works#receipts" },
       { label: "Pricing", href: "/pricing" },

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { leadPhone } from "@/core/lead-phone";
+import { placeholders } from "@/content/site";
 
 /**
  * Book-a-setup lead intake (masterplan §9.3). Valid leads are saved to `rentife.leads`.
@@ -9,24 +11,26 @@ import { db } from "@/lib/db";
 const TEAM_INBOX = "info@rentife.co.ke";
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-async function notifyTeam(l: { name: string; phone: string; units: number; area: string; time: string; source: string }) {
+/** Emails the team. Returns whether the email was accepted. saved = false: the database refused it, so this email is the only copy. */
+async function notifyTeam(l: { name: string; phone: string; units: number; area: string; time: string; source: string }, saved = true): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) { console.warn("[lead] RESEND_API_KEY not set; team not emailed"); return; }
+  if (!key) { console.warn("[lead] RESEND_API_KEY not set; team not emailed"); return false; }
   const row = (k: string, v: string) => `<tr><td style="padding:6px 12px 6px 0;color:#6b5c68">${k}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: "Rentife <no-reply@rentife.co.ke>", to: TEAM_INBOX,
-      subject: `New setup request: ${l.name}, ${l.units} units, ${l.area}`,
+      subject: `${saved ? "" : "NOT SAVED, ACT NOW: "}New setup request: ${l.name}, ${l.units} units, ${l.area}`,
       html: `<div style="font-family:Helvetica,Arial,sans-serif;max-width:520px;color:#1a1219"><h1 style="font-size:20px">New setup request</h1>
+        ${saved ? "" : "<p><b>This request could not be saved to the admin console. This email is the only record of it.</b></p>"}
         <table style="font-size:15px">${row("Name", l.name)}${row("Phone", l.phone)}${row("Units", String(l.units))}${row("Area", l.area)}${row("Best time", l.time)}${row("Came from", l.source || "website")}</table>
         <p style="font-size:15px;color:#4a3f48">Call within one working day. All leads: <a href="https://rentife.co.ke/admin">admin console</a>.</p></div>`,
     }),
   });
   if (!res.ok) console.error("[lead] team email failed", res.status, (await res.text()).slice(0, 200));
+  return res.ok;
 }
-const KENYAN_MOBILE = /^(?:\+?254|0)?([17]\d{8})$/;
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
@@ -42,7 +46,7 @@ export async function POST(req: Request) {
   if (str("company")) return NextResponse.json({ ok: true });
 
   const name = str("name");
-  const phoneRaw = str("phone").replace(/[\s-]/g, "");
+  const phone = leadPhone(str("phone"));
   const units = Number(str("units"));
   const area = str("area");
   const time = str("time");
@@ -50,14 +54,12 @@ export async function POST(req: Request) {
 
   const errors: Record<string, string> = {};
   if (name.length < 2 || name.length > 100) errors.name = "Please enter your name.";
-  const m = phoneRaw.match(KENYAN_MOBILE);
-  if (!m) errors.phone = "Enter a Kenyan mobile number, like 0712 345 678.";
+  if (!phone) errors.phone = "Enter a mobile number like 0712 345 678. Outside Kenya, include the country code, like +44 7700 900123.";
   if (!Number.isInteger(units) || units < 1 || units > 10000) errors.units = "Enter the number of units.";
   if (area.length < 2 || area.length > 100) errors.area = "Tell us the area, e.g. Kasarani.";
   if (!["morning", "afternoon", "evening"].includes(time)) errors.time = "Choose a time.";
-  if (Object.keys(errors).length) return NextResponse.json({ errors }, { status: 422 });
+  if (!phone || Object.keys(errors).length) return NextResponse.json({ errors }, { status: 422 });
 
-  const phone = `+254${m![1]}`;
   const sql = db();
 
   if (!sql) {
@@ -77,7 +79,9 @@ export async function POST(req: Request) {
     `;
   } catch (err) {
     console.error("[lead] insert failed", err instanceof Error ? err.message : err);
-    return NextResponse.json({ errors: { form: "We couldn’t save your request. Please try again in a moment." } }, { status: 500 });
+    // Don’t lose the enquiry: if the team can be emailed, it has still reached a person.
+    if (await notifyTeam({ name, phone, units, area, time, source }, false).catch(() => false)) return NextResponse.json({ ok: true });
+    return NextResponse.json({ errors: { form: `We couldn’t save your request. Please try again, or WhatsApp us on ${placeholders.SUPPORT_WHATSAPP}.` } }, { status: 500 });
   }
 
   // The lead is saved; a failed email must not lose it or show the landlord an error.

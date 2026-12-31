@@ -31,7 +31,7 @@ export function PricingCards({ compact = false }: { compact?: boolean }) {
                   e.g. {t.minUnits === 1 ? 30 : t.minUnits} units: <span className="font-semibold text-ink-900">{ksh((t.minUnits === 1 ? 30 : t.minUnits) * (t.rate as number))}</span> a month
                 </p>
               )}
-              <Link href="/book-setup" className={`btn mt-6 w-full ${custom ? "btn-light" : "btn-outline"} ${compact ? "" : "btn-lg"}`}>
+              <Link href={custom ? "/book-setup?for=portfolio" : "/book-setup"} className={`btn mt-6 w-full ${custom ? "btn-light" : "btn-outline"} ${compact ? "" : "btn-lg"}`}>
                 {custom ? "Request a quote" : "Book a free setup"}
               </Link>
             </li>

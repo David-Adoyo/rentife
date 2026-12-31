@@ -7,7 +7,7 @@ import { Check } from "@phosphor-icons/react/dist/ssr";
 import { SplitHeading } from "@/components/primitives";
 import { CostCalculator } from "@/components/CostCalculator";
 import { Faq, FinalCta } from "@/components/Sections";
-import { fromRate, ksh, lowestRate, minimum, monthlyPrice, quoteFrom, terms, tiers } from "@/content/pricing";
+import { fromRate, ksh, lowestRate, minimum, monthlyPrice, quoteFrom, terms, tiers, trialDays } from "@/content/pricing";
 
 const bands = tiers.filter((t) => t.rate != null).map((t) => `KSh ${t.rate} for ${t.minUnits}–${t.maxUnits} units`).join(", ");
 import { PricingCards } from "@/components/PricingCards";
@@ -20,7 +20,8 @@ export const metadata: Metadata = pageMeta({
 
 export default function Pricing() {
   const pricingFaqs = [
-            { q: "When do I start paying?", a: "Setup is free, and Rentife is free until your first payment is matched automatically. That starts a 30-day trial. Your first invoice after the trial covers only the days left in that month; after that, you get one invoice on the 1st of each month." },
+            { q: "When do I start paying?", a: `Not until the trial ends. Setup is free. Using Rentife is free until your first payment is matched automatically, and that match starts a ${trialDays}-day free trial. Your first invoice after the trial covers only the days left in that month; after that, you get one invoice on the 1st of each month.` },
+            { q: "Can I cancel?", a: "Yes, at any time, by closing your account or emailing support@rentife.co.ke. The current month’s fee stays payable. You can export your records at any time, and for 30 days after you leave." },
             { q: "Do vacant units count?", a: "No. You pay only for occupied units, counted across all your properties on the day each invoice is issued. Units let or vacated during a month show on the next invoice." },
             { q: "How is my rate worked out?", a: `Your total occupied units set your band, and that band’s rate applies to every unit: ${bands}. So 50 units cost ${ksh(monthlyPrice(50) ?? 0)}, less than 49 units at ${ksh(monthlyPrice(49) ?? 0)}. From ${quoteFrom} units, we agree a custom rate with you.` },
             { q: "Is there a minimum?", a: `Yes, ${ksh(minimum)} a month, which covers up to ${Math.floor(minimum / fromRate)} occupied units. With no occupied units there’s nothing to pay.` },

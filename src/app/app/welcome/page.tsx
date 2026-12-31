@@ -19,7 +19,7 @@ export default async function Welcome() {
   if (m?.length) redirect("/app");
   const name = (auth.user.user_metadata?.full_name as string | undefined) ?? "";
   return (
-    <AuthShell title="Welcome to Rentife" text="Step 1 of 7 · About you. Setting up takes under an hour, and you can stop and come back any time.">
+    <AuthShell title="Welcome to Rentife" text="Step 1 of 7 · About you. You can stop and come back any time.">
       <ActionForm action={createOrganisation} submit="Continue" submitClass="btn btn-primary w-full" resetOnSuccess={false}>
         <Field label="Your name" htmlFor="full_name"><input id="full_name" name="full_name" defaultValue={name} required className={input} /></Field>
         <Field label="Your mobile number (optional)" htmlFor="phone" hint="So we can reach you about your account.">

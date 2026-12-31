@@ -8,7 +8,7 @@ import { todayKE } from "@/core/billing";
 export async function runSubscriptions(today = todayKE()) {
   return withJobsDb(async (sql) => {
     const settings = Object.fromEntries((await sql`select key, value from public.platform_settings`).map((r) => [r.key, r.value]));
-    const cfg: SubConfig = { trialDays: Number(settings.trial_days ?? 30), graceDays: Number(settings.grace_days ?? 14), dueDays: Number(settings.invoice_due_days ?? 7) };
+    const cfg: SubConfig = { trialDays: Number(settings.trial_days ?? PRICING.trialDays), graceDays: Number(settings.grace_days ?? 14), dueDays: Number(settings.invoice_due_days ?? 7) };
     const vatRegistered = settings.vat_registered === true;
     const vatRate = Number(settings.vat_rate ?? PRICING.vatRate);
     const subs = await sql`select s.org_id, s.status, s.trial_ends_on::text trial_ends_on, s.last_invoiced_period, s.pricing_version, s.custom_unit_price, o.name, o.is_demo

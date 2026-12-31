@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChatCircleText, EnvelopeSimple, FacebookLogo, InstagramLogo, LinkedinLogo, Phone, TiktokLogo, XLogo, YoutubeLogo } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "./Logo";
+import { trialLine } from "@/content/pricing";
 import { footerColumns, placeholders, socials, type SocialNetwork } from "@/content/site";
 
 const socialMeta: Record<SocialNetwork, { label: string; Icon: typeof XLogo }> = {
@@ -57,7 +58,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-5 rounded-2xl bg-white/[0.06] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div>
-            <p className="text-lg font-medium">Free until your first payment is matched automatically.</p>
+            <p className="text-lg font-medium">{trialLine}.</p>
             <p className="mt-1 text-sm text-white/65">We set up your properties, tenants and Paybill with you, at no cost.</p>
           </div>
           <Link href="/book-setup" className="btn btn-light shrink-0">

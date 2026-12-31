@@ -36,6 +36,8 @@ export type Schedule = {
 export const PRICING = {
   /** The version new organisations start on (the database default must match: see db/031_pricing_v2.sql). */
   current: "v2" as PricingVersion,
+  /** Free trial after the first automatically matched payment (platform setting trial_days; keep the two equal). */
+  trialDays: 30,
   /** Kenya's standard VAT rate. Added to invoices only while Rentife is VAT-registered (platform setting vat_registered). */
   vatRate: 0.16,
   schedules: {

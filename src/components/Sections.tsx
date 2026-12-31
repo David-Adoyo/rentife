@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, CheckCircle, Plus } from "@phosphor-icons/react/dist/ssr";
 import { ArrowDisc, Eyebrow } from "./primitives";
+import { trialLine } from "@/content/pricing";
 import { Scene, type SceneKind, type SceneTone } from "./Vignettes";
 
 export type Tile = { eyebrow: string; title: string; href: string; scene: SceneKind; tone: SceneTone; text?: string; photo?: string; position?: string };
@@ -101,22 +102,22 @@ export function Faq({ items }: { items: { q: string; a: ReactNode }[] }) {
   );
 }
 
-export function FinalCta({ title = "Let your rent reconcile itself.", text = "Spend less time checking payments and more time growing your property portfolio." }: { title?: string; text?: string }) {
+export function FinalCta({ title = "Let your rent reconcile itself.", text = "Spend less time checking payments and more time growing your property portfolio.", cta = "Book a free setup", href = "/book-setup" }: { title?: string; text?: string; cta?: string; href?: string }) {
   return (
     <section className="container-x py-16 sm:py-24">
       <div className="relative overflow-hidden rounded-[28px] bg-plum-800 px-6 py-16 text-center text-white sm:px-16 sm:py-24">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(182,90,131,0.28),transparent_70%)]" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(70%_70%_at_50%_30%,black,transparent)]" />
         <div className="relative">
-          <p className="kicker !text-pink-300">Free until your first payment is matched</p>
+          <p className="kicker !text-pink-300">{trialLine}</p>
           <h2 className="display-2 mx-auto mt-4 max-w-2xl text-balance">{title}</h2>
           {text && <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white/75">{text}</p>}
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/book-setup" className="btn btn-light btn-lg">
-              Book a free setup <ArrowRight size={16} weight="bold" />
+            <Link href={href} className="btn btn-light btn-lg">
+              {cta} <ArrowRight size={16} weight="bold" />
             </Link>
-            <Link href="/how-it-works" className="btn btn-ghost-light btn-lg">
-              Explore the platform
+            <Link href="/demo" className="btn btn-ghost-light btn-lg">
+              See the demo
             </Link>
           </div>
           <p className="mt-5 text-sm text-white/70">

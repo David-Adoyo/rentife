@@ -253,7 +253,7 @@ export async function issueInvoice(_: ConsoleState, f: FormData): Promise<Consol
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: "Rentife <no-reply@rentife.co.ke>", to: o.email, subject: `Rentife invoice ${inv.number}: KSh ${amount}`,
           html: `<p>Your Rentife invoice ${inv.number} for ${period} is KSh ${amount} (${units} occupied unit${units === 1 ? "" : "s"}), due ${built.due_date}.</p>` +
-            `<p><a href="https://rentife.co.ke/app/subscription">View and pay</a> by card or M-Pesa.</p>` }) }).catch(() => null);
+            `<p><a href="https://rentife.co.ke/app/subscription">View and pay online</a>. Payment options are shown on that page.</p>` }) }).catch(() => null);
       if (r?.ok) emailed++;
     }
   }

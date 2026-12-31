@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow, SectionHeading, SplitHeading } from "@/components/primitives";
 import { ProductShowcase, type Shot } from "@/components/home/ProductShowcase";
+import { trialDays } from "@/content/pricing";
 import { scopeDoes, scopeDoesnt } from "@/content/trust";
 import { FeatureRows, FinalCta, PageHero, StadiumCard } from "@/components/Sections";
 
@@ -19,7 +20,7 @@ const timeline = [
   ["Tell us about your buildings", "Properties, units and rent amounts. Upload your existing Excel if you have one."],
   ["Connect your Paybill or Till", "Rent keeps going to your own account. No Paybill yet? We’ll walk you through getting one."],
   ["Share unit codes with tenants", "Each tenant gets a short code like SUN-B4 to use as the M-Pesa account number."],
-  ["Watch the first payment match", "Rentife is free until your first payment is matched automatically."],
+  ["Watch the first payment match", `Up to here Rentife is free. The first automatic match starts your ${trialDays}-day free trial.`],
 ];
 
 const shots: Shot[] = [
@@ -110,7 +111,7 @@ export default function HowItWorks() {
             <div className="mt-14 space-y-6">
               <StadiumCard
                 title="Caretakers never handle rent"
-                text="A simple task list for meter rounds, repairs and inspections. They can see who has paid, with amounts hidden by default, and every action is logged."
+                text="A simple task list for meter rounds, repairs and inspections. They never see rent or payments, and every action is logged."
                 href="/book-setup"
                 cta="Set up your team"
                 scene="tasks"
@@ -135,7 +136,7 @@ export default function HowItWorks() {
       </section>
 
       <section className="container-x pt-24 sm:pt-36">
-        <Eyebrow>Live in under an hour</Eyebrow>
+        <Eyebrow>Getting started</Eyebrow>
         <h2 className="display-2 mt-4 max-w-3xl">From sign-up to your first matched payment</h2>
         <ol className="mt-12 grid gap-4 md:grid-cols-4">
           {timeline.map(([t, d], i) => (
