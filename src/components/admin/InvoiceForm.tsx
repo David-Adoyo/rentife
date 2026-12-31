@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { issueInvoice, type ConsoleState } from "@/app/admin/console-actions";
-import { invoiceAmounts, quote, schedule, type PricingVersion } from "@/core/pricing";
+import { invoiceAmounts, PRICING, quote, schedule, type PricingVersion } from "@/core/pricing";
 
 const input = "h-10 rounded-[6px] border border-line bg-white px-2 text-sm";
 const money = (cents: number) => `KSh ${(cents / 100).toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
@@ -10,11 +10,13 @@ const money = (cents: number) => `KSh ${(cents / 100).toLocaleString("en-KE", { 
  * Staff invoice form: enter the units to bill and the month; the amount is worked out as you type, with the same
  * pricing the monthly job uses (src/core/pricing.ts), then "Send invoice" issues it and emails the owners.
  */
-export function InvoiceForm({ orgId, version, customCents, vatRegistered, vatRate, defaultUnits, defaultPeriod }: {
+export function InvoiceForm({ orgId, version: orgVersion, customCents, vatRegistered, vatRate, defaultUnits, defaultPeriod }: {
   orgId: string; version: PricingVersion; customCents: number | null; vatRegistered: boolean; vatRate: number; defaultUnits: number; defaultPeriod: string;
 }) {
   const [state, act, pending] = useActionState<ConsoleState, FormData>(issueInvoice, undefined);
   const [units, setUnits] = useState(String(defaultUnits || ""));
+  // New invoices use the current standard rates unless staff choose otherwise.
+  const [version, setVersion] = useState<PricingVersion>(PRICING.current);
   const n = Math.floor(Number(units) || 0);
   const q = quote(n, version, customCents != null ? customCents / 100 : null);
   const amt = q.monthly != null && n > 0 ? invoiceAmounts(q.monthly, { vatRegistered, vatRate }) : null;
@@ -24,7 +26,13 @@ export function InvoiceForm({ orgId, version, customCents, vatRegistered, vatRat
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1">Units to bill<input name="units" inputMode="numeric" required value={units} onChange={(e) => setUnits(e.target.value.replace(/\D/g, ""))} className={input} /></label>
         <label className="grid gap-1">Month<input name="period" type="month" required defaultValue={defaultPeriod} className={input} /></label>
-        <div className="grid gap-1"><span>Pricing</span><span className="flex h-10 items-center font-medium">{schedule(version).name}{q.custom ? " · custom rate" : ""}</span></div>
+        <label className="grid gap-1">Pricing
+          <select name="version" value={version} onChange={(e) => setVersion(e.target.value as PricingVersion)} className={input}>
+            {(Object.keys(PRICING.schedules) as PricingVersion[]).sort((a, b) => (a === PRICING.current ? -1 : b === PRICING.current ? 1 : 0)).map((v) => (
+              <option key={v} value={v}>{schedule(v).name}{v === PRICING.current ? " (current rates)" : ""}{v === orgVersion ? " · this organisation’s plan" : ""}</option>
+            ))}
+          </select>
+        </label>
       </div>
       <div className="rounded-xl bg-cream-100 p-4" aria-live="polite">
         {n < 1 ? <p className="text-ink-600">Enter the number of units to see the amount.</p>
@@ -38,7 +46,7 @@ export function InvoiceForm({ orgId, version, customCents, vatRegistered, vatRat
               <dt className="font-semibold">Invoice total</dt><dd className="num text-lg font-semibold">{money(amt.total)}</dd>
             </dl>
           )}
-        <p className="mt-2 text-xs text-ink-600">An earned referral free month is applied automatically when the invoice is issued.</p>
+        <p className="mt-2 text-xs text-ink-600">{q.custom ? "Uses this organisation’s agreed custom rate. " : ""}An earned referral free month is applied automatically when the invoice is issued.</p>
       </div>
       <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-0.5 accent-plum-800" /> Issue this invoice and email it to the organisation’s owners.</label>
       <div className="flex flex-wrap items-center gap-3">

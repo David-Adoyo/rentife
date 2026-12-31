@@ -29,9 +29,11 @@ export default async function Invoicing() {
     from public.organisations o left join public.subscriptions s on s.org_id = o.id
     where o.archived_at is null order by o.is_demo, o.name`;
   const next = (r: (typeof rows)[number]) => {
-    const v = isVersion(r.pricing_version) ? r.pricing_version : "v1";
+    // Priced at the current standard rates, as the invoice form does by default. plan = the organisation's own plan.
+    const plan = isVersion(r.pricing_version) ? r.pricing_version : "v1";
+    const v = PRICING.current;
     const q = quote(r.occupied, v, r.custom_unit_price != null ? Number(r.custom_unit_price) / 100 : null);
-    return { v, q, total: q.monthly == null ? null : invoiceAmounts(q.monthly, { vatRegistered, vatRate }).total };
+    return { v, plan, q, total: q.monthly == null ? null : invoiceAmounts(q.monthly, { vatRegistered, vatRate }).total };
   };
   const sum = rows.reduce((a, r) => a + (next(r).total ?? 0), 0);
   const unpaid = rows.reduce((a, r) => a + Number(r.open_total), 0);
@@ -43,7 +45,7 @@ export default async function Invoicing() {
         <p className="mt-2 max-w-3xl text-sm text-ink-600">Only occupied units (including tenants on notice) are billed. Units the landlord, a manager or the caretaker marks vacated drop out from the next invoice. Open an organisation to issue an invoice from the units you enter.</p>
         <dl className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl bg-white p-4 shadow-soft"><dt className="text-sm text-ink-600">Organisations</dt><dd className="num text-2xl font-semibold">{rows.length}</dd></div>
-          <div className="rounded-2xl bg-white p-4 shadow-soft"><dt className="text-sm text-ink-600">Next month at today’s occupancy</dt><dd className="num text-2xl font-semibold">{ksh(sum)}</dd></div>
+          <div className="rounded-2xl bg-white p-4 shadow-soft"><dt className="text-sm text-ink-600">Next month at today’s occupancy (standard rates)</dt><dd className="num text-2xl font-semibold">{ksh(sum)}</dd></div>
           <div className="rounded-2xl bg-white p-4 shadow-soft"><dt className="text-sm text-ink-600">Unpaid invoices</dt><dd className={`num text-2xl font-semibold ${unpaid ? "text-overdue" : ""}`}>{ksh(unpaid)}</dd></div>
         </dl>
         <div className="relative mt-6 overflow-x-auto rounded-2xl bg-white shadow-soft">
@@ -59,7 +61,7 @@ export default async function Invoicing() {
                     <td className="px-4">{r.status ?? "—"}</td>
                     <td className="num px-4">{r.properties}</td>
                     <td className="num px-4">{r.occupied} / {r.units}</td>
-                    <td className="px-4 text-xs">{schedule(n.v).name}{n.q.custom ? " (custom)" : ""}<br />{n.q.rate == null ? "quote needed" : `${n.q.tier.label} · KSh ${n.q.rate}/unit`}</td>
+                    <td className="px-4 text-xs">{schedule(n.v).name}{n.q.custom ? " (custom)" : ""}{n.plan !== n.v ? <span className="text-ink-600"> · plan: {schedule(n.plan).name.toLowerCase()}</span> : null}<br />{n.q.rate == null ? "quote needed" : `${n.q.tier.label} · KSh ${n.q.rate}/unit`}</td>
                     <td className={`num px-4 font-medium ${n.q.needsQuote ? "text-overdue" : ""}`}>{n.total == null ? "quote needed" : ksh(n.total)}</td>
                     <td className="num px-4">{r.last_invoiced_period ?? "—"}</td>
                     <td className={`num px-4 ${r.open_count ? "text-overdue" : ""}`}>{r.open_count ? `${ksh(Number(r.open_total))} (${r.open_count})` : "—"}</td>

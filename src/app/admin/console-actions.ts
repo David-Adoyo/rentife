@@ -213,7 +213,7 @@ export async function cancelPricingChange(_: ConsoleState, f: FormData): Promise
 
 /**
  * Staff invoicing: issue one organisation's Rentife invoice for a month from the number of units staff enter, priced
- * exactly as the monthly job prices it (the organisation's pricing version and any agreed custom rate, the minimum,
+ * with the same code as the monthly job (current standard rates unless staff choose legacy; any agreed custom rate, the minimum,
  * VAT while Rentife is VAT-registered; an earned referral free month still applies). One invoice per organisation per
  * month: the daily job then skips that month. The owners are emailed the amount and a link to pay. Audited.
  */
@@ -221,6 +221,8 @@ export async function issueInvoice(_: ConsoleState, f: FormData): Promise<Consol
   const admin = await requireAdmin();
   const sql = adminDb();
   const org = str(f, "org_id"), period = str(f, "period"), units = Number(str(f, "units"));
+  const chosen = str(f, "version") || PRICING.current;
+  if (!isVersion(chosen)) return { error: "Choose the pricing to use." };
   if (!uuid(org)) return { error: "Bad organisation" };
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) return { error: "Month must look like 2027-02." };
   if (!Number.isInteger(units) || units < 1 || units > 100000) return { error: "Enter the number of units to bill (a whole number, at least 1)." };
@@ -234,7 +236,7 @@ export async function issueInvoice(_: ConsoleState, f: FormData): Promise<Consol
   const due = new Date(`${today}T00:00:00Z`); due.setUTCDate(due.getUTCDate() + Number(settings.invoice_due_days ?? 7));
   const built = buildIssue({
     period, today, dueDate: due.toISOString().slice(0, 10), units,
-    version: isVersion(s.pricing_version) ? s.pricing_version : "v1", customUnitPriceCents: s.custom_unit_price == null ? null : Number(s.custom_unit_price),
+    version: chosen, customUnitPriceCents: s.custom_unit_price == null ? null : Number(s.custom_unit_price),
     change: null, first: false, vatRegistered: settings.vat_registered === true, vatRate: Number(settings.vat_rate ?? PRICING.vatRate),
   });
   if (!built) return { error: "200+ units on standard pricing need an agreed custom rate first (schedule one under Pricing)." };
@@ -255,7 +257,7 @@ export async function issueInvoice(_: ConsoleState, f: FormData): Promise<Consol
       if (r?.ok) emailed++;
     }
   }
-  await audit(admin.id, "rentife_invoice_issued_manually", "organisation", org, { invoice: inv.number, period, units, amount: Number(inv.amount), emailed });
+  await audit(admin.id, "rentife_invoice_issued_manually", "organisation", org, { invoice: inv.number, period, units, pricing_version: chosen, amount: Number(inv.amount), emailed });
   revalidatePath(`/admin/orgs/${org}`);
   revalidatePath("/admin/invoicing");
   return { ok: `Invoice ${inv.number} sent: KSh ${(Number(inv.amount) / 100).toLocaleString("en-KE")}.${emailed ? ` Emailed to ${emailed} owner${emailed === 1 ? "" : "s"}.` : " No email sent (no owner email, a demo organisation, or email isn’t set up)."} The customer sees it on their Plan page.` };
