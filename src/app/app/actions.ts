@@ -249,21 +249,43 @@ export async function endTenancy(_: ActionResult, f: FormData): Promise<ActionRe
   const { data, error } = await supabase.from("tenancies").update({ status: "ended", end_date: end }).eq("id", id).select("id, start_date, rent_amount, billing_frequency");
   if (error) return dbError(error, "Could not end the tenancy.");
   if (!data?.length) return fail("You don’t have permission to do that.");
-  // If the final month was already charged in full, give back the unused days (monthly tenancies).
-  let credited = 0;
-  const t = data[0];
-  if (t.billing_frequency === "monthly") {
-    const { data: ch } = await supabase.from("charges").select("amount").eq("tenancy_id", id).eq("source", "billing_run").eq("charge_type", "rent").eq("period", periodOf(end)).maybeSingle();
-    if (ch) {
-      credited = moveOutCredit(ch.amount, t.rent_amount, t.start_date, end);
-      if (credited > 0) {
-        const { error: e } = await supabase.rpc("make_adjustment", { p_tenancy: id, p_kind: "credit_note", p_amount: credited, p_charge: null, p_reason: `Unused days after moving out on ${end}` });
-        if (e) credited = 0;
-      }
-    }
-  }
+  const credited = await creditUnusedDays(supabase, data[0], end);
   revalidatePath("/app", "layout");
   return { ok: true, message: `Tenancy ended; the unit is now vacant.${credited ? ` Credited KSh ${(credited / 100).toLocaleString("en-KE")} for unused days.` : ""}` };
+}
+
+/** If a monthly tenancy's final month was already charged in full, give back the unused days. Returns the credit in cents. */
+async function creditUnusedDays(supabase: Awaited<ReturnType<typeof appContext>>["supabase"],
+  t: { id: string; start_date: string; rent_amount: number; billing_frequency: string }, end: string): Promise<number> {
+  if (t.billing_frequency !== "monthly") return 0;
+  const { data: ch } = await supabase.from("charges").select("amount").eq("tenancy_id", t.id).eq("source", "billing_run").eq("charge_type", "rent").eq("period", periodOf(end)).maybeSingle();
+  if (!ch) return 0;
+  const credited = moveOutCredit(ch.amount, t.rent_amount, t.start_date, end);
+  if (credited <= 0) return 0;
+  const { error } = await supabase.rpc("make_adjustment", { p_tenancy: t.id, p_kind: "credit_note", p_amount: credited, p_charge: null, p_reason: `Unused days after moving out on ${end}` });
+  return error ? 0 : credited;
+}
+
+/**
+ * Declare a unit vacated from the unit itself (owner, manager or caretaker: db/037). Ends its tenancy, cancels the
+ * messages still queued for that tenant, and from the next Rentife invoice the unit is not billed.
+ * Owners and managers also get the unused-days credit; caretakers never touch money.
+ */
+export async function vacateUnit(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { supabase, role } = await appContext();
+  if (!["owner", "manager", "caretaker"].includes(role)) return fail("Only the owner, a manager or the caretaker can do this.");
+  const unitId = str(f, "unit_id"), end = str(f, "end_date") || todayKE();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) return fail("Choose the move-out date.");
+  if (f.get("confirm") !== "yes") return fail("Tick the box to confirm the tenant has moved out.");
+  const { data: tenancyId, error } = await supabase.rpc("vacate_unit", { p_unit: unitId, p_end: end });
+  if (error) return fail(error.message.includes("permission") || error.message.includes("current tenant") || error.message.includes("move-out date") ? error.message : "Could not mark the unit vacated.");
+  let credited = 0;
+  if (role !== "caretaker" && tenancyId) {
+    const { data: t } = await supabase.from("tenancies").select("id, start_date, rent_amount, billing_frequency").eq("id", tenancyId as string).maybeSingle();
+    if (t) credited = await creditUnusedDays(supabase, t, end);
+  }
+  revalidatePath("/app", "layout");
+  return { ok: true, message: `Unit marked vacated from ${end}. It won’t be billed on your next Rentife invoice, and the tenant gets no more reminders.${credited ? ` Credited KSh ${(credited / 100).toLocaleString("en-KE")} for unused days.` : ""}` };
 }
 
 /* ── Team ─────────────────────────────────────────────────────────────────── */

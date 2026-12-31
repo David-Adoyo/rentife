@@ -6,7 +6,8 @@ import { requireAdmin } from "@/lib/admin/session";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ConsoleForm } from "@/components/admin/ConsoleForm";
 import { cancelPricingChange, schedulePricingChange, subscriptionAction } from "../../console-actions";
-import { earliestEffectivePeriod, isVersion, PRICING, quote, schedule, tierLabel, type PricingVersion } from "@/core/pricing";
+import { InvoiceForm } from "@/components/admin/InvoiceForm";
+import { earliestEffectivePeriod, isVersion, nextPeriod, PRICING, quote, schedule, tierLabel, type PricingVersion } from "@/core/pricing";
 
 export const metadata: Metadata = { title: "Organisation" };
 export const dynamic = "force-dynamic";
@@ -41,6 +42,8 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
     const made = await sql`select o.id, o.name, r.status, r.applied_invoice from public.referrals r join public.organisations o on o.id = r.referred_org where r.referrer_org = ${id} order by r.created_at desc`;
     refs = { code: o.referral_code ?? null, by: (by as unknown as { id: string; name: string; status: string }) ?? null, made: made as unknown as { id: string; name: string; status: string; applied_invoice: string | null }[] };
   } catch { refs = null; }
+  const vat = Object.fromEntries((await sql`select key, value from public.platform_settings where key in ('vat_registered', 'vat_rate')`).map((r) => [r.key, r.value]));
+  const thisMonth = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" }).slice(0, 7);
   const team = await sql`select m.role, p.full_name, p.email from public.memberships m left join public.profiles p on p.user_id = m.user_id where m.org_id = ${id} order by m.role`;
   // Support view: only while the owner has granted access; every view is logged.
   const support = o.support_access_until && new Date(o.support_access_until) > new Date();
@@ -77,6 +80,17 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
             {!invoices.length && <li className="py-2 text-ink-600">No invoices yet.</li>}
           </ul>
         </section>
+        {pricing && (
+          <section id="invoice" className="scroll-mt-6 rounded-2xl bg-white p-5 shadow-soft">
+            <h2 className="text-lg font-medium">Issue an invoice</h2>
+            <p className="mt-1 text-sm text-ink-600">Enter the units to bill. The amount is worked out with this organisation’s pricing. One invoice per month: the automatic invoice then skips that month. Occupied units today: <b className="num">{pricing.units}</b>.</p>
+            <div className="mt-4">
+              <InvoiceForm orgId={id} version={pricing.version} customCents={pricing.custom} vatRegistered={vat.vat_registered === true}
+                vatRate={Number(vat.vat_rate ?? PRICING.vatRate)} defaultUnits={pricing.units}
+                defaultPeriod={pricing.lastInvoiced && pricing.lastInvoiced >= thisMonth ? nextPeriod(pricing.lastInvoiced) : thisMonth} />
+            </div>
+          </section>
+        )}
         <section className="rounded-2xl bg-white p-5 shadow-soft">
           <h2 className="text-lg font-medium">Pricing</h2>
           {!pricing ? <p className="mt-1 text-sm text-ink-600">Pricing details need database migration 031 (pricing v2).</p> : (() => {

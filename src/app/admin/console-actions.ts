@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { adminDb, audit } from "@/lib/admin/db";
 import { requireAdmin } from "@/lib/admin/session";
-import { earliestEffectivePeriod, isVersion, quote } from "@/core/pricing";
+import { buildIssue, earliestEffectivePeriod, isVersion, PRICING, quote } from "@/core/pricing";
 
 export type ConsoleState = { error?: string; ok?: string } | undefined;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -209,4 +209,54 @@ export async function cancelPricingChange(_: ConsoleState, f: FormData): Promise
   await audit(admin.id, "pricing_change_cancelled", "organisation", org, { change: id });
   revalidatePath(`/admin/orgs/${org}`);
   return { ok: "Scheduled change cancelled." };
+}
+
+/**
+ * Staff invoicing: issue one organisation's Rentife invoice for a month from the number of units staff enter, priced
+ * exactly as the monthly job prices it (the organisation's pricing version and any agreed custom rate, the minimum,
+ * VAT while Rentife is VAT-registered; an earned referral free month still applies). One invoice per organisation per
+ * month: the daily job then skips that month. The owners are emailed the amount and a link to pay. Audited.
+ */
+export async function issueInvoice(_: ConsoleState, f: FormData): Promise<ConsoleState> {
+  const admin = await requireAdmin();
+  const sql = adminDb();
+  const org = str(f, "org_id"), period = str(f, "period"), units = Number(str(f, "units"));
+  if (!uuid(org)) return { error: "Bad organisation" };
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) return { error: "Month must look like 2027-02." };
+  if (!Number.isInteger(units) || units < 1 || units > 100000) return { error: "Enter the number of units to bill (a whole number, at least 1)." };
+  if (f.get("confirm") !== "yes") return { error: "Tick the box to confirm the invoice before sending." };
+  const [s] = await sql`select s.status, s.pricing_version, s.custom_unit_price, o.name, o.is_demo from public.subscriptions s join public.organisations o on o.id = s.org_id where s.org_id = ${org}`;
+  if (!s) return { error: "Organisation has no subscription record." };
+  const [dup] = await sql`select number from public.rentife_invoices where org_id = ${org} and period = ${period} and status <> 'void'`;
+  if (dup) return { error: `This organisation already has invoice ${dup.number} for ${period}.` };
+  const settings = Object.fromEntries((await sql`select key, value from public.platform_settings`).map((r) => [r.key, r.value]));
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
+  const due = new Date(`${today}T00:00:00Z`); due.setUTCDate(due.getUTCDate() + Number(settings.invoice_due_days ?? 7));
+  const built = buildIssue({
+    period, today, dueDate: due.toISOString().slice(0, 10), units,
+    version: isVersion(s.pricing_version) ? s.pricing_version : "v1", customUnitPriceCents: s.custom_unit_price == null ? null : Number(s.custom_unit_price),
+    change: null, first: false, vatRegistered: settings.vat_registered === true, vatRate: Number(settings.vat_rate ?? PRICING.vatRate),
+  });
+  if (!built) return { error: "200+ units on standard pricing need an agreed custom rate first (schedule one under Pricing)." };
+  // Keep the subscription's status; subscription_apply records the invoice and the invoiced month.
+  await sql`select public.subscription_apply(${org}, ${s.status}, ${sql.json(built as never)})`;
+  const [inv] = await sql`select id, number, amount from public.rentife_invoices where org_id = ${org} and period = ${period}`;
+  if (!inv) return { error: "The invoice wasn’t created. Try again." };
+  let emailed = 0;
+  if (process.env.RESEND_API_KEY && !s.is_demo) {
+    const owners = await sql`select p.email from public.memberships m join public.profiles p on p.user_id = m.user_id where p.email is not null and m.org_id = ${org} and m.role = 'owner'`;
+    const amount = (Number(inv.amount) / 100).toLocaleString("en-KE");
+    for (const o of owners) {
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: "Rentife <no-reply@rentife.co.ke>", to: o.email, subject: `Rentife invoice ${inv.number}: KSh ${amount}`,
+          html: `<p>Your Rentife invoice ${inv.number} for ${period} is KSh ${amount} (${units} occupied unit${units === 1 ? "" : "s"}), due ${built.due_date}.</p>` +
+            `<p><a href="https://rentife.co.ke/app/subscription">View and pay</a> by card or M-Pesa.</p>` }) }).catch(() => null);
+      if (r?.ok) emailed++;
+    }
+  }
+  await audit(admin.id, "rentife_invoice_issued_manually", "organisation", org, { invoice: inv.number, period, units, amount: Number(inv.amount), emailed });
+  revalidatePath(`/admin/orgs/${org}`);
+  revalidatePath("/admin/invoicing");
+  return { ok: `Invoice ${inv.number} sent: KSh ${(Number(inv.amount) / 100).toLocaleString("en-KE")}.${emailed ? ` Emailed to ${emailed} owner${emailed === 1 ? "" : "s"}.` : " No email sent (no owner email, a demo organisation, or email isn’t set up)."} The customer sees it on their Plan page.` };
 }

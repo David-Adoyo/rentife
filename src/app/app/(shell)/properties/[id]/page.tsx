@@ -8,7 +8,8 @@ import { appContext } from "@/lib/app/context";
 import { ActionForm } from "@/components/app/ActionForm";
 import { Card, Empty, Field, PageHeader, StatusPill, input } from "@/components/app/ui";
 import { ksh } from "@/lib/money";
-import { addAlias, createUnits, saveBranding, updateUnit } from "../../../actions";
+import { addAlias, createUnits, saveBranding, updateUnit, vacateUnit } from "../../../actions";
+import { todayKE } from "@/core/billing";
 import { BrandingFields } from "@/components/app/BrandingFields";
 import { logoUrl } from "@/lib/branding";
 
@@ -18,7 +19,9 @@ const TYPES = [["bedsitter", "Bedsitter"], ["studio", "Studio"], ["1br", "1 bedr
 
 export default async function Property({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, org, can } = await appContext();
+  const { supabase, org, can, role } = await appContext();
+  const canVacate = role === "owner" || role === "manager" || role === "caretaker";
+  const today = todayKE();
   const { data: p } = await supabase.from("properties").select("id, name, estate, county, code_prefix, default_due_day, default_grace_days, logo_path, brand_color").eq("id", id).eq("org_id", org.id).maybeSingle();
   if (!p) notFound();
 
@@ -79,6 +82,15 @@ export default async function Property({ params }: { params: Promise<{ id: strin
                 <span className="num hidden text-sm sm:block">{can.seeMoney ? ksh(u.rent_amount) : ""}</span>
                 <StatusPill status={u.status} />
               </summary>
+              {canVacate && (u.status === "occupied" || u.status === "notice") && (
+                <div className="border-t border-line p-4">
+                  <ActionForm action={vacateUnit} submit="Mark vacated" submitClass="btn btn-outline h-10 min-h-10" className="grid gap-3 sm:grid-cols-[180px_1fr_auto] sm:items-end">
+                    <input type="hidden" name="unit_id" value={u.id} />
+                    <Field label="Moved out on" htmlFor={`v-${u.id}`}><input id={`v-${u.id}`} name="end_date" type="date" max={today} defaultValue={today} required className={input} /></Field>
+                    <label className="flex items-start gap-2 text-sm sm:pb-2.5"><input type="checkbox" name="confirm" value="yes" required className="mt-0.5 accent-plum-800" /> The tenant has moved out. Stop billing this unit and stop reminders to them.</label>
+                  </ActionForm>
+                </div>
+              )}
               {can.edit && (
                 <div className="grid gap-5 border-t border-line p-4 sm:grid-cols-2">
                   <ActionForm action={updateUnit} submit="Save unit" resetOnSuccess={false} submitClass="btn btn-outline h-10 min-h-10">
