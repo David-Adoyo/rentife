@@ -28,8 +28,17 @@ export type Admin = {
   session_version: number;
 };
 
-export async function audit(adminId: string | null, action: string, entity: string, entityId: string | null, details: object = {}) {
-  const sql = adminDb();
+/**
+ * A separate connection for work that runs after the response (next/server after()): the request's own connection
+ * is closed when the response is done, so after() work must not use adminDb(). The caller ends it.
+ */
+export const standaloneAdminDb = (): postgres.Sql => {
+  const url = process.env.DATABASE_ADMIN_URL;
+  if (!url) throw new Error("DATABASE_ADMIN_URL is not set");
+  return postgres(url, { ssl: "require", prepare: false, max: 1, idle_timeout: 5, max_lifetime: 60, connect_timeout: 10 });
+};
+
+export async function audit(adminId: string | null, action: string, entity: string, entityId: string | null, details: object = {}, sql: postgres.Sql = adminDb()) {
   await sql`insert into rentife.audit_log (admin_id, action, entity, entity_id, details)
             values (${adminId}, ${action}, ${entity}, ${entityId}, ${sql.json(details as postgres.JSONValue)})`;
 }

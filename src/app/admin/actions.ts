@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
 import { decrypt, encrypt, hashPassword, newToken, sha256, verifyPassword } from "@/lib/admin/crypto";
-import { adminDb, audit, type Admin } from "@/lib/admin/db";
+import { adminDb, audit, standaloneAdminDb, type Admin } from "@/lib/admin/db";
 import { clearSession, pendingAdmin, requireAdmin, setSession } from "@/lib/admin/session";
 
 export type FormState = { error?: string; ok?: boolean; qr?: string; secret?: string } | undefined;
@@ -140,7 +140,14 @@ export async function requestPasswordReset(_: FormState, form: FormData): Promis
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter your email address." };
   after(async () => {
-    const sql = adminDb();
+    const sql = standaloneAdminDb();
+    try { await sendResetLink(sql, email); } finally { await sql.end({ timeout: 2 }).catch(() => {}); }
+  });
+  return { ok: true };
+}
+
+async function sendResetLink(sql: ReturnType<typeof standaloneAdminDb>, email: string) {
+  {
     const [admin] = await sql<Admin[]>`select * from rentife.admins where email = ${email}`;
     if (!admin || isLocked(admin) || !process.env.RESEND_API_KEY) return;
     const [{ n }] = await sql<{ n: number }[]>`select count(*)::int n from rentife.admin_invites where admin_id = ${admin.id} and purpose = 'reset' and created_at > now() - interval '1 hour'`;
@@ -156,9 +163,8 @@ export async function requestPasswordReset(_: FormState, form: FormData): Promis
         html: `<p>Someone asked to reset the password for the Rentife admin console (${admin.email}).</p>` +
           `<p><a href="${link}">Choose a new password</a>. The link works once, for 1 hour.${admin.totp_enabled ? " You’ll need your authenticator app’s code." : ""}</p>` +
           `<p>If this wasn’t you, ignore this email: your password stays the same.</p>` }) }).catch(() => null);
-    await audit(admin.id, "password_reset_requested", "admin", admin.id, { emailed: !!res?.ok });
-  });
-  return { ok: true };
+    await audit(admin.id, "password_reset_requested", "admin", admin.id, { emailed: !!res?.ok, status: res?.status ?? null }, sql);
+  }
 }
 
 /** What a reset link is for: null if expired or used. Accounts without an authenticator do the full set-up instead. */
