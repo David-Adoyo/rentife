@@ -50,6 +50,15 @@ reply with the landlord (the controller). Access: download the JSON. Correction:
 Deletion: "Erase personal details" (type ERASE); refused while the tenant has a live tenancy or owes money; rent and
 payment records stay. Close the request with what was done. Retention period: `{{RETENTION_YEARS}}` (lawyer).
 
+## Admin console access
+- Sign-in: https://rentife.co.ke/admin/login (email, password, then a 6-digit code from an authenticator app).
+- Forgot password: "Forgot password?" on the sign-in page emails a link that works once, for 1 hour (at most 3 an hour).
+  It keeps the authenticator and asks for its code. An account that never connected an authenticator does the full set-up.
+- New admin, or an admin who lost their phone: run the invite tool with the database owner connection string
+  (Supabase → Connect → "postgres" connection). It prints a link that works once, for 24 hours:
+  `ADMIN_TOOL_DATABASE_URL='postgres://…' npx tsx scripts/admin-invite.mts person@example.com --create "Full name"`
+  (leave out `--create` for an existing admin). Send the link privately. The app's own login can't create invites (db/038).
+
 ## Security incidents
 1. Contain: rotate the affected secret (Vercel env, Supabase Vault, Daraja keys via the landlord), revoke sessions
    (Supabase Auth → users → sign out), turn on `SAFARICOM_CALLBACK_IPS` if callbacks are being forged.

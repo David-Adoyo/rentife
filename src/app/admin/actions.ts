@@ -1,10 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
-import { decrypt, encrypt, hashPassword, sha256, verifyPassword } from "@/lib/admin/crypto";
+import { decrypt, encrypt, hashPassword, newToken, sha256, verifyPassword } from "@/lib/admin/crypto";
 import { adminDb, audit, type Admin } from "@/lib/admin/db";
 import { clearSession, pendingAdmin, requireAdmin, setSession } from "@/lib/admin/session";
 
@@ -68,12 +69,23 @@ export async function verifyCode(_: FormState, form: FormData): Promise<FormStat
 }
 
 /* Invite: set a password, then connect an authenticator app. */
-async function inviteFor(token: string) {
-  const [row] = await adminDb()<(Admin & { expires_at: Date; used_at: Date | null })[]>`
-    select a.*, i.expires_at, i.used_at from rentife.admin_invites i
+async function linkFor(token: string) {
+  const [row] = await adminDb()<(Admin & { expires_at: Date; used_at: Date | null; purpose: "invite" | "reset" })[]>`
+    select a.*, i.expires_at, i.used_at, i.purpose from rentife.admin_invites i
     join rentife.admins a on a.id = i.admin_id
     where i.token_hash = ${sha256(token)}`;
   if (!row || row.used_at || row.expires_at.getTime() < Date.now()) return null;
+  return row;
+}
+
+/**
+ * A link that may set a password AND a new authenticator: an invite, or a reset link for an account that never
+ * connected an authenticator. A reset link never replaces a working authenticator (that would let anyone with
+ * the admin's email inbox take over the console): those go through resetPassword, which asks for the current code.
+ */
+async function inviteFor(token: string) {
+  const row = await linkFor(token);
+  if (!row || (row.purpose === "reset" && row.totp_enabled)) return null;
   return row;
 }
 
@@ -114,6 +126,68 @@ export async function confirmAuthenticator(token: string, _: FormState, form: Fo
   await audit(admin.id, "account_activated", "admin", admin.id);
   await setSession(updated, "full");
   redirect("/admin");
+}
+
+/* Forgot password */
+const RESET_MINUTES = 60;
+const RESETS_PER_HOUR = 3;
+
+/**
+ * Email a one-hour reset link to an admin. Always gives the same answer, and does the work after responding, so the
+ * page never reveals whether an email belongs to an admin. At most 3 links an hour per admin; locked accounts get none.
+ */
+export async function requestPasswordReset(_: FormState, form: FormData): Promise<FormState> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter your email address." };
+  after(async () => {
+    const sql = adminDb();
+    const [admin] = await sql<Admin[]>`select * from rentife.admins where email = ${email}`;
+    if (!admin || isLocked(admin) || !process.env.RESEND_API_KEY) return;
+    const [{ n }] = await sql<{ n: number }[]>`select count(*)::int n from rentife.admin_invites where admin_id = ${admin.id} and purpose = 'reset' and created_at > now() - interval '1 hour'`;
+    if (n >= RESETS_PER_HOUR) return;
+    const token = newToken();
+    await sql`insert into rentife.admin_invites (token_hash, admin_id, expires_at, purpose)
+              values (${sha256(token)}, ${admin.id}, now() + make_interval(mins => ${RESET_MINUTES}), 'reset')`;
+    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rentife.co.ke";
+    const link = `${site}/admin/reset/${token}`;
+    const res = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "Rentife <no-reply@rentife.co.ke>", to: admin.email, subject: "Reset your Rentife admin password",
+        html: `<p>Someone asked to reset the password for the Rentife admin console (${admin.email}).</p>` +
+          `<p><a href="${link}">Choose a new password</a>. The link works once, for 1 hour.${admin.totp_enabled ? " You’ll need your authenticator app’s code." : ""}</p>` +
+          `<p>If this wasn’t you, ignore this email: your password stays the same.</p>` }) }).catch(() => null);
+    await audit(admin.id, "password_reset_requested", "admin", admin.id, { emailed: !!res?.ok });
+  });
+  return { ok: true };
+}
+
+/** What a reset link is for: null if expired or used. Accounts without an authenticator do the full set-up instead. */
+export async function resetLinkInfo(token: string) {
+  const row = await linkFor(token);
+  if (!row || row.purpose !== "reset") return null;
+  return { email: row.email, hasAuthenticator: row.totp_enabled };
+}
+
+/** New password from a reset link, confirmed with the authenticator's current code. Signs out every other session. */
+export async function resetPassword(token: string, _: FormState, form: FormData): Promise<FormState> {
+  const admin = await linkFor(token);
+  if (!admin || admin.purpose !== "reset" || !admin.totp_enabled || !admin.totp_secret_enc) return { error: "This link has expired or was already used." };
+  if (isLocked(admin)) return { error: lockedMessage };
+  const password = String(form.get("password") ?? ""), confirm = String(form.get("confirm") ?? "");
+  const code = String(form.get("code") ?? "").replace(/\s/g, "");
+  if (password.length < 12) return { error: "Use at least 12 characters." };
+  if (password !== confirm) return { error: "The two passwords don’t match." };
+  if (!(/^\d{6}$/.test(code) && totpFor(admin, decrypt(admin.totp_secret_enc)).validate({ token: code, window: 1 }) !== null)) {
+    await recordFailure(admin);
+    return { error: "That code isn’t right. Check your authenticator app and try again." };
+  }
+  const sql = adminDb();
+  const used = await sql`update rentife.admin_invites set used_at = now() where token_hash = ${sha256(token)} and used_at is null returning 1`;
+  if (!used.length) return { error: "This link has expired or was already used." };
+  await sql`update rentife.admins set password_hash = ${await hashPassword(password)}, failed_attempts = 0, locked_until = null,
+            session_version = session_version + 1 where id = ${admin.id}`;
+  await audit(admin.id, "password_reset", "admin", admin.id);
+  redirect("/admin/login?reset=1");
 }
 
 /* Leads */
