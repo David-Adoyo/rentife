@@ -56,7 +56,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       </div>
       <aside className="mt-14 rounded-[1.5rem] bg-plum-800 p-7 text-white">
         <p className="text-lg font-medium">Let Rentife do the routine work</p>
-        <p className="mt-2 text-white/85">Automatic M-Pesa matching, instant receipts and polite reminders. Rent goes straight to your own Paybill or Till, and there’s nothing to pay until your free trial ends.</p>
+        <p className="mt-2 text-white/85">Automatic M-Pesa matching, instant receipts and a clear view of who owes. Rent goes straight to your own Paybill or Till, and there’s nothing to pay until your free trial ends.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/book-setup" className="btn btn-light">Book a free setup</Link>
           {g.product.map((p) => <Link key={p.href} href={p.href} className="btn h-11 border border-white/40 text-white">{p.label}</Link>)}

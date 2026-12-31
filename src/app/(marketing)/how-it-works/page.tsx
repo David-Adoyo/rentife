@@ -12,7 +12,7 @@ import { FeatureRows, FinalCta, PageHero, StadiumCard } from "@/components/Secti
 
 export const metadata: Metadata = pageMeta({
   title: "Automated M-Pesa Rent Collection & Payment Tracking | Rentife",
-  description: "How automated M-Pesa rent collection works: rental payment tracking that matches each payment to the right tenant, sends receipts and reminders.",
+  description: "How automated M-Pesa rent collection works: rental payment tracking that matches each payment to the right tenant, issues receipts and shows who owes.",
   path: "/how-it-works",
 });
 
@@ -44,7 +44,7 @@ export default function HowItWorks() {
         tone="plum"
         photo="/people/carousel-reminders.webp"
         position="40% 8%"
-        text="Tenants pay into your own Paybill or Till using their unit code. Rentife matches every payment to the right unit, sends an instant receipt and keeps a clean record you can trust."
+        text="Tenants pay into your own Paybill or Till using their unit code. Rentife matches every payment to the right unit, issues an instant receipt and keeps a clean record you can trust."
       >
         <Link href="/book-setup" className="btn btn-primary">Book a free setup <ArrowRight size={16} weight="bold" /></Link>
       </PageHero>
@@ -57,7 +57,7 @@ export default function HowItWorks() {
               title: "Polite reminders, on schedule",
               scene: "reminder",
               tone: "plum",
-              text: "Reminders go out before the due date, on the day and after it, by SMS and WhatsApp, each with a one-tap M-Pesa payment prompt. They stop the moment the tenant pays.",
+              text: "You choose the schedule: before the due date, on the day and after it. Rentife prepares each reminder and stops them once the tenant pays. Sending by SMS and WhatsApp is coming soon.",
               points: ["Quiet hours respected: no messages late at night", "Respectful wording, never threats or shaming", "Late fees are off unless you switch them on"],
             },
             {
@@ -73,7 +73,7 @@ export default function HowItWorks() {
               title: "Instant, numbered receipts",
               scene: "receipt",
               tone: "dusk",
-              text: "Every payment gets a numbered digital receipt by SMS or WhatsApp, with a PDF and a QR code anyone can scan to check it is genuine.",
+              text: "Every payment gets a numbered digital receipt in your account and the tenant’s portal, with a PDF and a QR code anyone can scan to check it is genuine.",
               points: ["No more handwritten receipt books", "Fewer disputes about who paid what", "Tenants can download a statement any time"],
             },
             {
@@ -122,7 +122,7 @@ export default function HowItWorks() {
               <StadiumCard
                 flip
                 title="Tenants need no app and no password"
-                text="Pay with M-Pesa as today. Get receipts by SMS or WhatsApp, a statement and a rent history letter for loans or visas, and report repairs from a simple web page."
+                text="Pay with M-Pesa as today. See receipts, a statement and a rent history letter for loans or visas, and report repairs from a simple web page."
                 href="/book-setup"
                 cta="Book a free setup"
                 scene="letter"

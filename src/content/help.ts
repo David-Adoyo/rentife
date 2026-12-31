@@ -65,24 +65,24 @@ export const ARTICLES: Article[] = [
     slug: "receipts", group: "Payments", title: "Receipts and how tenants check them",
     summary: "Every matched payment gets a numbered receipt with a QR code.",
     body: [
-      { p: "Receipts are created the moment a payment is matched and sent to the tenant by SMS (once SMS is switched on) and in their portal. Each receipt has a QR code and a check code; anyone can confirm it is genuine on Rentife’s check page." },
+      { p: "Receipts are created the moment a payment is matched and appear in the tenant’s portal. Sending them by SMS is coming soon. Each receipt has a QR code and a check code; anyone can confirm it is genuine on Rentife’s check page." },
       { p: "Payments and receipts are never edited or deleted. If a payment was a mistake, the owner can reverse it: the receipt is cancelled and the tenant’s balance goes back as it was, with the reversal visible in the statement." },
     ],
   },
   {
     slug: "reminders", group: "Reminders and tenants", title: "Rent reminders",
-    summary: "Polite reminders before and after the due day that stop the moment a tenant pays.",
+    summary: "Set a polite reminder schedule that stops once a tenant pays.",
     body: [
-      { p: "Choose when reminders go out in Messages → Reminder schedule: for example 3 days before, on the due day, and 3 and 7 days late. Each message includes the amount, the unit code and how to pay, in English or Kiswahili as the tenant prefers." },
+      { p: "Sending by SMS and WhatsApp is coming soon. You can set the schedule now in Messages → Reminder schedule: for example 3 days before, on the due day, and 3 and 7 days late. Each message includes the amount, the unit code and how to pay, in English or Kiswahili as the tenant prefers." },
       { p: "Rentife never sends reminders during quiet hours (21:00–07:00), on Sunday mornings or on public holidays, and stops as soon as the balance is cleared. Tenants on a payment plan get no reminders while the plan is on track." },
-      { p: "Use “Send reminder now” on a tenant’s page for a one-off (once a day at most). Every message, with its delivery status, is in Messages." },
+      { p: "Once sending is on, use “Send reminder now” on a tenant’s page for a one-off (once a day at most). Every message, with its delivery status, is in Messages." },
     ],
   },
   {
     slug: "tenant-portal", group: "Reminders and tenants", title: "The tenant portal",
-    summary: "What tenants can do from the link in their SMS, with no app to install.",
+    summary: "What tenants can do from their personal link, with no app to install.",
     body: [
-      { p: "Each tenant has a private link. They can also sign in with a code sent to their phone. The portal works on small phones and slow networks, in English and Kiswahili." },
+      { p: "Each tenant has a private link. Until SMS sending is on, press “Send portal link” on the tenant’s page, then copy the link from Messages and share it yourself. Signing in with a code by SMS is coming soon. The portal works on small phones and slow networks, in English and Kiswahili." },
       { steps: [
         "See their balance and pay with an M-Pesa prompt (Pay now), or set up auto-pay.",
         "Download receipts, their statement and a rent history letter that anyone can check.",
@@ -97,7 +97,7 @@ export const ARTICLES: Article[] = [
     body: [
       { p: "Set a tariff for each property and meter type in Utilities. Then the caretaker opens the meter round (on the web or in the Android app), goes from unit to unit and types each meter’s reading. Rentife shows last month’s reading and the units used before it is saved." },
       { p: "In the Android app the round works without signal: readings are kept on the phone and sent automatically when there is a connection, even if the app was closed. A reading that is much higher than usual is flagged for you to check." },
-      { p: "When you confirm a reading it becomes a charge due with the next rent, and the tenant gets an SMS and can see the previous and current readings in their portal." },
+      { p: "When you confirm a reading it becomes a charge due with the next rent, and the tenant can see the previous and current readings in their portal." },
     ],
   },
   {

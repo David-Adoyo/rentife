@@ -34,7 +34,7 @@ export const included = [
   "Automated M-Pesa reconciliation",
   "Payments straight to your own Paybill or Till",
   "Automated rent receipts",
-  "Rent reminders and arrears tracking",
+  "Arrears tracking and reminder schedules",
   "Utility and deposit management",
   "Property inspections",
   "Caretaker access",

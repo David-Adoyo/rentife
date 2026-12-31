@@ -354,7 +354,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
       {[
         ["10:02", "Manager", "Assigned payment to SUN-B4"],
         ["09:48", "Caretaker", "Confirmed water reading, A2"],
-        ["09:14", "System", "Receipt RCT-2026-000456 sent"],
+        ["09:14", "System", "Receipt RCT-2026-000456 issued"],
       ].map(([t, who, what]) => (
         <div key={t} className="grid grid-cols-[44px_1fr] gap-2 rounded-xl bg-cream-100 px-3 py-2 text-xs">
           <span className="num text-ink-600">{t}</span>

@@ -477,7 +477,7 @@ export const GUIDES: Guide[] = [
       { cta: { text: "How monthly rental income tax works for Kenyan landlords.", href: "/guides/monthly-rental-income-tax-kenya", label: "Rental income tax guide" } },
       { h2: "Know when to get advice" },
       { p: "Evictions, deposits withheld at move-out and disputes over rent increases have legal rules. Before taking firm action, talk to an advocate rather than relying on what is usual in the estate." },
-      { cta: { text: "Rentife matches M-Pesa payments to units, bills water from caretaker readings and sends tenants itemised bills and receipts.", href: "/for-landlords", label: "Rentife for landlords" } },
+      { cta: { text: "Rentife matches M-Pesa payments to units, bills water from caretaker readings and prepares itemised bills and receipts.", href: "/for-landlords", label: "Rentife for landlords" } },
     ],
     related: ["how-to-manage-rental-properties-in-kenya", "reduce-rental-arrears-kenya", "m-pesa-rent-reconciliation"],
     product: [{ href: "/for-landlords", label: "Rentife for landlords" }, { href: "/how-it-works#matching", label: "M-Pesa matching" }],

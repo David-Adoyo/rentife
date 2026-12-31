@@ -6,9 +6,9 @@ export const faqs = [
   { q: "What if a tenant pays without the unit code?", a: "Rentife tries the phone numbers it has learned, then the payer’s name and the amount. Anything it isn’t sure about goes to a one-tap review queue, and it remembers your choice for next time." },
   { q: "Can my caretaker see the money?", a: "No. Caretakers never see rent or payments. They can log meter readings, repairs and inspections, but they can never record payments." },
   { q: "Is my data safe?", a: "In plain terms: your rent never passes through Rentife, a password alone can’t open an owner or manager account, and records can’t be quietly changed. Technically, each organisation’s data is isolated at the database level, payment credentials are encrypted, and every action is written to an audit trail that cannot be edited." },
-  { q: "Do tenants need to download an app?", a: "No. Tenants pay with M-Pesa as they do today, get receipts by SMS or WhatsApp, and can open a lightweight web portal with a one-time code. No password, no app." },
+  { q: "Do tenants need to download an app?", a: "No. Tenants pay with M-Pesa as they do today, and can see their receipts, balance and statement in a simple web portal, from a personal link you share with them. No password, no app." },
   { q: "What about tax?", a: "The tax centre adds up the residential rent recorded in Rentife each month and applies the rate and thresholds shown in its settings, with reminders before the due date and an export pack. It is an estimate to help you check, not tax advice: it doesn’t know about income or expenses outside Rentife, it doesn’t file with KRA for you, and you remain responsible for your return. Confirm with KRA or a tax adviser before filing." },
-  { q: "Does Rentife guarantee my rent?", a: "No. Rentife tracks and matches the payments tenants make, sends receipts and polite reminders, and shows exactly who owes what. It can’t make a tenant pay, and it never advances or insures rent." },
+  { q: "Does Rentife guarantee my rent?", a: "No. Rentife tracks and matches the payments tenants make, issues receipts, and shows exactly who owes what. It can’t make a tenant pay, and it never advances or insures rent." },
   { q: "Can I import my Excel?", a: "Yes. Upload your existing sheet of units and tenants, check the preview, and fix anything flagged before it goes live." },
   { q: "What happens if I stop paying for Rentife?", a: "Rent keeps flowing into your own account, because it never passed through us. Your records stay available to view and export." },
 ];
@@ -27,7 +27,7 @@ export function BeforeAfter() {
       <div className="bg-plum-800 p-8 text-white sm:p-10">
         <p className="text-sm font-semibold uppercase tracking-[0.12em] text-pink-300">After</p>
         <ul className="mt-5 space-y-3 text-lg">
-          {["Polite reminders go out on schedule", "Every payment matched to the right unit", "Rentife learns that phone for next time", "Numbered receipts sent instantly", "A tax estimate to check before the 20th"].map((t) => (
+          {["See who owes, without asking around", "Every payment matched to the right unit", "Rentife learns that phone for next time", "Numbered receipts issued instantly", "A tax estimate to check before the 20th"].map((t) => (
             <li key={t} className="flex gap-3"><CheckCircle size={22} weight="fill" className="mt-0.5 shrink-0 text-pink-500" aria-hidden />{t}</li>
           ))}
         </ul>

@@ -38,7 +38,7 @@ export const nav: TopNav[] = [
     { label: "How it works", href: "/how-it-works", description: "From M-Pesa payment to receipt, step by step" },
     { label: "See the demo", href: "/demo", description: "Real screens, from a payment to an owner statement" },
     { label: "M-Pesa matching", href: "/how-it-works#matching", description: "Payments land on the right unit by themselves" },
-    { label: "Receipts and reminders", href: "/how-it-works#receipts", description: "Numbered receipts and reminders that stop on payment" },
+    { label: "Receipts and reminders", href: "/how-it-works#receipts", description: "Numbered receipts, and a reminder schedule you control" },
     { label: "Owner statements", href: "/for-agents", description: "Commission, expenses and remittance per owner" },
   ] },
   { label: "Solutions", href: "/for-landlords", items: [

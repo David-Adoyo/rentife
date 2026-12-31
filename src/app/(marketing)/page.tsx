@@ -28,7 +28,7 @@ import { fromRate, ksh, minimum, monthlyPrice, trialLine } from "@/content/prici
 
 export const metadata: Metadata = pageMeta({
   title: "Property Management & Rent Collection Software Kenya | Rentife",
-  description: "Property management and rent collection software in Kenya for landlords, agents and diaspora owners: automatic M-Pesa matching, instant receipts and reminders.",
+  description: "Property management and rent collection software in Kenya for landlords, agents and diaspora owners: automatic M-Pesa matching, instant receipts and arrears tracking.",
   path: "/",
 });
 
@@ -65,7 +65,7 @@ const setup = [
 ];
 
 const solutions = [
-  { who: "Landlords", t: "Know who has paid, at a glance.", d: "Automate payment tracking, receipts and tenant reminders.", href: "/for-landlords", photo: "/people/tile-landlord.webp", alt: "A Kenyan landlord checking rent payments on her phone", pos: "50% 30%" },
+  { who: "Landlords", t: "Know who has paid, at a glance.", d: "Automate payment tracking, receipts and arrears.", href: "/for-landlords", photo: "/people/tile-landlord.webp", alt: "A Kenyan landlord checking rent payments on her phone", pos: "50% 30%" },
   { who: "Agents", t: "Manage properties professionally.", d: "Track collections, commissions, expenses and owner statements.", href: "/for-agents", photo: "/people/tile-agent.webp", alt: "A property agent reviewing statements on a laptop", pos: "50% 25%" },
   { who: "Diaspora owners", t: "Stay in control from anywhere.", d: "Monitor rental income, payments and property performance remotely.", href: "/for-diaspora-owners", photo: "/people/tile-diaspora.webp", alt: "A Kenyan property owner abroad checking rent on a laptop", pos: "45% 30%" },
   { who: "Property managers", t: "Manage every unit efficiently.", d: "Centralise property records, collections and tenant information.", href: "/for-agents", photo: "/people/tile-buildings.webp", alt: "Modern apartment buildings in Nairobi", pos: "50% 50%" },
@@ -176,7 +176,7 @@ export default function Home() {
             </Link>
           </p>
           <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-ink-600">
-            Rentife matches, receipts and reminds. Whether a tenant pays is still between you and your tenant.{" "}
+            Rentife matches, receipts and records. Whether a tenant pays is still between you and your tenant.{" "}
             <Link href="/how-it-works#scope" className="font-semibold text-plum-800 underline underline-offset-4 hover:text-pink-700">What Rentife does and doesn’t do</Link>
           </p>
         </div>

@@ -21,7 +21,7 @@ export const metadata: Metadata = pageMeta({
 const steps = [
   { t: "Send us your current sheets", d: "Owners, buildings, units, tenants and balances, in whatever Excel or format you use today." },
   { t: "We import your book with you", d: "On a call, we load your portfolio, set each owner’s commission and connect your Paybill. Free." },
-  { t: "Your first month runs itself", d: "Payments match as they arrive, tenants get receipts, and owner statements are ready on your statement day." },
+  { t: "Your first month runs itself", d: "Payments match as they arrive, receipts are issued, and owner statements are ready on your statement day." },
 ];
 
 export default function Agencies() {

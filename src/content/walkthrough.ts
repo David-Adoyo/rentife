@@ -15,7 +15,7 @@ export const CHAPTERS: { t: number; label: string }[] = [
   { t: 28.1, label: "Billing" },
   { t: 34.5, label: "Utilities: water and electricity" },
   { t: 40.9, label: "M-Pesa payments" },
-  { t: 47.3, label: "Reminders and the itemised bill SMS" },
+  { t: 47.3, label: "Reminders and the itemised bill" },
   { t: 53.7, label: "Maintenance" },
   { t: 60.1, label: "Listings" },
   { t: 66.5, label: "Owners and statements" },

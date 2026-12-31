@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s | Rentife",
   },
   description:
-    "Property management and rent collection software for Kenyan landlords, agents and diaspora owners: automatic M-Pesa matching, instant receipts and polite reminders.",
+    "Property management and rent collection software for Kenyan landlords, agents and diaspora owners: automatic M-Pesa matching, instant receipts and arrears tracking.",
   applicationName: "Rentife",
   manifest: "/manifest.webmanifest",
   openGraph: {
@@ -70,7 +70,7 @@ const jsonLd = [
     applicationSubCategory: "Property management software",
     operatingSystem: "Web, Android",
     url: SITE,
-    description: "Property management and rent collection software for Kenya: automatic M-Pesa matching and reconciliation, instant receipts, reminders, owner statements and records for landlords, agents and diaspora owners.",
+    description: "Property management and rent collection software for Kenya: automatic M-Pesa matching and reconciliation, instant receipts, arrears tracking, owner statements and records for landlords, agents and diaspora owners.",
     areaServed: { "@type": "Country", name: "Kenya" },
     publisher: { "@id": `${SITE}/#organization` },
     offers: {

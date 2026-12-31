@@ -160,7 +160,7 @@ export function HeroProduct() {
           <div className="px-3.5 py-3">
             <p className="text-[10px] text-ink-600">December rent · SUN-B4</p>
             <Money cents={1500000} className="mt-0.5 block text-xl" />
-            <p className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-paid"><CheckCircle size={12} weight="fill" /> Sent to tenant by SMS</p>
+            <p className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-paid"><CheckCircle size={12} weight="fill" /> In the tenant’s portal</p>
           </div>
         </div>
         <div aria-hidden className="float-slow absolute -right-12 -top-10 hidden w-[224px] rounded-2xl bg-white p-3.5 shadow-float ring-1 ring-line xl:block">

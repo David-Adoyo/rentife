@@ -12,12 +12,12 @@ import { Scene, type SceneKind, type SceneTone } from "@/components/Vignettes";
 
 export const metadata: Metadata = pageMeta({
   title: "Rental Management Software for Landlords in Kenya | Rentife",
-  description: "Rental management software for Kenyan landlords: automatic M-Pesa reconciliation, digital receipts, arrears tracking and reminders. Rent goes to your own Paybill.",
+  description: "Rental management software for Kenyan landlords: automatic M-Pesa reconciliation, digital receipts, arrears tracking and statements. Rent goes to your own Paybill.",
   path: "/for-landlords",
 });
 
 const features: { title: string; text: string; href: string; scene: SceneKind; tone: SceneTone }[] = [
-  { title: "Polite reminders", text: "Before, on and after the due date, by SMS and WhatsApp. They stop the moment a tenant pays.", href: "/how-it-works#reminders", scene: "reminder", tone: "plum" },
+  { title: "Polite reminders", text: "Scheduled before, on and after the due date, and stopped once a tenant pays. SMS and WhatsApp sending is coming soon.", href: "/how-it-works#reminders", scene: "reminder", tone: "plum" },
   { title: "Smart matching", text: "Paid from a spouse’s phone or without the unit code? Rentife still finds the right unit, and learns.", href: "/how-it-works#matching", scene: "match", tone: "pink" },
   { title: "Instant receipts", text: "A numbered receipt for every payment, with a QR code anyone can check.", href: "/how-it-works#receipts", scene: "receipt", tone: "dusk" },
   { title: "Water and power billing", text: "Caretakers type meter readings; the units used become charges on each bill.", href: "/how-it-works#utilities", scene: "meter", tone: "blush" },
@@ -36,7 +36,7 @@ export default function ForLandlords() {
         tone="pink"
         photo="/people/tile-landlord.webp"
         position="50% 18%"
-        text="Rentife matches every M-Pesa payment to the right unit, sends receipts and polite reminders, and keeps a clean record, while rent goes straight to your own Paybill. Whether a tenant pays is still up to them; what changes is that you always know where things stand."
+        text="Rentife matches every M-Pesa payment to the right unit, issues a receipt and keeps a clean record, while rent goes straight to your own Paybill. Whether a tenant pays is still up to them; what changes is that you always know where things stand."
       >
         <Link href="/book-setup" className="btn btn-primary">
           Book a free setup <ArrowRight size={16} weight="bold" />
@@ -71,7 +71,7 @@ export default function ForLandlords() {
 
       <section className="container-x pt-24 sm:pt-32">
         <SplitHeading eyebrow="See it in action" title="Watch a month of payments fall into place">
-          From the first reminder to the last receipt, one screen tells you where every unit stands.
+          From the first payment to the last receipt, one screen tells you where every unit stands.
         </SplitHeading>
         <AllPaidPanel />
       </section>
@@ -117,7 +117,7 @@ export default function ForLandlords() {
           { h: "M-Pesa reconciliation", text: <>Each payment is matched to the right tenant using the unit code, phone numbers, the payer’s name and the amount owed. When Rentife isn’t sure, it asks you instead of guessing. {inlineLink("/guides/m-pesa-rent-reconciliation", "Reconciliation explained")}.</> },
           { h: "Rent payment tracking", text: "Every tenant has a running statement: rent, water and other charges in, payments out. You see who has paid, who owes and how much at any moment." },
           { h: "Rental arrears, by age", text: <>Arrears grouped by how long they have been owed, payment plans that pause reminders, and polite follow-up. {inlineLink("/guides/track-rent-payments-and-arrears", "Tracking arrears")}.</> },
-          { h: "Digital receipts", text: "A numbered receipt by SMS for every payment, with a QR code anyone can use to check it is genuine. No more receipt books." },
+          { h: "Digital receipts", text: "A numbered receipt for every payment, in your account and the tenant’s portal, with a QR code anyone can use to check it is genuine. No more receipt books." },
           { h: "Rental income and tax", text: <>Rent received each month, collection rate and income by property, plus the gross figure for Monthly Rental Income tax before the 20th. {inlineLink("/guides/monthly-rental-income-tax-kenya", "Rental income tax guide")}.</> },
           { h: "Multiple properties", text: <>Every building on one screen with reports by property, whether your units are in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika or Kiambu. {inlineLink("/guides/managing-multiple-rental-properties", "Managing several buildings")}.</> },
           { h: "Your money stays yours", text: <>Rentife never receives or holds rent: it only reads payment confirmations from Safaricom. {inlineLink("/security", "How we protect your data")}.</> },

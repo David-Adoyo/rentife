@@ -17,7 +17,7 @@ export default async function Webhooks() {
   const orphans = await sql`select e.id, e.received_at, e.payload->>'TransID' ref, e.payload->>'TransAmount' amount, o.name from public.raw_mpesa_events e join public.organisations o on o.id = e.org_id
     where e.kind = 'c2b_confirmation' and e.secret_ok and not exists (select 1 from public.payments p where p.org_id = e.org_id and p.provider_ref = upper(e.payload->>'TransID'))
     order by e.id desc limit 30`;
-  const [counts] = await sql`select count(*) filter (where received_at > now() - interval '24 hours')::int day, count(*) filter (where not secret_ok and received_at > now() - interval '24 hours')::int bad from public.raw_mpesa_events`;
+  const [counts] = await sql`select count(*) filter (where received_at > now() - interval '24 hours')::int as day, count(*) filter (where not secret_ok and received_at > now() - interval '24 hours')::int as bad from public.raw_mpesa_events`;
   return (
     <>
       <AdminHeader email={admin.email} active="/admin/webhooks" />
