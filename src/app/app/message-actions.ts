@@ -35,7 +35,7 @@ export async function sendReminderNow(_: ActionResult, f: FormData): Promise<Act
   if (error) return { error: plain(error.message) };
   await sendSoon();
   revalidatePath("/app", "layout");
-  return { ok: true, message: "Reminder sent (or queued until quiet hours end)." };
+  return { ok: true, message: "Reminder prepared. It goes out now, or when quiet hours end. Messages shows whether it reached the tenant." };
 }
 
 export async function createNotice(_: ActionResult, f: FormData): Promise<ActionResult> {
@@ -43,7 +43,7 @@ export async function createNotice(_: ActionResult, f: FormData): Promise<Action
   if (!can.edit) return { error: "Only owners and managers can send notices." };
   const title = str(f, "title"), en = str(f, "body_en"), sw = str(f, "body_sw");
   if (title.length < 2 || en.length < 2) return { error: "Add a title and the message." };
-  if (en.length > 300 || sw.length > 300) return { error: "Keep the message under 300 characters (about two SMS)." };
+  if (en.length > 300 || sw.length > 300) return { error: "Keep the message under 300 characters ." };
   const bad = blockedWord(`${title} ${en} ${sw}`);
   if (bad) return { error: `Please rephrase without “${bad}”. Rentife keeps messages respectful (no threats).` };
   const target = str(f, "target"); // "all" | "p:<id>"
@@ -89,5 +89,5 @@ export async function sendPortalLinks(_: ActionResult, f: FormData): Promise<Act
   if (error) return { error: plain(error.message) };
   await sendSoon();
   revalidatePath("/app", "layout");
-  return { ok: true, message: data ? `Sent to ${data} tenant${data === 1 ? "" : "s"}: their unit code, how to pay and their personal link.` : "Already sent today." };
+  return { ok: true, message: data ? `Prepared for ${data} tenant${data === 1 ? "" : "s"}: their unit code, how to pay and their personal link. Messages shows who it reached.` : "Already prepared today: see Messages." };
 }

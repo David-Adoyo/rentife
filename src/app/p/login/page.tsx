@@ -25,7 +25,7 @@ export default async function PortalLogin({ searchParams }: { searchParams: Prom
         {sp.step === "code" ? (
           <form action={verifyCode} className="mt-6 space-y-4 rounded-2xl bg-white p-5 shadow-soft">
             <input type="hidden" name="phone" value={sp.phone ?? ""} />
-            <p className="text-sm text-ink-600">{lang === "sw" ? "Tumetuma nambari kwa" : "We sent a code to"} <b className="num">{sp.phone}</b>.</p>
+            <p className="text-sm text-ink-600">{lang === "sw" ? <>Kama <b className="num">{sp.phone}</b> ina akaunti ya kodi, tumetuma nambari kwa WhatsApp au barua pepe. Haijafika? Muulize mwenye nyumba akutumie kiungo chako.</> : <>If <b className="num">{sp.phone}</b> has a rent account, we’ve sent a code by WhatsApp or email. Nothing arrived? Ask your landlord for your personal link.</>}</p>
             <label className="block text-sm font-medium">{w.code}<input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required className={`${field} num tracking-[0.4em]`} /></label>
             <button className="btn btn-primary h-12 w-full">{w.verify}</button>
             <a href="/p/login" className="block text-center text-sm text-plum-800 underline">{lang === "sw" ? "Tuma nambari mpya" : "Send a new code"}</a>

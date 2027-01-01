@@ -222,6 +222,19 @@ export async function createTenant(_: ActionResult, f: FormData): Promise<Action
   return { ok: true, message: `${fullName} added. Now move them into a unit.` };
 }
 
+/** Correct a tenant's email or WhatsApp agreement. A tenant who turned emails off stays off (db/040). */
+export async function updateTenantContact(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { supabase, org, can } = await appContext();
+  if (!can.edit) return fail("Only owners and managers can change this.");
+  const email = str(f, "email").toLowerCase();
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Enter a valid email address, or leave it blank.");
+  const { data, error } = await supabase.from("tenants").update({ email: email || null, consent_whatsapp: f.get("consent_whatsapp") === "on" }).eq("id", str(f, "tenant_id")).eq("org_id", org.id).select("id");
+  if (error) return dbError(error, "Could not save the contact details.");
+  if (!data?.length) return fail("You don’t have permission to change this tenant.");
+  revalidatePath("/app", "layout");
+  return { ok: true, message: "Contact details saved." };
+}
+
 export async function startTenancy(_: ActionResult, f: FormData): Promise<ActionResult> {
   const { supabase, org } = await appContext();
   const unitId = str(f, "unit_id"), tenantId = str(f, "tenant_id"), start = str(f, "start_date");

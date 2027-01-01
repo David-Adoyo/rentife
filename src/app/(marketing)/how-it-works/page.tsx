@@ -57,7 +57,7 @@ export default function HowItWorks() {
               title: "Polite reminders, on schedule",
               scene: "reminder",
               tone: "plum",
-              text: "You choose the schedule: before the due date, on the day and after it. Rentife prepares each reminder and stops them once the tenant pays. Sending by SMS and WhatsApp is coming soon.",
+              text: "You choose the schedule: before the due date, on the day and after it. Reminders go by email, with WhatsApp coming soon, and stop once the tenant pays.",
               points: ["Quiet hours respected: no messages late at night", "Respectful wording, never threats or shaming", "Late fees are off unless you switch them on"],
             },
             {
@@ -73,7 +73,7 @@ export default function HowItWorks() {
               title: "Instant, numbered receipts",
               scene: "receipt",
               tone: "dusk",
-              text: "Every payment gets a numbered digital receipt in your account and the tenant’s portal, with a PDF and a QR code anyone can scan to check it is genuine.",
+              text: "Every payment gets a numbered digital receipt, by email and in the tenant’s portal, with a PDF and a QR code anyone can scan to check it is genuine.",
               points: ["No more handwritten receipt books", "Fewer disputes about who paid what", "Tenants can download a statement any time"],
             },
             {
@@ -122,7 +122,7 @@ export default function HowItWorks() {
               <StadiumCard
                 flip
                 title="Tenants need no app and no password"
-                text="Pay with M-Pesa as today. See receipts, a statement and a rent history letter for loans or visas, and report repairs from a simple web page."
+                text="Pay with M-Pesa as today. Get receipts by email, see a statement and a rent history letter for loans or visas, and report repairs from a simple web page."
                 href="/book-setup"
                 cta="Book a free setup"
                 scene="letter"

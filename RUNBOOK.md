@@ -59,6 +59,14 @@ payment records stay. Close the request with what was done. Retention period: `{
   `ADMIN_TOOL_DATABASE_URL='postgres://…' npx tsx scripts/admin-invite.mts person@example.com --create "Full name"`
   (leave out `--create` for an existing admin). Send the link privately. The app's own login can't create invites (db/038).
 
+## Tenant messages
+- Order: WhatsApp (tenant agreed), then email (unless they turned it off), then SMS. Each works once its keys are in Vercel.
+- Tenants no channel can reach are listed in Messages, "Couldn't reach", for the landlord to contact by hand.
+- Email delivery reports (bounces, spam complaints): in Resend, add a webhook to `/api/hooks/email` for delivered, bounced,
+  failed, suppressed and complained, and put its signing secret in Vercel as `RESEND_WEBHOOK_SECRET`. Without it, emails stay "Sent".
+- WhatsApp: templates must be approved as `rentife_<key>_<en|sw>` (`src/lib/messages.ts`); `rentife_otp_*` in the
+  Authentication category with a copy-code button. Webhook: `/api/hooks/whatsapp`, field "messages".
+
 ## Security incidents
 1. Contain: rotate the affected secret (Vercel env, Supabase Vault, Daraja keys via the landlord), revoke sessions
    (Supabase Auth → users → sign out), turn on `SAFARICOM_CALLBACK_IPS` if callbacks are being forged.

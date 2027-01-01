@@ -7,7 +7,7 @@ import { kePhone } from "./money";
 export type Cell = string;
 export type RegisterRow = {
   label: Cell; unit_code: Cell; type: Cell; rent: Cell; deposit: Cell; floor: Cell;
-  tenant_name: Cell; phone: Cell; phone2: Cell; move_in: Cell; due_day: Cell; id_last4: Cell; language: Cell;
+  tenant_name: Cell; phone: Cell; phone2: Cell; email: Cell; move_in: Cell; due_day: Cell; id_last4: Cell; language: Cell;
 };
 export type Field = keyof RegisterRow;
 export const FIELDS: { key: Field; label: string; width: string }[] = [
@@ -20,6 +20,7 @@ export const FIELDS: { key: Field; label: string; width: string }[] = [
   { key: "tenant_name", label: "Tenant", width: "w-40" },
   { key: "phone", label: "Phone", width: "w-32" },
   { key: "phone2", label: "Second phone", width: "w-32" },
+  { key: "email", label: "Email", width: "w-44" },
   { key: "move_in", label: "Move-in date", width: "w-28" },
   { key: "due_day", label: "Due day", width: "w-16" },
   { key: "id_last4", label: "ID (last 4)", width: "w-20" },
@@ -39,6 +40,7 @@ const ALIASES: Record<Field, string[]> = {
   tenant_name: ["tenant", "tenant name", "name", "occupant", "full name", "mpangaji"],
   phone: ["phone", "phone no", "phone number", "mobile", "tenant phone", "tel", "contact", "simu"],
   phone2: ["second phone", "phone 2", "phone2", "alt phone", "alternative phone", "other phone"],
+  email: ["email", "e mail", "email address", "tenant email", "barua pepe"],
   move_in: ["move in", "move-in", "move in date", "move-in date", "start date", "date in", "entry date", "start"],
   due_day: ["due day", "rent due day", "due date", "pay day"],
   id_last4: ["id", "id no", "id number", "national id", "id last 4", "id (last 4)"],
@@ -127,6 +129,7 @@ export function checkRows(rows: RegisterRow[], prefix: string, existingCodes: Se
       const p = kePhone(r[k]);
       if (p && (phoneCount.get(p) ?? 0) > 1 && !errors[k]) warnings[k] = "Same number on another row";
     }
+    if (r.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email.trim())) errors.email = "Not an email address";
     if (r.move_in.trim() && parseDate(r.move_in) === null) errors.move_in = "Use day/month/year, e.g. 01/11/2026";
     if (r.due_day.trim() && !(/^\d{1,2}$/.test(r.due_day.trim()) && +r.due_day >= 1 && +r.due_day <= 28)) errors.due_day = "A day from 1 to 28";
     const id = r.id_last4.replace(/\D/g, "");
@@ -148,6 +151,7 @@ export function toPayload(rows: RegisterRow[]) {
     floor: r.floor.trim(),
     tenant_name: r.tenant_name.trim() || undefined,
     phones: [r.phone, r.phone2].map((p) => kePhone(p)).filter(Boolean),
+    email: r.email.trim().toLowerCase() || undefined,
     move_in: parseDate(r.move_in) || undefined,
     due_day: r.due_day.trim() ? Number(r.due_day) : undefined,
     id_last4: r.id_last4.replace(/\D/g, "").slice(-4) || undefined,

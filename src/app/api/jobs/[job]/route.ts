@@ -35,6 +35,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ job: str
     result.payments = await drainQueue(100).catch((e) => String(e));
     result.stk = await checkPendingStk().catch((e) => String(e));
     result.push = await sendPushes(100).catch((e) => String(e));
+    // Only with delivery reports connected: without them nothing would ever count as delivered.
+    if (process.env.WA_APP_SECRET) result.undelivered = await withJobsDb(async (sql) => (await sql`select public.outbox_whatsapp_stale(6) n`)[0].n).catch((e) => String(e));
     result.sent = await sendDue(200);
   }
   else return new Response("Not found", { status: 404 });

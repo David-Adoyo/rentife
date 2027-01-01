@@ -28,7 +28,7 @@ async function me() {
   return { tenantId: id, tenancy: t ?? null };
 }
 
-/* ── Sign in by SMS code ───────────────────────────────────────────────────────────────── */
+/* ── Sign in by code ───────────────────────────────────────────────────────────────── */
 export async function requestCode(f: FormData) {
   const phone = msisdn12(str(f, "phone"));
   if (!phone) redirect(`/p/login?err=${encodeURIComponent("Enter a Kenyan mobile number like 0712 345 678.")}`);
@@ -48,7 +48,7 @@ export async function requestCode(f: FormData) {
 
 export async function verifyCode(f: FormData) {
   const phone = msisdn12(str(f, "phone")), code = str(f, "code").replace(/\D/g, "");
-  if (!phone || code.length !== 6) redirect(`/p/login?step=code&phone=${encodeURIComponent(str(f, "phone"))}&err=${encodeURIComponent("Enter the 6-digit code from the SMS.")}`);
+  if (!phone || code.length !== 6) redirect(`/p/login?step=code&phone=${encodeURIComponent(str(f, "phone"))}&err=${encodeURIComponent("Enter the 6-digit code we sent you.")}`);
   const tenant = await withJobsDb(async (sql) => {
     const [r] = await sql`select public.portal_otp_verify(${phoneHash(phone!)}, ${codeHash(phone!, code)}) as id`;
     if (!r?.id) return null;
@@ -92,6 +92,7 @@ export async function saveDetails(f: FormData) {
   const email = str(f, "email");
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) back("err", "That email address doesn’t look right.", "#details");
   await withJobsDb((sql) => sql`select public.portal_update_details(${tenantId}, ${lang}, ${f.get("whatsapp") === "on"}, ${f.get("sms") === "on"}, ${email})`);
+  await withJobsDb((sql) => sql`select public.portal_set_email_updates(${tenantId}, ${f.get("email_updates") === "on"})`);
   (await cookies()).set("rentife_tl", lang, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
   back("msg", lang === "sw" ? "Imehifadhiwa." : "Saved.", "#details");
 }

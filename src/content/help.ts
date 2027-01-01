@@ -65,7 +65,7 @@ export const ARTICLES: Article[] = [
     slug: "receipts", group: "Payments", title: "Receipts and how tenants check them",
     summary: "Every matched payment gets a numbered receipt with a QR code.",
     body: [
-      { p: "Receipts are created the moment a payment is matched and appear in the tenant’s portal. Sending them by SMS is coming soon. Each receipt has a QR code and a check code; anyone can confirm it is genuine on Rentife’s check page." },
+      { p: "Receipts are created the moment a payment is matched emailed to the tenant with a PDF, and kept in their portal. WhatsApp is coming soon. Each receipt has a QR code and a check code; anyone can confirm it is genuine on Rentife’s check page." },
       { p: "Payments and receipts are never edited or deleted. If a payment was a mistake, the owner can reverse it: the receipt is cancelled and the tenant’s balance goes back as it was, with the reversal visible in the statement." },
     ],
   },
@@ -73,16 +73,16 @@ export const ARTICLES: Article[] = [
     slug: "reminders", group: "Reminders and tenants", title: "Rent reminders",
     summary: "Set a polite reminder schedule that stops once a tenant pays.",
     body: [
-      { p: "Sending by SMS and WhatsApp is coming soon. You can set the schedule now in Messages → Reminder schedule: for example 3 days before, on the due day, and 3 and 7 days late. Each message includes the amount, the unit code and how to pay, in English or Kiswahili as the tenant prefers." },
+      { p: "Reminders go by email to every tenant with an email address. WhatsApp is coming soon. Choose when in Messages → Reminder schedule: for example 3 days before, on the due day, and 3 and 7 days late. Each message includes the amount, the unit code and how to pay, in English or Kiswahili as the tenant prefers." },
       { p: "Rentife never sends reminders during quiet hours (21:00–07:00), on Sunday mornings or on public holidays, and stops as soon as the balance is cleared. Tenants on a payment plan get no reminders while the plan is on track." },
-      { p: "Once sending is on, use “Send reminder now” on a tenant’s page for a one-off (once a day at most). Every message, with its delivery status, is in Messages." },
+      { p: "Use “Send reminder now” on a tenant’s page for a one-off (once a day at most). Every message, with its status, is in Messages. Tenants we can’t reach are listed there too, with a button to copy the message or open it in your own WhatsApp." },
     ],
   },
   {
     slug: "tenant-portal", group: "Reminders and tenants", title: "The tenant portal",
     summary: "What tenants can do from their personal link, with no app to install.",
     body: [
-      { p: "Each tenant has a private link. Until SMS sending is on, press “Send portal link” on the tenant’s page, then copy the link from Messages and share it yourself. Signing in with a code by SMS is coming soon. The portal works on small phones and slow networks, in English and Kiswahili." },
+      { p: "Each tenant has a private link. Press “Send portal link” on the tenant’s page to email it. No email address? Find them under “Couldn’t reach” in Messages and send the link yourself. Tenants can also sign in with their phone number and a code sent to their email. The portal works on small phones and slow networks, in English and Kiswahili." },
       { steps: [
         "See their balance and pay with an M-Pesa prompt (Pay now), or set up auto-pay.",
         "Download receipts, their statement and a rent history letter that anyone can check.",

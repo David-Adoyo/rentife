@@ -78,7 +78,7 @@ export default function ForAgents() {
         topics={[
           { h: "Rental portfolio management", text: "Every building and unit belongs to an owner, with that owner’s commission terms, so statements, approvals and reports follow automatically." },
           { h: "Rent collection and payment reconciliation", text: <>Payments to each Paybill or Till are recorded and matched to tenants as they arrive, with a short review queue for the uncertain few. {inlineLink("/guides/m-pesa-rent-reconciliation", "How reconciliation works")}.</> },
-          { h: "Tenant payment tracking", text: "Running statements for every tenant, arrears by age and a reminder schedule for each organisation (SMS and WhatsApp sending is coming soon)." },
+          { h: "Tenant payment tracking", text: "Running statements for every tenant, arrears by age and polite reminders by email that stop when a tenant pays." },
           { h: "Owner statements and commission", text: "Commission worked out from rent actually received, approved expenses deducted and a PDF statement emailed to each owner on your statement day." },
           { h: "Multiple property oversight", text: "All your owners’ buildings on one screen, with collection, occupancy and repairs per property." },
           { h: "Rental performance reporting", text: "Collection rate, arrears ageing, occupancy, income by property and maintenance costs, each exportable as CSV." },

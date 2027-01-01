@@ -4,7 +4,11 @@ import { appContext } from "@/lib/app/context";
 import { ActionForm } from "@/components/app/ActionForm";
 import { Card, Field, PageHeader, input } from "@/components/app/ui";
 import { render, TONES, type TemplateKey } from "@/lib/messages";
-import { smsConfigured, whatsappConfigured } from "@/lib/messaging/providers";
+import { emailConfigured, smsConfigured, whatsappConfigured } from "@/lib/messaging/providers";
+import Link from "next/link";
+import { unreachable } from "@/core/channels";
+import { portalLink } from "@/lib/portal/link";
+import { ShareMessage } from "@/components/app/ShareMessage";
 import { createNotice, saveReminderSettings } from "../../message-actions";
 
 export const metadata: Metadata = { title: "Messages" };
@@ -19,8 +23,8 @@ const STEPS: { off: number; label: string; key: TemplateKey; who: string }[] = [
 ];
 const STATUS: Record<string, [string, string]> = {
   queued: ["Waiting", "bg-cream-100 text-ink-600"], sending: ["Sending", "bg-cream-100 text-ink-600"], sent: ["Sent", "bg-paid/10 text-paid"],
-  delivered: ["Delivered", "bg-paid/10 text-paid"], failed: ["Failed", "bg-overdue/10 text-overdue"], no_provider: ["SMS not connected", "bg-partial/15 text-[#8a5c0f]"],
-  no_consent: ["No consent", "bg-vacant/15 text-[#5f5d55]"], simulated: ["Simulated (demo)", "bg-plum-100 text-plum-800"], skipped: ["Not needed (paid)", "bg-vacant/15 text-[#5f5d55]"],
+  delivered: ["Delivered", "bg-paid/10 text-paid"], failed: ["Failed", "bg-overdue/10 text-overdue"], no_provider: ["Not sent", "bg-partial/15 text-[#8a5c0f]"],
+  no_consent: ["Emails turned off", "bg-vacant/15 text-[#5f5d55]"], simulated: ["Simulated (demo)", "bg-plum-100 text-plum-800"], skipped: ["Not needed (paid)", "bg-vacant/15 text-[#5f5d55]"],
   cancelled: ["Cancelled", "bg-vacant/15 text-[#5f5d55]"],
 };
 const KIND: Record<string, string> = { receipt: "Receipt", reminder: "Reminder", reminder_manual: "Reminder (by hand)", notice: "Notice", plan: "Payment plan", alert: "Alert to you", portal_link: "Portal link", otp: "Sign-in code", welcome: "Welcome", other: "Message" };
@@ -29,16 +33,17 @@ const when = (d: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa
 export default async function Messages() {
   const { supabase, org, can, role } = await appContext();
   if (!can.edit) redirect("/app");
-  const [{ data: rule }, { data: o }, { data: pay }, { data: sample }, { data: props }, { data: log }, { data: notices }, { data: holidays }] = await Promise.all([
+  const [{ data: rule }, { data: o }, { data: pay }, { data: sample }, { data: props }, { data: log }, { data: notices }, { data: holidays }, { data: live }] = await Promise.all([
     supabase.from("reminder_rules").select("offsets, tone, active").eq("org_id", org.id).is("property_id", null).maybeSingle(),
     supabase.from("organisations").select("quiet_start, quiet_end, is_demo, contact_phone").eq("id", org.id).single(),
     supabase.from("payment_settings").select("shortcode").eq("org_id", org.id).maybeSingle(),
     supabase.from("tenancies").select("rent_amount, tenants(full_name), units(unit_code, properties(name))").eq("org_id", org.id).neq("status", "ended").limit(1).maybeSingle(),
     supabase.from("properties").select("id, name").eq("org_id", org.id).is("archived_at", null).order("name"),
-    supabase.from("message_outbox").select("id, kind, audience, channel, status, body, created_at, sent_at, scheduled_for, cost_cents, error, to_last3, tenancies(units(unit_code)), tenants(full_name)")
+    supabase.from("message_outbox").select("id, kind, audience, channel, status, body, created_at, sent_at, scheduled_for, cost_cents, error, to_last3, tenancies(units(unit_code)), tenants(full_name, phones)")
       .eq("org_id", org.id).order("created_at", { ascending: false }).limit(80),
     supabase.from("notices").select("id, title, recipients, scheduled_for, created_at").eq("org_id", org.id).order("created_at", { ascending: false }).limit(10),
     supabase.from("public_holidays").select("day, name").gte("day", new Date().toISOString().slice(0, 10)).order("day").limit(6),
+    supabase.from("tenancies").select("units(unit_code, properties(name)), tenants(id, full_name, phones, email, email_opt_out_at, consent_sms, consent_whatsapp, preferred_language, portal_link_version)").eq("org_id", org.id).neq("status", "ended").limit(1000),
   ]);
   const offsets = (rule?.offsets as number[] | undefined) ?? [-3, 0, 3, 7];
   const s = sample as unknown as { rent_amount: number; tenants: { full_name: string }; units: { unit_code: string; properties: { name: string } } } | null;
@@ -50,6 +55,18 @@ export default async function Messages() {
     paybill: pay?.shortcode ?? "{paybill}", link: "rentife.co.ke/p/…", manager_name: org.name, manager_phone: o?.contact_phone ?? "", count: "3", total: "45,000", days: "14",
   };
   const counts = (log ?? []).reduce<Record<string, number>>((a, m) => ({ ...a, [m.status]: (a[m.status] ?? 0) + 1 }), {});
+  // Current tenants no message can reach yet, each with their welcome message ready to pass on by hand.
+  const on = { whatsapp: whatsappConfigured(), email: emailConfigured(), sms: smsConfigured() };
+  type Live = { units: { unit_code: string; properties: { name: string } }; tenants: { id: string; full_name: string; phones: string[]; email: string | null; email_opt_out_at: string | null; consent_sms: boolean; consent_whatsapp: boolean; preferred_language: string; portal_link_version: number } | null };
+  const tenants = ((live ?? []) as unknown as Live[]).filter((x) => x.tenants);
+  const missed = tenants.map((x) => {
+    const t = x.tenants!;
+    const why = unreachable({ phone: t.phones?.[0] ?? null, email: t.email, emailOff: !!t.email_opt_out_at, whatsappOk: t.consent_whatsapp, smsOk: t.consent_sms }, on);
+    return why ? { id: t.id, name: t.full_name, unit: x.units.unit_code, phone: t.phones?.[0] ?? null, why, lang: (t.preferred_language === "sw" ? "sw" : "en") as "en" | "sw", first: t.full_name.split(/\s+/)[0], property: x.units.properties.name, link: portalLink(t.id, t.portal_link_version ?? 1) } : null;
+  }).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => a.unit.localeCompare(b.unit, undefined, { numeric: true }));
+  const welcome = (m: (typeof missed)[number]) => pay?.shortcode
+    ? render("welcome", m.lang, { first_name: m.first, property: m.property, paybill: pay.shortcode, unit_code: m.unit, link: `https://${m.link}` })
+    : render("portal_link", m.lang, { property: m.property, unit: m.unit, link: `https://${m.link}` });
   const cost = (log ?? []).reduce((a, m) => a + (m.cost_cents ?? 0), 0);
 
   return (
@@ -57,8 +74,25 @@ export default async function Messages() {
       <PageHeader eyebrow={org.name} title="Messages" />
       {o?.is_demo ? (
         <p className="rounded-2xl bg-plum-100 px-5 py-4 text-sm text-plum-900">This is a demo organisation: messages are prepared and logged but never sent.</p>
-      ) : !smsConfigured() && (
-        <p className="rounded-2xl bg-partial/15 px-5 py-4 text-sm text-[#6b4a0c]">SMS sending isn’t connected yet (Rentife’s Africa’s Talking account). Reminders and receipts are prepared and logged as “SMS not connected” until it is.{whatsappConfigured() ? "" : " WhatsApp is not connected either."}</p>
+      ) : on.whatsapp || on.email ? (
+        <p className="rounded-2xl bg-plum-50 px-5 py-4 text-sm text-ink-700 ring-1 ring-plum-100">{on.whatsapp ? "Messages go by WhatsApp to tenants who agreed to it, and otherwise by email." : "Messages go to tenants by email. WhatsApp is coming soon."} Add an email address on each tenant’s page so nobody is missed.</p>
+      ) : (
+        <p className="rounded-2xl bg-partial/15 px-5 py-4 text-sm text-[#6b4a0c]">No way of sending messages is connected yet. They are prepared and listed below, and you can pass them on yourself.</p>
+      )}
+
+      {!!missed.length && (
+        <Card>
+          <h2 className="text-lg font-medium">Couldn’t reach: {missed.length} of {tenants.length} tenants</h2>
+          <p className="mt-1 text-sm text-ink-600">{o?.is_demo ? "In a real account these tenants would get no messages until you add an email address." : "These tenants get no messages until you add an email address. Meanwhile, send them their personal link yourself: it shows their balance and receipts, so check the number first."}</p>
+          <ul className="mt-3 max-h-[28rem] divide-y divide-line overflow-y-auto">
+            {missed.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <span><Link href={`/app/tenants/${m.id}`} className="font-medium text-plum-800 underline underline-offset-4">{m.name}</Link> · <span className="num">{m.unit}</span><span className="block text-ink-600">{m.why}</span></span>
+                <ShareMessage text={welcome(m)} phone={m.phone} />
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
@@ -102,7 +136,7 @@ export default async function Messages() {
           </Card>
           <Card>
             <h2 className="text-lg font-medium">Send a notice</h2>
-            <p className="mt-1 text-sm text-ink-600">Water outage, fumigation, a meeting. Goes to current tenants by SMS (WhatsApp if they chose it).</p>
+            <p className="mt-1 text-sm text-ink-600">Water outage, fumigation, a meeting. Goes to current tenants by WhatsApp or email. For something urgent, also tell them in person.</p>
             <ActionForm action={createNotice} submit="Send notice" className="mt-4 space-y-3">
               <Field label="To" htmlFor="target"><select id="target" name="target" className={input}><option value="all">All my properties</option>{(props ?? []).map((p) => <option key={p.id} value={`p:${p.id}`}>{p.name}</option>)}</select></Field>
               <Field label="Title (for your records)" htmlFor="title"><input id="title" name="title" required maxLength={80} placeholder="Water outage" className={input} /></Field>
@@ -137,6 +171,7 @@ export default async function Messages() {
                     <span className="block font-medium">{KIND[m.kind] ?? m.kind} · {who}{m.to_last3 ? <span className="num font-normal text-ink-600"> · ***{m.to_last3}</span> : null}</span>
                     {m.body && <span className="block text-ink-600 [overflow-wrap:anywhere]">{m.body}</span>}
                     {m.error && m.status !== "skipped" && <span className="block text-xs text-overdue">{m.error}</span>}
+                    {m.body && m.audience === "tenant" && m.kind !== "otp" && ["no_provider", "no_consent", "failed"].includes(m.status) && <span className="mt-2 block"><ShareMessage text={m.body} phone={(m.tenants as unknown as { phones: string[] } | null)?.phones?.[0]} /></span>}
                   </span>
                   <span className="w-16 shrink-0 text-xs uppercase text-ink-600">{m.channel}</span>
                   <span className={`w-32 shrink-0 rounded-full px-2.5 py-0.5 text-center text-xs font-semibold ${cls}`}>{label}</span>

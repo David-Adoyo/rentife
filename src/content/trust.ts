@@ -5,8 +5,8 @@
  */
 export const scopeDoes = [
   "Matches each M-Pesa payment to the right tenant and unit, and asks you about the ones it isn\u2019t sure of",
-  "Issues a numbered receipt as soon as a payment is matched, which the tenant can see in their portal",
-  "Prepares polite reminders on your schedule, and stops them once a tenant pays (SMS and WhatsApp sending is coming soon)",
+  "Sends a numbered receipt as soon as a payment is matched, to every tenant with an email address",
+  "Sends polite reminders on your schedule, and stops them once a tenant pays (by email; WhatsApp is coming soon)",
   "Shows who has paid, who owes what and for how long, in real time",
   "Prepares owner statements and an estimate of your monthly rental income tax",
 ];

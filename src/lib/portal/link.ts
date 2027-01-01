@@ -25,3 +25,13 @@ export async function verifyPortalToken(token: string, versionOf: (tenantId: str
   const want = Buffer.from(mac(m[1], v)), got = Buffer.from(m[2]);
   return want.length === got.length && timingSafeEqual(want, got) ? id : null;
 }
+
+/** The "stop these emails" link in each tenant email: works without signing in, and can only change that one setting. */
+const offMac = (id22: string) => createHmac("sha256", secret()).update(`email-off:${id22}`).digest("base64url").slice(0, 16);
+export const emailOffUrl = (tenantId: string) => { const id = toId22(tenantId); return `${siteUrl()}/p/email/${id}${offMac(id)}`; };
+export function verifyEmailOff(token: string): string | null {
+  const m = token.match(/^([A-Za-z0-9_-]{22})([A-Za-z0-9_-]{16})$/);
+  if (!m) return null;
+  const want = Buffer.from(offMac(m[1])), got = Buffer.from(m[2]);
+  return want.length === got.length && timingSafeEqual(want, got) ? fromId22(m[1]) : null;
+}

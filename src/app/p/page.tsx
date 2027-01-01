@@ -186,6 +186,7 @@ export default async function Portal({ searchParams }: { searchParams: Promise<{
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sms" defaultChecked={d.tenant.consent_sms} className="h-5 w-5 accent-plum-800" /> {w.sms}</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="whatsapp" defaultChecked={d.tenant.consent_whatsapp} className="h-5 w-5 accent-plum-800" /> {w.whatsapp}</label>
             <label className="block text-sm font-medium">{w.email}<input name="email" type="email" defaultValue={d.tenant.email ?? ""} className={field} /></label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="email_updates" defaultChecked={!d.tenant.email_opt_out_at} className="h-5 w-5 accent-plum-800" /> {w.emailOn}</label>
             <button className="btn btn-outline h-11 w-full">{w.save}</button>
           </form>
         </section>

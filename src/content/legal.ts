@@ -19,7 +19,7 @@ const WHO_DPA = "Rentife, the provider of the Rentife service at rentife.co.ke (
 export const SUBPROCESSORS: { name: string; purpose: string; location: string; when: string }[] = [
   { name: "Supabase, Inc.", purpose: "Database, sign-in and file storage (photos, PDFs)", location: "European Union (Ireland)", when: "Always" },
   { name: "Vercel, Inc.", purpose: "Hosting of the website, app and API", location: "European Union (Dublin, Ireland), with a global delivery network", when: "Always" },
-  { name: "Resend, Inc.", purpose: "Sending emails (sign-in links, statements, alerts)", location: "United States", when: "Always" },
+  { name: "Resend, Inc.", purpose: "Sending emails (sign-in links and codes, receipts, bills, reminders, notices, statements, alerts)", location: "United States", when: "Always" },
   { name: "Africa’s Talking Ltd", purpose: "Sending SMS receipts, reminders and codes", location: "Kenya", when: "When SMS is switched on" },
   { name: "Meta Platforms (WhatsApp Business Platform)", purpose: "Sending WhatsApp messages to tenants who chose WhatsApp", location: "Global", when: "When WhatsApp is switched on" },
   { name: "Anthropic, PBC", purpose: "Reading photos of tenant registers the customer chooses to import; data is not used to train models", location: "United States", when: "When the customer uses photo import" },
@@ -220,7 +220,7 @@ export const DOCS: LegalDoc[] = [
           "To keep accounts and payments secure: two-step sign-in, new-sign-in alerts, audit logs and fraud prevention (legitimate interests and compliance with legal obligations).",
           "To bill for Rentife subscriptions and keep financial records (performance of a contract and compliance with the Tax Procedures Act, 2015).",
           "To answer setup requests and support questions (legitimate interests, or steps taken at your request before a contract).",
-          "To send tenants WhatsApp messages only where they have agreed, and SMS where they have not opted out (consent and the customer’s instructions).",
+          "To send tenants WhatsApp messages only where they have agreed, and email or SMS where they have not opted out (consent and the customer’s instructions).",
           "To send customers service announcements, and occasional product news that they can stop at any time with one click or reply (legitimate interests, in line with section 37 of the Act).",
           "To improve the service using aggregated information that does not identify anyone (legitimate interests).",
         ] },

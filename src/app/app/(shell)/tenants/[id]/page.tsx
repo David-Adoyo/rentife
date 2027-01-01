@@ -7,6 +7,7 @@ import { Card, Empty, Field, StatusPill, input } from "@/components/app/ui";
 import { dateKE, ksh } from "@/lib/money";
 import { addMonths, label, periodOf, todayKE } from "@/core/billing";
 import { loadStatementLines } from "@/lib/billing/docs";
+import { updateTenantContact } from "../../../actions";
 import { addCharge, addRentReview, makeAdjustment } from "../../../billing-actions";
 import { createPlan, sendPortalLinks, sendReminderNow, setPlan } from "../../../message-actions";
 import { requestPayment } from "../../../payment-actions";
@@ -28,7 +29,7 @@ export default async function TenantPage({ params, searchParams }: { params: Pro
   if (!can.seeTenants) redirect("/app");
   const { id } = await params;
   const { data: tenant } = await supabase.from("tenants")
-    .select("id, full_name, phones, email, tenancies(id, status, start_date, end_date, billing_from, rent_amount, due_day, billing_frequency, units(unit_code, label, properties(name)))")
+    .select("id, full_name, phones, email, email_opt_out_at, consent_whatsapp, tenancies(id, status, start_date, end_date, billing_from, rent_amount, due_day, billing_frequency, units(unit_code, label, properties(name)))")
     .eq("id", id).eq("org_id", org.id).maybeSingle();
   if (!tenant) notFound();
   const tenancies = ((tenant.tenancies ?? []) as unknown as Tenancy[]).sort((a, b) => b.start_date.localeCompare(a.start_date));
@@ -56,6 +57,17 @@ export default async function TenantPage({ params, searchParams }: { params: Pro
           )}
         </div>
       </div>
+      {can.edit && (
+        <details className="rounded-[1.5rem] bg-white p-5 shadow-soft" open={!tenant.email}>
+          <summary className="cursor-pointer font-medium">How messages reach {tenant.full_name.split(/\s+/)[0]}{tenant.email ? (tenant.email_opt_out_at ? ": emails turned off" : ": by email") : ": no email address yet"}</summary>
+          <ActionForm action={updateTenantContact} submit="Save" submitClass="btn btn-outline h-10 min-h-10" resetOnSuccess={false} className="mt-4 max-w-md space-y-4">
+            <input type="hidden" name="tenant_id" value={tenant.id} />
+            <Field label="Email" htmlFor="contact_email" hint="Receipts, bills and their personal link go here."><input id="contact_email" name="email" type="email" defaultValue={tenant.email ?? ""} className={input} /></Field>
+            {tenant.email_opt_out_at && <p className="text-sm text-ink-600">This tenant turned emails off. Only they can turn them back on, in their rent account under My details.</p>}
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent_whatsapp" defaultChecked={tenant.consent_whatsapp} className="mt-0.5 accent-plum-800" /> They agreed to get WhatsApp messages (used once WhatsApp is switched on)</label>
+          </ActionForm>
+        </details>
+      )}
       {t ? <TenancyMoney t={t} tenantId={tenant.id} canEdit={can.edit} isOwner={role === "owner"} /> :
         <Empty title="Not in a unit yet" text="Move this tenant into a unit from the Tenants page, and their charges will appear here." />}
     </div>

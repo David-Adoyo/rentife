@@ -111,11 +111,11 @@ export default async function Tenants({ searchParams }: { searchParams: Promise<
                   <Field label="ID: last 4 digits" htmlFor="national_id_last4"><input id="national_id_last4" name="national_id_last4" inputMode="numeric" maxLength={4} className={input} /></Field>
                   <Field label="Language" htmlFor="preferred_language"><select id="preferred_language" name="preferred_language" className={input}><option value="en">English</option><option value="sw">Kiswahili</option></select></Field>
                 </div>
-                <Field label="Email (optional)" htmlFor="email"><input id="email" name="email" type="email" className={input} /></Field>
+                <Field label="Email (recommended)" htmlFor="email" hint="Receipts, bills and their personal link go here. They can turn emails off."><input id="email" name="email" type="email" className={input} /></Field>
                 <fieldset className="space-y-2 text-sm">
                   <legend className="font-medium">Tenant agrees to receive</legend>
-                  <label className="flex items-center gap-2"><input type="checkbox" name="consent_sms" defaultChecked className="accent-plum-800" /> SMS receipts and reminders</label>
-                  <label className="flex items-center gap-2"><input type="checkbox" name="consent_whatsapp" className="accent-plum-800" /> WhatsApp messages</label>
+                  <label className="flex items-center gap-2"><input type="checkbox" name="consent_sms" defaultChecked className="accent-plum-800" /> SMS, if it is switched on later</label>
+                  <label className="flex items-center gap-2"><input type="checkbox" name="consent_whatsapp" className="accent-plum-800" /> WhatsApp messages (coming soon)</label>
                 </fieldset>
               </ActionForm>
             </div>

@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMeta({
 });
 
 const features: { title: string; text: string; href: string; scene: SceneKind; tone: SceneTone }[] = [
-  { title: "Polite reminders", text: "Scheduled before, on and after the due date, and stopped once a tenant pays. SMS and WhatsApp sending is coming soon.", href: "/how-it-works#reminders", scene: "reminder", tone: "plum" },
+  { title: "Polite reminders", text: "Scheduled before, on and after the due date, and stopped once a tenant pays. Sent by email, with WhatsApp coming soon.", href: "/how-it-works#reminders", scene: "reminder", tone: "plum" },
   { title: "Smart matching", text: "Paid from a spouse’s phone or without the unit code? Rentife still finds the right unit, and learns.", href: "/how-it-works#matching", scene: "match", tone: "pink" },
   { title: "Instant receipts", text: "A numbered receipt for every payment, with a QR code anyone can check.", href: "/how-it-works#receipts", scene: "receipt", tone: "dusk" },
   { title: "Water and power billing", text: "Caretakers type meter readings; the units used become charges on each bill.", href: "/how-it-works#utilities", scene: "meter", tone: "blush" },
@@ -117,7 +117,7 @@ export default function ForLandlords() {
           { h: "M-Pesa reconciliation", text: <>Each payment is matched to the right tenant using the unit code, phone numbers, the payer’s name and the amount owed. When Rentife isn’t sure, it asks you instead of guessing. {inlineLink("/guides/m-pesa-rent-reconciliation", "Reconciliation explained")}.</> },
           { h: "Rent payment tracking", text: "Every tenant has a running statement: rent, water and other charges in, payments out. You see who has paid, who owes and how much at any moment." },
           { h: "Rental arrears, by age", text: <>Arrears grouped by how long they have been owed, payment plans that pause reminders, and polite follow-up. {inlineLink("/guides/track-rent-payments-and-arrears", "Tracking arrears")}.</> },
-          { h: "Digital receipts", text: "A numbered receipt for every payment, in your account and the tenant’s portal, with a QR code anyone can use to check it is genuine. No more receipt books." },
+          { h: "Digital receipts", text: "A numbered receipt for every payment, by email and in the tenant’s portal, with a QR code anyone can use to check it is genuine. No more receipt books." },
           { h: "Rental income and tax", text: <>Rent received each month, collection rate and income by property, plus the gross figure for Monthly Rental Income tax before the 20th. {inlineLink("/guides/monthly-rental-income-tax-kenya", "Rental income tax guide")}.</> },
           { h: "Multiple properties", text: <>Every building on one screen with reports by property, whether your units are in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika or Kiambu. {inlineLink("/guides/managing-multiple-rental-properties", "Managing several buildings")}.</> },
           { h: "Your money stays yours", text: <>Rentife never receives or holds rent: it only reads payment confirmations from Safaricom. {inlineLink("/security", "How we protect your data")}.</> },
